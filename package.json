@@ -7,11 +7,13 @@
   "license": "GPL-3.0-only",
   "engines": { "node": ">=24" },
   "scripts": {
+    "engine:check": "node scripts/engine.mjs",
+    "engine:sync": "node scripts/engine.mjs ../lean4bricks",
     "runtime": "node scripts/fetch-runtime.mjs",
-    "build": "npm run runtime && node scripts/build-static.mjs",
+    "build": "npm run engine:check && npm run runtime && node scripts/build-static.mjs",
     "prestart": "npm run build",
     "start": "node serve.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "npm run engine:check && node --test test/*.test.mjs",
     "test:wasm": "npm run runtime && node test/ring-wasm.mjs",
     "reference": "node scripts/ring-reference.mjs"
   }

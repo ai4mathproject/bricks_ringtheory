@@ -23,6 +23,14 @@
 
 部分代数结构通过坐标、代表元和题设刻画。各关的课本定理以已证引理或显式前提提供，Lean 检查从这些前提到结论的证明。
 
+## 和 Lean4Bricks 同步开发
+
+数学题面、定理、关卡提示、数对和坐标输入、世界地图都在 `course/` 中。通用积木、判题和编辑器的共享文件由 `engine-lock.json` 记录版本和摘要。游戏保留这些文件的本地副本，因此单独检出也能构建。
+
+1. 在同级目录 `lean4bricks` 修改通用功能，运行测试并提交。
+2. 在本仓库运行 `npm run engine:sync`，从框架当前提交同步清单内的文件。新增共享文件需先核对用途并加入清单。同步前会检查本地文件是否修改过。
+3. 更新课程，运行 `npm test` 和 `npm run test:wasm`，确认后在本仓库提交。构建和测试都会检查共享文件摘要。
+
 ## 来源
 
 本项目包含 Lean4Bricks 的编辑器、判题器及环论课程所用的适配代码，可独立构建。保留 [GPL 许可](LICENSE)、[Lean Wasm 来源和许可](runtime/NOTICE.md)及[编辑器许可](ui/vendor/EDITOR-LICENSES.txt)。编辑器构建说明见 [editor-build](editor-build/README.md)。
