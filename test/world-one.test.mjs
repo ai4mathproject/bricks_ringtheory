@@ -130,3 +130,25 @@ test('all Gaussian proof routes are selectable without typing a hidden rule',()=
   assert.equal(gaussian.stepHelp({target,context:before},'zh').example,'apply mem_of_coords at myEq');
   assert.equal(gaussian.stepHelp({target,context:['myEq : '+target]},'zh').example,'assumption');
 });
+
+test('1-2 gives every book choice a localized mathematical statement, independent of the proof route',()=>{
+  for (const lang of ['zh','en']) {
+    const page=gaussian.courseText[lang];
+    const entries=page.priorTheorems;
+    assert.equal(entries.length,14);
+    assert.equal(new Set(entries.map(t=>t.label)).size,14);
+    for(const [i,rule] of entries.entries()){
+      const {name,label,description,group,given,conclusion,signature}=rule;
+      assert.ok(label && label!==name && group && description && given && conclusion,name);
+      assert.equal(page.ruleLabels[name],label);
+      assert.equal(signature,gaussian.priorTheorems[i].signature);
+      assert.doesNotMatch([description,given,conclusion].join(' '),/\b(apply|rw|exact|have|intros)\b|下一步|本关|点击/u);
+    }
+    const tests=entries.filter(t=>t.name.startsWith('subring'));
+    assert.equal(new Set(tests.map(t=>t.given)).size,4);
+    assert.equal(new Set(tests.map(t=>t.conclusion)).size,1);
+    assert.equal(page.rewriteLabels.coordMul, page.ruleLabels.coordMul);
+    assert.match(entries.find(t=>t.name==='coordMul').conclusion,/ac − bd.*ad \+ bc/u);
+    assert.match(entries.find(t=>t.name==='mem_of_coords').conclusion,/z ∈ ℤ\[ⅈ\]/u);
+  }
+});

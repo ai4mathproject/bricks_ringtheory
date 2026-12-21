@@ -1,3 +1,4 @@
+import {nameGaussianRules,gaussianLabels as rules,gaussianRewrites as rewrites} from './gaussian-theorems.js';
 import {subringLaws,criteria} from './subring.js';
 import {words} from '../../ui/lean-words.js';
 import {lesson} from './lesson.js';
@@ -104,7 +105,7 @@ function read(goal,facts) {
     if (equation) return {
       ...move(label,result,'等式 '+equation+' 已经把它写成了实部和虚部都是整数的形式。由此能得到哪个集合归属？',
         'The equality '+equation+' gives integer coordinates. What membership does it prove?','apply mem_of_coords at '+equation),
-      details:[['选「应用定理」中的「由整数坐标判定归属」，把「作用于」设为 '+equation+'。这会更新这条条件，目标保持不变。',
+      details:[['选「应用定理」中的「高斯整数的坐标判定」，把「作用于」设为 '+equation+'。这会更新这条条件，目标保持不变。',
         'Choose mem_of_coords and target '+equation+'. Only that fact will change.']],
     };
     if(xy?.[3]==='-'){
@@ -152,10 +153,6 @@ function read(goal,facts) {
     'Check the chosen pair using the corresponding coordinate rule.',example);
 }
 
-const rules={mem_of_coords:'由整数坐标判定归属','Eq.symm':'等式的对称性',subringTest:'子环判据',coordZero:'零的坐标',coordOne:'单位元的坐标',coordAdd:'加法的坐标公式',coordNeg:'相反数的坐标公式',coordSub:'减法的坐标公式',coordMul:'乘法的坐标公式'};
-const {subringTest,mem_of_coords,'Eq.symm':symmetry,...rewrites}=rules;
-rewrites['Int.add_comm']='整数加法交换律';
-rewrites['Int.mul_comm']='整数乘法交换律';
 gaussian.priorTheorems.push(...[
   ['mem_of_coords','∀ {z : C} {a b : ℤ}, z = a + b ⅈ → z ∈ ℤ[ⅈ]','一个数能写成 a + b ⅈ，且 a、b 都是整数，就属于高斯整数环。'],
   ['Int.add_comm','∀ a b : Int, a+b = b+a','整数加法交换律'],
@@ -200,4 +197,5 @@ gaussian.migrateDraft=source=>source
   .replace(/^intro x y hx hy(?:\nobtain ⟨a,b,ha⟩ := hx(?:\nobtain ⟨c,d,hc⟩ := hy(?:\nrw \[ha,hc\])?)?)?$/gmu,'intros')
   .replace(/^exact (coordSub|coordMul) a b c d$/gmu,'apply $1');
 
+nameGaussianRules(gaussian);
 export {gaussian};
