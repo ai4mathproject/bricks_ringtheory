@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "c113d8c5f833cb0ec404fd25027f9c591f9bce9b",
+  "revision": "4d2d6e2e40d6bd57f77c1ef69e4bc071a9578223",
   "files": {
     "editor-build/engine.js": "c70f600e0b60ee2599e831fe0203630adc20e463a8c172b6319ed9a5c4215912",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -57,7 +57,7 @@
     "ui/line-editor.css": "a0abbb16a690c67d7c666e5b6598ade6b347da4736d7563ee060fdf722377ca8",
     "ui/line-editor.js": "a6a69b3a1ad1aeb027a5f6d11ce2405fc6606f8809ce8632068466e54c005927",
     "ui/matching-preference.js": "b8f419618a67fac887f06bb0636b4df27a935832e6af5edb99236ce18e790b26",
-    "ui/model.js": "76c8dcd1a0cd09a95aff258b950c1e962387ca1aec6f70d5d47addde1eb29a39",
+    "ui/model.js": "ace051427d2faccd5fd17f27861c30534f17b1bbffacacf197e78047b38b0260",
     "ui/preparation-notice.js": "bd38bfa922b4ec34e41a6c6d8dcac1e261af6c05b9f3faa9b3dc7ea748d927a5",
     "ui/reference/course-library.js": "a6b94195bd1379410d8c7048641d28ab388b93e6808805dbbb04c1cab92234e0",
     "ui/reference/reference.css": "97bcfb594b0578611108d1c6c8b7bd2b2845cf01bcb52106fc0760ddcde02ec1",
