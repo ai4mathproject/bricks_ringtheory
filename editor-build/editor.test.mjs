@@ -196,7 +196,7 @@ test('product quick mode generates a single pair field and preserves it across t
 
 test('term drawers commit exact, partial apply, scoped rewrites and blank existential witnesses',async()=>{
   const {createComposedStep}=await import('../ui/composed-step.js');
-  const {ringLevels}=await import('../course/ring/index.js');
+  const {allRingLevels:ringLevels}=await import('../course/ring/index.js');
   const dom=new JSDOM('<main></main>');
   const doc=dom.window.document;
   const fire=(el,type)=>el.dispatchEvent(new dom.window.Event(type,{bubbles:true,cancelable:true}));

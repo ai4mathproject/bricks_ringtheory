@@ -5,15 +5,22 @@ import {levels} from '../course/levels.js';
 import {mountGame} from '../ui/game.js';
 import {appliesCourseHint} from '../i18n/courses/index.js';
 
-test('a fresh Ring Theory session starts in World 0 with an isolated save and six worlds',t=>{
+test('a fresh Ring Theory session opens at 1-1 and preserves hidden chapter saves',t=>{
   const root=setup(t,'?lang=zh');
   localStorage.setItem('lean4game.natural-number-bricks.v1','{"current":"ring-1-1"}');
+  const old={source:'intro s',passed:false,steps:[{kind:'code',text:'intro s'}]};
+  localStorage.setItem(key,JSON.stringify({current:'ring-0-3',drafts:{'ring-0-3':old,'ring-0-1':{passed:true}}}));
   mountGame(root,{levels,siteId:site.id,appliesCourseHint});
   assert.equal(root.querySelector('.identity strong').textContent,'Ring Theory');
   assert.equal(root.querySelector('[data-game]'),null);
-  assert.equal(root.querySelector('[data-world-select]').options.length,6);
-  assert.equal(root.querySelector('[data-level]').options.length,5);
-  assert.equal(JSON.parse(localStorage.getItem(key)).current,'ring-0-1');
+  assert.equal(root.querySelector('[data-world-select]').options.length,5);
+  assert.equal(root.querySelector('[data-level]').options.length,4);
+  const stored=JSON.parse(localStorage.getItem(key));
+  assert.equal(stored.current,'ring-1-1');
+  assert.deepEqual(stored.drafts['ring-0-3'],old);
+  assert.equal(stored.drafts['ring-0-1'].passed,true);
+  assert.match(root.querySelector('[data-count]').textContent,/0\/20/u);
+  assert.doesNotMatch(root.querySelector('[data-world-select]').textContent,/ITP introduction/);
   assert.equal(localStorage.getItem('lean4game.natural-number-bricks.v1'),'{"current":"ring-1-1"}');
 });
 

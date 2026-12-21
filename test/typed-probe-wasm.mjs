@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {makeTermProbe} from '../ui/term-probe.js';
 import {application,ref,value} from '../ui/term-bricks.js';
 import {inspectable} from '../ui/term-types.js';
-import {ringLevels} from '../course/ring/index.js';
+import {allRingLevels as ringLevels} from '../course/ring/index.js';
 
 export async function checkTermSlots(compile) {
   const probe=makeTermProbe(compile);

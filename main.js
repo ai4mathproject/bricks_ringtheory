@@ -1,4 +1,4 @@
-import {levels} from './course/levels.js';
+import {levels,visibleURL} from './course/levels.js';
 import { check, dispose } from './runtime/lean.mjs';
 import { prepareRuntime } from './runtime/preparation.mjs';
 import { makeProofChecker } from './proof.js';
@@ -8,6 +8,8 @@ import { mountGame } from './ui/game.js';
 import { configureUI, normalizeLanguage, preferredLanguage } from './i18n/ui.js';
 import { appliesCourseHint, localizeLevel } from './i18n/courses/index.js';
 
+const entry=visibleURL(location.href);
+if(entry!==location.href) history.replaceState(history.state,'',entry);
 let storage;
 try { storage = globalThis.localStorage; } catch { /* Language can still be selected by URL. */ }
 const language = preferredLanguage(location.search, storage, navigator.languages);

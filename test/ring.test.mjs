@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {levels} from '../course/levels.js';
+import {levels,visibleURL} from '../course/levels.js';
+import {allRingLevels} from '../course/ring/index.js';
+import {graphFor} from '../course/ring/graph.js';
 import {appliesCourseHint,localizeLevel} from '../i18n/courses/index.js';
 import {levelReference} from '../ui/reference/index.js';
 import {restoreDraft,builtInStep,blocksFromSource} from '../ui/model.js';
@@ -11,17 +13,26 @@ import {courseMapData} from '../ui/world-map.js';
 import {makeProofChecker} from '../proof.js';
 
 const ring = levels.filter(level=>level.gameId==='ring');
-test('Ring Theory has six worlds and 20 self-contained challenges',()=>{
+test('Ring Theory has five visible worlds and 20 self-contained challenges',()=>{
   const map = courseMapData({catalog:buildCatalog(levels),levels,drafts:new Map(),
     lastVisits:new Map(),index:levels.indexOf(ring[0])});
   assert.equal(map.title,'Ring Theory');
-  assert.equal(levels.length,25);
-  assert.equal(levels[0].id,'ring-0-1');
+  assert.equal(levels.length,20);
+  assert.equal(allRingLevels.length,25);
+  assert.equal(levels[0].id,'ring-1-1');
   assert.deepEqual([...buildCatalog(levels).keys()],['ring']);
-  assert.deepEqual(map.worlds.map(w=>w.entries.length),[5,4,4,4,4,4]);
-  assert.match(map.worlds[0].title,/ITP introduction/);
+  assert.deepEqual(map.worlds.map(w=>w.entries.length),[4,4,4,4,4]);
+  assert.equal(map.total,20);
+  assert.deepEqual(map.graph.nodes['ring-1'],[240,0]);
+  assert.doesNotMatch(JSON.stringify(map.graph),/ring-0/);
+  assert.equal(Object.keys(graphFor(true).nodes).length,6);
+  const old=new URL(visibleURL('https://example.test/game/?level=ring-0-4&lang=zh&map=1&world=ring-0&ref=tactics:intro'));
+  assert.equal(old.searchParams.get('level'),'ring-1-1');
+  assert.equal(old.searchParams.get('world'),'ring-1');
+  assert.equal(old.searchParams.get('ref'),null);
+  assert.equal(old.searchParams.get('map'),'1');
   assert.deepEqual(map.worlds.map(w=>w.id),Object.keys(map.graph.nodes));
-  assert.equal(new Set(ring.slice(5).map(l=>l.title)).size,20);
+  assert.equal(new Set(ring.map(l=>l.title)).size,20);
   for(const level of ring){
     assert.ok(!level.original && !level.originalUrl);
     assert.doesNotMatch(JSON.stringify([level.courseText,level.guide,level.priorTheorems]),
@@ -52,7 +63,7 @@ test('the local rules, hints and step palettes agree with both lesson languages'
       }
     }
   }
-  const intro = new Set(ring.slice(0,5).flatMap(l=>l.blocks.map(b=>b.code.split(' ')[0])));
+  const intro = new Set(allRingLevels.slice(0,5).flatMap(l=>l.blocks.map(b=>b.code.split(' ')[0])));
   assert.deepEqual(intro,new Set(['rfl','exact','decide','rw','intro','apply','by_cases','induction']));
 });
 
@@ -93,7 +104,7 @@ test('the product lesson explains each question, assumptions and alternate witne
   assert.match(describe('3 • (1, 1) = 3 • (1, 3)').text,/3 • \(1,1\)/);
 });
 
-test('the proof panel follows the selected question and resets when returning to World 0',async t=>{
+test('the proof panel follows the selected question and resets when moving to the next lesson',async t=>{
   const {renderGoalStage}=await import('../ui/goal-view.js');
   // Minimal node contract for the stage renderer. No desktop or browser session.
   const create=()=>({
@@ -142,9 +153,9 @@ test('the proof panel follows the selected question and resets when returning to
   assert.equal(get('[data-facts]').hidden,true);
   assert.match(get('[data-goal-meaning]').textContent,/不同的元素/);
   assert.match(get('[data-goals]').textContent,/^∃ x y/);
-  renderGoalStage(root,levels[0],null);
-  assert.equal(get('[data-goal-meaning]').textContent,levels[0].guide.describe(levels[0].statement).text);
-  assert.equal(get('[data-goals]').textContent,levels[0].statement);
+  renderGoalStage(root,levels[1],null);
+  assert.equal(get('[data-goal-meaning]').textContent,levels[1].guide.describe(levels[1].statement).text);
+  assert.equal(get('[data-goals]').textContent,levels[1].statement);
 });
 
 test('three independent product tasks use standard scalar notation and preserve old brick progress',()=>{
@@ -184,7 +195,7 @@ test('intro teaches variable and hypothesis introduction through the same brick'
     const guide=levelReference(level,levels,undefined,'zh',{structure:{}}).tactics.find(t=>t.name==='intro');
     assert.match(guide.description,/∀.*intro x.*→.*intro h/);
   }
-  const lesson=ring.find(l=>l.id==='ring-0-3');
+  const lesson=allRingLevels.find(l=>l.id==='ring-0-3');
   const body=lesson.fixtures.valid[0];
   assert.ok(body.startsWith('intro s\nintro t\nintro hs\nintro ht\n'));
   const draft=restoreDraft({source:body.split('\n').slice(2).join('\n'),passed:true},lesson);
@@ -208,7 +219,7 @@ test('simp accepts the goal and a single named hypothesis in the product lesson'
   for(const body of ['simp [h]','simp at *','simp_all','simp at h1 h2','simp at hx <;> grind']){
     assert.equal((await check(level,body)).ok,false);
   }
-  assert.equal((await check(ring[0],'simp at h1')).ok,false);
+  assert.equal((await check(allRingLevels[0],'simp at h1')).ok,false);
 });
 
 test('simp menus follow the active context and preserve a saved row while Lean rechecks it',()=>{

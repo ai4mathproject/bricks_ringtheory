@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {checkIntervalCases} from './interval-cases-wasm.mjs';
 import {intervalVariables} from '../ui/interval-variable.js';
 import {checkTermSlots} from './typed-probe-wasm.mjs';
-import {ringLevels} from '../course/ring/index.js';
+import {allRingLevels as ringLevels} from '../course/ring/index.js';
 import {makeProofChecker} from '../proof.js';
 import {witnessStep,witnessKind} from '../course/ring/witness-editor.js';
 import {haveStep} from '../ui/have-editor.js';

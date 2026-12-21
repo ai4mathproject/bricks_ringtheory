@@ -4,7 +4,7 @@ import {application,ref,value,termText} from '../ui/term-bricks.js';
 import {slotParams,parameterTypes,inspectable,submittedTerm} from '../ui/term-types.js';
 import {composeStep} from '../ui/composed-step.js';
 import {blocksFromSource} from '../ui/model.js';
-import {ringLevels} from '../course/ring/index.js';
+import {allRingLevels as ringLevels} from '../course/ring/index.js';
 
 const lesson=id=>ringLevels.find(l=>l.id==='ring-'+id);
 const block=(id,code)=>lesson(id).blocks.find(b=>b.code===code);
