@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "4fea115f6a48b899e149dfc5bf1066afd99185d2",
+  "revision": "cf3c7f550dbf30f20a66cee4340a4aeec36b2479",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -49,7 +49,7 @@
     "ui/dialog-focus.js": "70a1568d0d7478dd7c1ad3bb53cddbca69fa85d4fa28946ef0ff8f59a6089a8b",
     "ui/focused-simp.js": "8c821b4990cd86496290563c04c8501d2e18ef2f737581697454b1e447ba079e",
     "ui/game.css": "796061b9c6d445762d7e686f5b248812c6b32480198863747a893eb67e7ad223",
-    "ui/game.js": "6a372c8ab2e4fee56e18447b8a2ae821227685c6b61161a0c9bddb5b4b4650ca",
+    "ui/game.js": "440bad4364664b57b749ebd8e137c436bbc5cf9ef2b07d6d213902a83e301680",
     "ui/goal-view.js": "6323e7a2e3fac9d0d327e8098dc14c3eb4a1e871b158a02e01582c37d3213f7b",
     "ui/have-editor.js": "f5a33937ed93c22537a41c9fc7d80cbf4a3cf39d1393c83ef5dc75a07a24ef57",
     "ui/interval-variable.js": "5b898941ef0b7d2b2deb23eb097919f909f3fb70ea19382bca06f9b7fd9cde2f",
