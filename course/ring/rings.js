@@ -1,36 +1,11 @@
 import {lesson} from './lesson.js';
 import {productLesson} from './product.js';
+import {norm} from './prime-norm.js';
 import {gaussian} from './gaussian.js';
 
 export const rings = [
 productLesson, gaussian,
-lesson('1-3','素数范数','Prime norm',
-'设 z=a+bi 是高斯整数，且 a²+b² 是素数。证明 z 不可约。特别地，要解释为什么每次将 z 分解成两个高斯整数的乘积，至少有一个因子可逆。',
-'Let z=a+bi be a Gaussian integer with a²+b² prime. Show that z is nonzero and not a unit, and that every factorization of z has a unit factor.',
-'将分解代入素数范数条件。用 obtain 拆分素数乘积的两种可能。','Rewrite the norm of a product, then split the alternatives.',
-'(G : Type) [Mul G] [OfNat G 0] (N : G → Nat) (unit : G → Prop) (prime : Nat → Prop) (z : G) (hp : prime (N z))',
-`normZero : N 0 = 0 # 零元范数为零
-normMul : ∀ a b, N (a*b) = N a * N b # 高斯范数乘法公式
-normUnit : ∀ a, unit a ↔ N a = 1 # 单位元判据
-notZero : ∀ {p}, prime p → p ≠ 0 # 素数不为零
-notOne : ∀ {p}, prime p → p ≠ 1 # 素数不为一
-primeFactors : ∀ {m n}, prime (m*n) → m = 1 ∨ n = 1 # 自然数素数的乘积分解`,
-'z ≠ 0 ∧ ¬ unit z ∧ ∀ a b, z = a*b → unit a ∨ unit b',
-`apply And.intro
-intro h
-apply notZero hp
-rw [h,normZero]
-apply And.intro
-intro hu
-apply notOne hp
-exact (normUnit z).mp hu
-intro a b h
-rw [h,normMul] at hp
-obtain ha | hb := primeFactors hp
-apply Or.inl
-exact (normUnit a).mpr ha
-apply Or.inr
-exact (normUnit b).mpr hb`),
+norm,
 lesson('1-4','分母为二的幂','Dyadic fractions',
 '设 S 由所有 m/2ᵏ 组成，其中 m 是整数，k 是非负整数。\n① 证明 S 是 ℚ 的子环。3 在 S 中有逆元吗？\n② 把 S 的分式域自然地嵌入 ℚ，说明哪些有理数能写成 x/y，其中 x、y 都在 S 中且 y≠0。',
 'Let S consist of m/2ᵏ with m an integer and k a nonnegative integer. Prove S is a subring of ℚ and decide whether 3 is invertible in S. Describe the image of the fraction field under its natural embedding into ℚ.',

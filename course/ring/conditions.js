@@ -28,15 +28,6 @@ export const conditions = {
     "∀ x : R, n • x = (0,0)": "每个元素加 n 次都得到零",
     "∀ x, n • x = (0,0)": "每个元素加 n 次都得到零"
   },
-  "1-3": {
-    "z = 0": "z = 0",
-    "unit z": "z 可逆",
-    "z = a * b": "z = ab",
-    "prime (N a * N b)": "N(a)·N(b) 是素数",
-    "N a = 1": "N(a) = 1",
-    "N b = 1": "N(b) = 1",
-    "prime (N z)": "N(z) 是素数"
-  },
   "1-4": {
     "dy D x": "x∈S",
     "dy D y": "y∈S",

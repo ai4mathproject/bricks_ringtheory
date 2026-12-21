@@ -12,7 +12,9 @@ const glossary = {
   gaussianSubring:['子环判据','subring S 表示 S 是子环。检查 0、1 属于 S，并验证对减法和乘法封闭。','S x 表示 x 属于集合 S。减法封闭保证能取相反数并对加法封闭。'],
   gauss:['高斯整数','实部和虚部都是整数的复数 a+bi，其中 i² = −1。','例如 2−3i 是高斯整数，1/2+i 不是。'],
   subring:['子环','本课要求子环含有原环的单位元，并对减法和乘法封闭。','减法封闭保证 0、相反数、和都在集合中。其余运算律从原环继承。'],
-  irreducible:['不可约元','非零、不可逆，并且每次分解成两个因子时至少有一个因子可逆。','单位是有乘法逆元的元素。unit a 表示 a 可逆。'],
+  gaussianNorm:['高斯范数','G 表示高斯整数环 ℤ[i]。若 z = m+ni，则 N z = m²+n²。prime (N z) 表示这个自然数是素数。','范数把高斯整数的乘法变成自然数的乘法。'],
+  gaussianUnit:['单位','unit z 表示 z 可逆，即有高斯整数 w 使 zw = 1。','在 ℤ[i] 中，单位恰好是 1、−1、i 和 −i。'],
+  irreducible:['不可约元','z 非零且不可逆，并且每次写成 z = ab 时，至少有一个因子可逆。','例如单位与 z 的乘积不会给出非平凡分解。'],
   norm:['高斯范数','N(a+bi) = a²+b²','它取非负整数值，且乘积的范数等于范数的乘积。'],
   fractions:['分式域','将整环中所有 x/y（y ≠ 0）放在一起得到的域。','分母只需非零，无须在原环中可逆。'],
   unit:['可逆元','在交换环中，若存在 y 使 xy = 1，就称 x 可逆。','逆元 y 必须属于正在讨论的环。'],
@@ -40,7 +42,7 @@ const glossary = {
 
 const concepts = {
   '0-1':['pair'], '0-2':['eq'], '0-3':['ideal'], '0-4':['em'], '0-5':['sum','ideal'],
-  '1-2':['gauss','gaussianMap','gaussianSubring'], '1-3':['irreducible','norm','gauss'], '1-4':['subring','unit','fractions'],
+  '1-2':['gauss','gaussianMap','gaussianSubring'], '1-3':['gaussianNorm','gaussianUnit','irreducible'], '1-4':['subring','unit','fractions'],
   '2-1':['prime','maximal','ideal'], '2-2':['maximal','quotient','field'],
   '2-3':['eval','maximal'], '2-4':['product','comax','sum'],
   '3-1':['eval','prime','maximal'], '3-2':['submodule','simple'],

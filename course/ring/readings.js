@@ -42,19 +42,6 @@ export const readings = {
     "I (S k)": ["证明 S(k)∈I。", "这是归纳假设。"],
     "I (t k)": "证明第 k 项 t(k)∈I。"
   },
-  "1-3": {
-    "z ≠ 0 ∧ ¬unit z ∧ ∀ (a b : G), z = a * b → unit a ∨ unit b": "已知 N(z) 是素数，证明 z 为不可约元。",
-    "z ≠ 0": "证明 z 不等于零。",
-    "¬unit z ∧ ∀ (a b : G), z = a * b → unit a ∨ unit b": "排除 z 可逆的情形，再证明每个分解都含可逆因子。",
-    "False": ["推出矛盾。", "素数既不等于 0，也不等于 1。"],
-    "N z = 0": "根据当前假设证明 N(z) = 0。",
-    "¬unit z": "证明 z 不可逆。",
-    "∀ (a b : G), z = a * b → unit a ∨ unit b": "对任意分解 z = ab，证明 a 或 b 可逆。",
-    "N z = 1": "根据当前假设证明 N(z) = 1。",
-    "unit a ∨ unit b": "证明 a 或 b 至少有一个可逆。",
-    "unit a": "证明 a 可逆。",
-    "unit b": "证明 b 可逆。"
-  },
   "1-4": {
     "subring (dy D) ∧ (∀ (x : Q), dy D x → 3 * x = 1 → False) ∧ ∀ (q : Q), ∃ x y, dy D x ∧ dy D y ∧ y ≠ 0 ∧ q = x / y": "① 证明 S 是 ℚ 的子环。② 判断 3 在 S 中是否有逆元。③ 确定哪些有理数能写成 S 中两个元素的商。",
     "subring (dy D)": "证明所有分母为 2 的幂的有理数组成 ℚ 的子环。",

@@ -1,0 +1,143 @@
+import {lesson} from './lesson.js';
+import {prepare,move,firstName} from './world-one.js';
+
+const primeDefinitions=`def unit {G : Type} [Mul G] [OfNat G 1] (x : G) : Prop := ∃ y, x*y = 1
+def prime (p : Nat) : Prop :=
+  p ≠ 0 ∧ p ≠ 1 ∧ ∀ m n : Nat, p = m*n → m = 1 ∨ n = 1
+
+theorem notPrimeZero : ¬prime 0 := fun h => h.1 rfl
+theorem notPrimeOne : ¬prime 1 := fun h => h.2.1 rfl
+theorem primeFactors {m n : Nat} (h : prime (m*n)) : m = 1 ∨ n = 1 :=
+  h.2.2 m n rfl`;
+
+const norm=lesson('1-3','从素数范数到不可约元','Prime norm and irreducibility',
+'已知高斯整数 z = m+ni 的范数 m²+n² 是素数。证明 z 在 ℤ[i] 中不可约。\n① 证明 z ≠ 0。　② 证明 z 不可逆。\n③ 任取一个分解 z = ab，证明 a、b 中至少有一个可逆。',
+'Suppose the norm of the Gaussian integer z = m+ni is prime. Prove that z is nonzero, is not a unit and has a unit factor in every factorization z = ab.',
+'设想 z 是零，范数会是多少？','What would the norm of zero be?',
+'(G : Type) [Mul G] [OfNat G 0] [OfNat G 1] (N : G → Nat) (z : G) (hp : prime (N z))',
+`normZero : N 0 = 0 # 零的范数是零
+normMul : ∀ a b, N (a*b) = N a * N b # 乘积的范数等于范数的乘积
+normUnit : ∀ a, unit a ↔ N a = 1 # 高斯整数可逆当且仅当它的范数为 1`,
+'z ≠ 0 ∧ ¬ unit z ∧ ∀ a b (hab : z = a*b), unit a ∨ unit b',
+`intro hz
+rw [hz] at hp
+rw [normZero] at hp
+contradiction
+intro hu
+rw [normUnit] at hu
+rw [hu] at hp
+contradiction
+intros
+rw [hab] at hp
+rw [normMul] at hp
+rw [normUnit]
+rw [normUnit]
+apply primeFactors
+exact hp`,primeDefinitions,{
+  intro:['a','b','hab'],apply:['Or.inl','Or.inr','notPrimeZero','notPrimeOne'],have:['fact := hp'],assumption:[''],contradiction:[''],rfl:[''],symm:[''],
+});
+norm.theoremHeader+=`
+  refine ⟨(fun (h0 : ¬prime 0) => ?nonzero) notPrimeZero,
+          (fun (h1 : ¬prime 1) => ?nonunit) notPrimeOne, ?factors⟩`;
+norm.fixtures.valid.push(norm.fixtures.valid[0].replaceAll('exact hp','assumption')
+  .replace('intros','intro a\nintro b\nintro hab')
+  .replace('contradiction','apply notPrimeZero\nexact hp')
+  .replace('contradiction','apply notPrimeOne\nexact hp')
+  .replace('rw [hab] at hp\nrw [normMul] at hp','rw [hab,normMul] at hp')
+  .replace('rw [normUnit]\nrw [normUnit]','rw [normUnit,normUnit]'));
+norm.priorTheorems.push(...[
+  ['notPrimeZero','¬prime 0','0 不是素数。'],
+  ['notPrimeOne','¬prime 1','1 不是素数。'],
+  ['primeFactors','∀ {m n : Nat}, prime (m*n) → m = 1 ∨ n = 1','两个自然数的积是素数，则其中有一个等于 1。'],
+].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
+
+// Track the rewritten type rather than assuming that students used hz, hu or hab.
+function read(goal,facts) {
+  const type=name=>facts.get(name)?.replaceAll(' ','') ?? '';
+  const find=pattern=>[...facts.keys()].find(n=>pattern.test(type(n)));
+  const hp=type('hp');
+  const zero='① 非零', one='② 非单位', factor='③ 任意分解';
+  if(goal.startsWith('z ≠ 0 ∧')) return move('不可约','证明 z 非零、不可逆，且任意分解中有一个因子可逆。');
+  if(goal==='z ≠ 0') return move(zero,'证明 z 不等于零。','先假设 z = 0，考虑范数。','Assume z is zero and consider its norm.','intro hz');
+  if(/^¬\s*unit z$/u.test(goal)) return move(one,'证明 z 在高斯整数环中不可逆。','先假设 z 是单位，看看范数必须是多少。','Assume z is a unit. What would its norm be?','intro hu');
+  if(goal==='False') {
+    const isZero=!!find(/^¬prime0$/u);
+    const label=isZero?zero:one;
+    const intro=find(/^z=0$/u);
+    const unit=find(/^unitz$/u);
+    const normOne=find(/^Nz=1$/u);
+    if (hp==='prime0'||hp==='prime1')
+      return move(label,hp==='prime0'?'当前条件同时断言 0 是素数和 0 不是素数。':'当前条件对 1 是否为素数给出了矛盾的结论。',
+        '同一个命题和它的否定都在条件里。','You have both a proposition and its negation.','contradiction');
+    if(hp==='prime(N0)') return move(zero,'说明零的范数不可能是素数。',
+      '把零的范数换成它的数值。','Evaluate the norm of zero in hp.','rw [normZero] at hp');
+    if(intro) return move(zero,'从 z = 0 和范数是素数推出矛盾。','在素数条件里用零替换 z。','Substitute zero for z in hp.','rw ['+intro+'] at hp');
+    if(unit) return move(one,'说明单位的范数不可能是素数。','把可逆性改写成范数条件。','Express invertibility as an equality of norms.','rw [normUnit] at '+unit);
+    if(normOne) return move(one,'从范数等于 1 和范数是素数推出矛盾。','把范数的值代入素数条件。','Substitute the value of the norm in hp.','rw ['+normOne+'] at hp');
+    return move(label,'证明这些条件不能同时成立。');
+  }
+  if(/^prime [01]$/u.test(goal)) return move(goal.endsWith('0')?zero:one,'找出当前反设导出的素数条件。','引用改写过的条件。','Use the rewritten assumption.','exact hp');
+  if(firstName(goal)) return move(factor,'任取分解 z = ab，证明两个因子中至少有一个是单位。',
+    '把两个因子和分解等式引入当前分支。','Introduce both factors and their factorization.','intros');
+  if(goal.includes(' → ') && goal.includes(' ∨ ')) return move(factor,'假设左边的等式给出 z 的一个分解，证明一个因子可逆。',
+    '给分解等式取名。','Name the factorization.','intro hab');
+  if(goal.includes(' ∨ ')) {
+    const eq=find(/^z=.+\*.+$/u);
+    const [left,right]=goal.split(' ∨ ');
+    const meaning=side=>side.startsWith('unit ')?side.slice(5)+' 可逆':side.replace(/^N (.+) = 1$/u,'$1 的范数为 1');
+    const text=left.startsWith('unit ') && right.startsWith('unit ')
+      ? '证明 '+left.slice(5)+' 和 '+right.slice(5)+' 中至少有一个可逆。'
+      : '证明 '+meaning(left)+'，或 '+meaning(right)+'。';
+    if (eq && hp==='prime(Nz)') return move(factor,text,'用分解等式改写 z 的范数。','Substitute the factorization in hp.','rw ['+eq+'] at hp');
+    if (hp.startsWith('prime(N(')) return move(factor,text,'乘积的范数能写成哪两个自然数的积？','Rewrite the norm of a product in hp.','rw [normMul] at hp');
+    if(goal.includes('unit ')) return move(factor,text,'把一个因子的可逆性改写成它的范数为 1。等价式可以用在目标上。','Rewrite a unit condition in the goal using the norm criterion.','rw [normUnit]');
+    return move(factor,text,'利用素数在自然数中的分解性质。','Use the factorization property of primes.','apply primeFactors');
+  }
+  if(goal.startsWith('prime ')) return move(factor,'证明这两个范数的积是素数。','查找已经改写成这条命题的条件。','Look for this fact in the current context.','exact hp');
+  if(/^unit /u.test(goal)) return move(factor,'证明 '+goal.slice(5)+' 可逆。','选择一边后必须证明该因子可逆。只有析取条件时，应当先保留两种可能。','A single factor need not be a unit. Keep both alternatives until a case is known.');
+  if(/^N .+ = 1$/u.test(goal)) return move(factor,'证明指定因子的范数为 1。');
+  return null;
+}
+
+const rewrites={normUnit:'可逆与范数为 1 等价',normMul:'乘积的范数',normZero:'零的范数'};
+norm.propositionHeads=['prime','unit'];
+prepare(norm,{
+  setup:['G','N','Mul G','OfNat G 0','OfNat G 1'],
+  goals:[['nonzero','z ≠ 0',['h0 : ¬prime 0']],['nonunit','¬unit z',['h1 : ¬prime 1']],
+    ['factors','∀ (a b : G), z = a * b → unit a ∨ unit b']],
+  read,rewrites,rules:{notPrimeZero:'0 不是素数',notPrimeOne:'1 不是素数',primeFactors:'素数的乘积分解','Or.inl':'证明左边','Or.inr':'证明右边'},
+  explain(row){
+    const [name,type]=row.split(' : ');
+    if(type==='G') return name==='z'?'待证不可约的高斯整数':'任取的高斯整数因子';
+    if(type==='prime (N z)') return 'z 的范数是素数';
+    if(type==='prime (N 0)') return '零的范数是素数';
+    if(type==='z = 0') return '假设 z 是零元';
+    if(type==='unit z') return '假设 z 可逆';
+    if(type==='N z = 1') return 'z 的范数为 1';
+    if(type?.startsWith('z = ')) return '给定 z 的一个分解';
+    if(type?.startsWith('prime (N (')) return '乘积的范数是素数';
+    if(type?.startsWith('prime (N ')) return '两个因子的范数之积是素数';
+    const number=/^(¬?)prime ([01])$/u.exec(type);
+    return number?number[2]+(number[1]?' 不是':' 是')+'素数':'';
+  },
+  en:[
+    ['Gaussian norm','N z is m²+n² for z = m+ni.','The norm is a nonnegative integer.'],
+    ['Unit','A unit has a multiplicative inverse in the ring.','unit z means that z is invertible.'],
+    ['Irreducible','A nonzero nonunit with a unit factor in every factorization.','Here the factors are Gaussian integers.'],
+  ],
+  conclusion:['范数是素数，排除了 0 和 1。若 z = ab，则 N(a)N(b) 是素数，所以至少一个范数为 1，相应的因子可逆。这就排除了两个非单位的乘积。','A prime norm excludes zero and units. A product of two natural numbers that is prime has a factor equal to one, giving a unit in every factorization.'],
+});
+// Preserve the already checked parts of the earlier case-by-case proof.
+// A partial case split reopens at the choice of how to prove the disjunction.
+norm.migrateDraft=source=>{
+  if(!source.startsWith('apply And.intro')) return source;
+  return source.split('\n').flatMap(line=>{
+    if (/^apply (And\.intro|notZero hp|notOne hp|Or\.in[lr])$/u.test(line)) return [];
+    if(line==='rw [h,normZero]') return ['rw [h] at hp','rw [normZero] at hp','contradiction'];
+    if(line==='exact (normUnit z).mp hu') return ['rw [normUnit] at hu','rw [hu] at hp','contradiction'];
+    if(line==='obtain ha | hb := primeFactors hp' || line==='exact (normUnit a).mpr ha') return [];
+    if(line==='exact (normUnit b).mpr hb') return ['rw [normUnit]','rw [normUnit]','apply primeFactors','exact hp'];
+    return [line];
+  }).join('\n');
+};
+export {norm};
