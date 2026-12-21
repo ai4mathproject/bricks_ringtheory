@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "6e9ea53471d7f05fa8429081d21eb0bafce5f2c4",
+  "revision": "80da99461012b0a180b77ab1823a9d6dbdcd3453",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -49,7 +49,7 @@
     "ui/game.css": "bf3ebdda35460fec7012b2334b69251ae917fc7384f94eb77bf839605abb18af",
     "ui/game.js": "263dd6209af89e2e1cc9c1091427fce0ad6424feca696abbf7305b477d0e0012",
     "ui/goal-view.js": "6323e7a2e3fac9d0d327e8098dc14c3eb4a1e871b158a02e01582c37d3213f7b",
-    "ui/have-editor.js": "76a9ded63acea8bc67f3956c43249e978eba1cc687cb956d919617a89c34c077",
+    "ui/have-editor.js": "f5a33937ed93c22537a41c9fc7d80cbf4a3cf39d1393c83ef5dc75a07a24ef57",
     "ui/interval-variable.js": "5b898941ef0b7d2b2deb23eb097919f909f3fb70ea19382bca06f9b7fd9cde2f",
     "ui/intro-name.js": "5188a80a58c1220311ad5515a5a21a89ae642e545f1a5c98e47a0079d743105c",
     "ui/layout.js": "d281946abd892883bc86a1b17f9f4ea7eae3c850bf1e0d4456d34099e795a28f",
@@ -74,7 +74,7 @@
     "ui/simp-location.js": "92c4d23f8f49a5293940d5dcef1d98cd079a840e13e09521e13446bb25986b3f",
     "ui/solution-book.js": "179ceef120216e803dd219b1d96a78ca154296d3b514e48ffa8f686390f3c975",
     "ui/stage.js": "2e098527d59265f34db114f0bf4d6d032b750dac1a365dcc9b6465a717245e3e",
-    "ui/study-hints.js": "941865b5e58db971bab5084aca8a66d6fcdd02448cb0ebb1118ec0ae120cb3e4",
+    "ui/study-hints.js": "e4efde0b5cbad48b0821eadbddc3801c60465f8eccbd1ad16b6c0fbaaf1fb05b",
     "ui/tactic-guide.js": "5bc623ef84657f1109b8e3dfcc1f236ad0fb81fbd62071e630f33100fbc7c6c4",
     "ui/tactic-tooltip.css": "c38025294bfe2a7f1df8f81e6fb1f59085ba1105e5ff1bef35e7a55569c8c0e1",
     "ui/tactic-tooltip.js": "2f2ddd97fa03a7c21605bd8c36bd61ba9d242e1411b95850b29000c824bf9c67",
