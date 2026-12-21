@@ -16,6 +16,8 @@ const glossary = {
   gaussianUnit:['单位','unit z 表示 z 可逆，即有高斯整数 w 使 zw = 1。','在 ℤ[i] 中，单位恰好是 1、−1、i 和 −i。'],
   irreducible:['不可约元','z 非零且不可逆，并且每次写成 z = ab 时，至少有一个因子可逆。','例如单位与 z 的乘积不会给出非平凡分解。'],
   norm:['高斯范数','N(a+bi) = a²+b²','它取非负整数值，且乘积的范数等于范数的乘积。'],
+  dyadic:['分母和指数','D m k 表示 m/2ᵏ，其中 m 是整数，k 是非负整数。Z a 表示把整数 a 看作有理数。','例如 D 3 2 = 3/4。填指数时只填 k，不要把整个分母填进去。'],
+  fractionImage:['自然嵌入','把分式域中的 x/y 送到 ℚ 中的商。只要求 x、y ∈ S 且 y ≠ 0。','若两分式相等，交叉乘积相等，因而在 ℚ 中取同一个值。反过来也成立。'],
   fractions:['分式域','将整环中所有 x/y（y ≠ 0）放在一起得到的域。','分母只需非零，无须在原环中可逆。'],
   unit:['可逆元','在交换环中，若存在 y 使 xy = 1，就称 x 可逆。','逆元 y 必须属于正在讨论的环。'],
   prime:['素理想','真理想 I 满足 ab∈I 时必有 a∈I 或 b∈I。','真理想指 I ≠ R。在整数环里，属于 nℤ 就是能被 n 整除。'],
@@ -42,7 +44,7 @@ const glossary = {
 
 const concepts = {
   '0-1':['pair'], '0-2':['eq'], '0-3':['ideal'], '0-4':['em'], '0-5':['sum','ideal'],
-  '1-2':['gauss','gaussianMap','gaussianSubring'], '1-3':['gaussianNorm','gaussianUnit','irreducible'], '1-4':['subring','unit','fractions'],
+  '1-2':['gauss','gaussianMap','gaussianSubring'], '1-3':['gaussianNorm','gaussianUnit','irreducible'], '1-4':['dyadic','subring','unit','fractionImage'],
   '2-1':['prime','maximal','ideal'], '2-2':['maximal','quotient','field'],
   '2-3':['eval','maximal'], '2-4':['product','comax','sum'],
   '3-1':['eval','prime','maximal'], '3-2':['submodule','simple'],

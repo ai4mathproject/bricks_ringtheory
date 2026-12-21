@@ -26,6 +26,11 @@ export function witnessStep(block,kind,text) {
     return builtInStep(block,asArgument(input),true);
   }
   if (kind==='term') {
+    if (block.dyadic) {
+      input=input.replaceAll('ℓ','l').replaceAll('·','*').replaceAll('×','*')
+        .replaceAll('2ᵏ','2^k').replaceAll('2ˡ','2^l')
+        .replace(/\b([ab])([ab])\b/gu,'$1*$2').replace(/\b([ab])(?=2\^)/gu,'$1*');
+    }
     if (!input || input==='_' || /[;\r\n?]|--|\/-/u.test(input)) return null;
     return builtInStep(block,asArgument(input),true);
   }
@@ -94,6 +99,13 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     field.placeholder=kind==='term' ? msg('变量或表达式','Variable or expression')
       : block.coordinate ? msg('整数或表达式','Integer or term')
       : kind==='period' ? msg('正整数','Positive integer') : '(a,b)';
+    if (block.dyadic && binder && /[mnkl]/u.test(binder)) {
+      const quotient=target.includes(' / ');
+      const numerator=binder==='m' || (quotient && binder==='n');
+      const part=quotient ? (['m','k'].includes(binder)?'x':'y') : '';
+      caption.textContent=[part,numerator?msg('分子','Numerator'):msg('指数','Exponent'),binder].filter(Boolean).join(' ');
+      field.placeholder=numerator?msg('整数或表达式','Integer or term'):msg('非负整数或表达式','Natural number or term');
+    }
     field.inputMode=kind==='period'?'numeric':'text';
     paint();
     return !!kind;

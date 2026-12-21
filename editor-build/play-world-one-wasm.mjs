@@ -50,3 +50,25 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
   await p.sequence(['rw [hab] at hp','rw [normMul] at hp','rw [normUnit]','rw [normUnit]','apply primeFactors','exact hp']);
   p.done(15);
 });
+
+test('1-4 · recover from a wrong denominator and build a quotient of two dyadics',{timeout:120000},async t=>{
+  const p=await playLevel(t,'1-4');
+  assert.deepEqual(p.labels(),['① 单位元','① 差','① 积','② 逆元','③ 分式域的像']);
+  await p.sequence(['use 2','use 1','rw [oneD]','decide']);
+  assert.match(p.facts(),/分母中 2 的指数/);
+  await p.play('use (a-b)');
+  assert.match(p.text(),/1\/2 − 1\/4/);
+  await p.undo();
+  await p.play('use (a*2^l-b*2^k)',{typed:'a·2ˡ−b·2ᵏ'});
+  await p.sequence(['use (k+l)','apply diff']);
+  await p.play('use (a*b)',{typed:'ab'});
+  await p.play('use (k*l)');
+  assert.match(p.text(),/分母 2/);
+  await p.play('apply prodD',{expectError:true});
+  await p.undo();
+  await p.undo();
+  await p.sequence(['use (l+k)','rw [Nat.add_comm]','apply prodD','intros','rw [clearDen]','apply coprime','intros']);
+  assert.match(p.facts(),/hb : Z b ≠ 0/);
+  await p.sequence(['use a','use 0','use b','use 0','rw [integer]','rw [integer]','constructor','exact hb','rfl']);
+  p.done(24);
+});

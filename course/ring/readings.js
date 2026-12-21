@@ -42,26 +42,6 @@ export const readings = {
     "I (S k)": ["证明 S(k)∈I。", "这是归纳假设。"],
     "I (t k)": "证明第 k 项 t(k)∈I。"
   },
-  "1-4": {
-    "subring (dy D) ∧ (∀ (x : Q), dy D x → 3 * x = 1 → False) ∧ ∀ (q : Q), ∃ x y, dy D x ∧ dy D y ∧ y ≠ 0 ∧ q = x / y": "① 证明 S 是 ℚ 的子环。② 判断 3 在 S 中是否有逆元。③ 确定哪些有理数能写成 S 中两个元素的商。",
-    "subring (dy D)": "证明所有分母为 2 的幂的有理数组成 ℚ 的子环。",
-    "(∀ (x : Q), dy D x → 3 * x = 1 → False) ∧ ∀ (q : Q), ∃ x y, dy D x ∧ dy D y ∧ y ≠ 0 ∧ q = x / y": "证明 3 在 S 中不可逆，并证明 S 的分式域的像是整个 ℚ。",
-    "dy D 1": "把 1 写成分母为 2 的幂的分数。",
-    "∀ (x y : Q), dy D x → dy D y → dy D (x - y)": "证明两个 S 中的元素相减仍属于 S。",
-    "∀ (x y : Q), dy D x → dy D y → dy D (x * y)": "证明两个 S 中的元素相乘仍属于 S。",
-    "dy D (x - y)": "证明 x−y 属于 S。",
-    "dy D (D a k - D b l)": "把 a/2ᵏ − b/2ˡ 写成分母为 2 的幂的分数。",
-    "dy D (x * y)": "证明 xy 属于 S。",
-    "dy D (D a k * D b l)": "把 (a/2ᵏ)(b/2ˡ) 写成分母为 2 的幂的分数。",
-    "∀ (x : Q), dy D x → 3 * x = 1 → False": "证明 S 中没有 x 满足 3x = 1。",
-    "∀ (q : Q), ∃ x y, dy D x ∧ dy D y ∧ y ≠ 0 ∧ q = x / y": "证明每个有理数都能写成 S 中两个元素的商，且分母非零。",
-    "False": ["从 3x = 1 推出矛盾。", "考虑把等式两边同乘分母。"],
-    "∃ m, 3 * m = 2 ^ k": "从假设推出存在整数 m 使 3m = 2ᵏ。",
-    "3 * m = 2 ^ k": "证明 3m = 2ᵏ。",
-    "∃ x y, dy D x ∧ dy D y ∧ y ≠ 0 ∧ q = x / y": "为 q 选出 S 中的分子 x 和非零分母 y，使 q = x/y。",
-    "∃ y, dy D (D a 0) ∧ dy D y ∧ y ≠ 0 ∧ q = D a 0 / y": "分子选定为整数 a。为 q 选择非零分母。",
-    "dy D (D a 0) ∧ dy D (D b 0) ∧ D b 0 ≠ 0 ∧ q = D a 0 / D b 0": "验证 a、b 都属于 S，且 b ≠ 0、q = a/b。"
-  },
   "2-1": {
     "(PI n ↔ n = 0 ∨ prime n) ∧ (Max n ↔ prime n)": "分别判断哪些 n 使 nℤ 成为素理想，哪些使它成为极大理想。",
     "PI n ↔ n = 0 ∨ prime n": "证明 nℤ 是素理想恰好在 n = 0 或 n 为素数时成立。",
