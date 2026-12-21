@@ -7,7 +7,7 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   assert.equal(p.facts(),'');
   assert.equal(p.target(),'subring ℤ[ⅈ]');
   await p.play('apply subringTest');
-  assert.deepEqual(p.labels(),['① 零元','① 单位元','② 差的坐标','② 积的坐标']);
+  assert.deepEqual(p.labels(),['零元','单位元','差的坐标','积的坐标']);
   await p.sequence(['use 0','use 0','exact coordZero','use 1','use 0','exact coordOne']);
   const coords=['intros'];
   await p.sequence(coords);
@@ -78,4 +78,25 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
   assert.match(p.facts(),/hb : Z b ≠ 0/);
   await p.sequence(['use a','use 0','use b','use 0','rw [integer]','rw [integer]','constructor','exact hb','rfl']);
   p.done(24);
+});
+
+const pairSteps={
+  '单位元':['use 1','use 0','exact coordOne'],
+  '零元':['use 0','use 0','exact coordZero'],
+  '差的坐标':['intros','use (a-c)','use (b-d)','apply coordSub'],
+  '和的坐标':['intros','use (a+c)','use (b+d)','apply coordAdd'],
+  '相反数的坐标':['intros','use (-a)','use (-b)','apply coordNeg'],
+  '积的坐标':['intros','use (a*c-b*d)','use (a*d+b*c)','apply coordMul'],
+};
+for(const [criterion,labels] of [
+  ['subringSubMul',['单位元','差的坐标','积的坐标']],
+  ['subringAddNegMul',['单位元','和的坐标','相反数的坐标','积的坐标']],
+  ['subringAddGroup',['零元','和的坐标','相反数的坐标','单位元','积的坐标']],
+]) test('1-2 · '+criterion,{timeout:120000},async t=>{
+  const p=await playLevel(t,'1-2');
+  await p.play('apply '+criterion);
+  assert.deepEqual(p.labels(),labels);
+  const steps=labels.flatMap(label=>pairSteps[label]);
+  await p.sequence(steps);
+  p.done(1+steps.length);
 });
