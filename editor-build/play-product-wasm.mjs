@@ -14,7 +14,7 @@ import {makeApplicableRulesChecker} from '../ui/applicable-rules.js';
 
 // Play through the actual palette with a fresh in-memory document. No saved
 // proof, suggested step or synthetic Lean state is supplied to the game.
-test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000},async t=>{
+for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'individual intro steps'), {timeout:120000},async t=>{
   const root=setup(t,'?level=ring-1-1&lang=zh&mode=blocks');
   const runtime=await createNodeChecker();
   t.after(()=>runtime.dispose());
@@ -106,9 +106,12 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   const split=()=>play('拆分目标','constructor');
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   expectInterval(false,/上下界/);
-  await intro('n');
-  await intro('hn');
-  await intro('h');
+  if (bulk) await play('全部引入','intros');
+  else {
+    await intro('n');
+    await intro('hn');
+    await intro('h');
+  }
   choose('.have-name','eq');
   choose('.have-source','h');
   choose('.have-argument','(1,0)');
@@ -132,12 +135,15 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   await split();
   await decide();
   expectInterval(false,/上下界/);
-  await intro('j');
-  expectInterval(false,/上下界/);
-  assert.ok($('.palette-entry .name-choice option[value="j"]').disabled);
-  await intro('hj');
-  expectInterval(false,/j.*上界/);
-  await intro('hjk');
+  if (bulk) await play('全部引入','intros');
+  else {
+    await intro('j');
+    expectInterval(false,/上下界/);
+    assert.ok($('.palette-entry .name-choice option[value="j"]').disabled);
+    await intro('hj');
+    expectInterval(false,/j.*上界/);
+    await intro('hjk');
+  }
   expectInterval(true);
   choose('.interval-variable','j');
   await play('区间枚举','interval_cases j');
@@ -157,6 +163,6 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   assert.equal($('[data-next]').hidden,false);
   const draft=JSON.parse(localStorage.getItem(key)).drafts['ring-1-1'];
   assert.ok(draft.passed);
-  assert.equal(draft.steps.length,23);
+  assert.equal(draft.steps.length,bulk?19:23);
   assert.ok(draft.steps.every(step=>step.kind==='brick'));
 });

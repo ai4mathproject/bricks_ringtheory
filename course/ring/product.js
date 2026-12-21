@@ -109,6 +109,11 @@ export const productLesson = lesson('1-1','直积环中的加法周期','Orders 
 
 // Tactic implementation is separate from the algebra definitions in the reference.
 productLesson.prelude = intervalCases+'\n\n'+productLesson.prelude;
+// Name the assumptions at the binder so bare intros gives the same readable
+// context as the individual intro bricks. The displayed propositions are unchanged.
+productLesson.theoremHeader=productLesson.theoremHeader
+  .replace('0 < n → (∀ x : R, n • x = (0,0)) → False','(hn : 0 < n) → (h : ∀ x : R, n • x = (0,0)) → False')
+  .replace('0 < j → j < k →','(hj : 0 < j) → (hjk : j < k) →');
 productLesson.theoremHeader += '\n  refine ⟨'+questions.map(([name])=>'?'+name).join(', ')+'⟩';
 productLesson.simpleByDefault = true;
 productLesson.ruleLabels = {
@@ -125,6 +130,7 @@ productLesson.fixtures.valid.push(
   proof.replace('rw [zero_iff_dvd]\n','').replace(cases,'apply belowModulus\ndecide'),
   proof.replace(periodChecks,'constructor\ndecide\nconstructor\nrfl'),
 );
+productLesson.fixtures.valid.push(proof.replace(firstPart,'intros').replace('intro j\nintro hj\nintro hjk','intros'));
 const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
 Object.assign(block('interval_cases'),{
   label:'区间枚举', labels:{zh:'区间枚举',en:'Enumerate interval'}, argumentKind:'interval', args:[],
