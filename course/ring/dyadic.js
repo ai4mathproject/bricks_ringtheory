@@ -1,20 +1,32 @@
+import {subringLaws,criteria} from './subring.js';
 import {lesson} from './lesson.js';
 import {prepare,move,firstName} from './world-one.js';
 
-const dyadicDefinitions=`def dyadic {Q : Type} (D : Int → Nat → Q) (x : Q) : Prop := ∃ m k, x = D m k
-def subring {Q : Type} [Sub Q] [Mul Q] [OfNat Q 1] (S : Q → Prop) : Prop :=
-  S 1 ∧ (∀ x y, S x → S y → S (x-y)) ∧ (∀ x y, S x → S y → S (x*y))
+const tests=criteria({
+  member:x=>'∃ m k, '+x+' = D m k',
+  binary:op=>'∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k '+op+' D b l = D m n',
+  unary:'∀ (a : Int) (k : Nat), ∃ m n, -(D a k) = D m n',
+  conclusion:'subring (dyadic D)',
+});
+const dyadicDefinitions=`${subringLaws}
 
-theorem subringTest {Q : Type} [Sub Q] [Mul Q] [OfNat Q 1] {D : Int → Nat → Q}
-    (one : ∃ m k, 1 = D m k)
-    (sub : ∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k - D b l = D m n)
-    (mul : ∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k * D b l = D m n) :
-    subring (dyadic D) := by
-  refine ⟨one, ?_, ?_⟩
-  · rintro _ _ ⟨a,k,rfl⟩ ⟨b,l,rfl⟩
-    exact sub a k b l
-  · rintro _ _ ⟨a,k,rfl⟩ ⟨b,l,rfl⟩
-    exact mul a k b l
+def dyadic {Q : Type} (D : Int → Nat → Q) (x : Q) : Prop := ∃ m k, x = D m k
+section
+variable {Q : Type} [Sub Q] [Mul Q] [OfNat Q 0] [OfNat Q 1] [Add Q] [Neg Q]
+  [SubtractionLaws Q] {D : Int → Nat → Q}
+${tests.source}
+end
+
+theorem viaIntegers {Q : Type} [Div Q] [OfNat Q 0] {Z : Int → Q} {D : Int → Nat → Q}
+    (inc : ∀ a, ∃ m k, Z a = D m k) :
+    ∀ a b, Z b ≠ 0 → ∃ m k n l, D n l ≠ 0 ∧ Z a / Z b = D m k / D n l := by
+  intro a b hb
+  obtain ⟨m,k,ha⟩ := inc a
+  obtain ⟨n,l,hb'⟩ := inc b
+  refine ⟨m,k,n,l,?_,?_⟩
+  · rw [← hb']
+    exact hb
+  · rw [ha,hb']
 
 theorem noInverse {Q : Type} [Mul Q] [OfNat Q 1] [OfNat Q 3] {D : Int → Nat → Q}
     (h : ∀ m k, ¬ 3 * D m k = 1) : ¬ ∃ x, dyadic D x ∧ 3*x = 1 := by
@@ -31,11 +43,14 @@ theorem fractionImage {Q : Type} [Div Q] [OfNat Q 0] {Z : Int → Q} {D : Int �
   exact ⟨_,_,⟨m,k,rfl⟩,⟨n,l,rfl⟩,hn,hq⟩`;
 
 const dyadic=lesson('1-4','分母为二的幂','Dyadic fractions',
-'设 S = {m/2ᵏ | m ∈ ℤ，k ∈ ℕ}。\n① 证明 S 是 ℚ 的子环。分别写出 1、差、积的分子和分母指数。\n② 判断 3 在 S 中是否可逆，说明理由。\n③ 将 S 的分式域自然嵌入 ℚ。任取整数 a、b 且 b ≠ 0，说明能否找到 x、y ∈ S，使 y ≠ 0 且 a/b = x/y。由此描述像。',
+'设 S = {m/2ᵏ | m ∈ ℤ，k ∈ ℕ}。\n① 证明 S 是 ℚ 的子环。任选一种子环判据，按需要写出分子和分母指数。\n② 判断 3 在 S 中是否可逆，说明理由。\n③ 将 S 的分式域自然嵌入 ℚ。任取整数 a、b 且 b ≠ 0，说明能否找到 x、y ∈ S，使 y ≠ 0 且 a/b = x/y。由此描述像。',
 'Let S consist of m/2ᵏ for integers m and nonnegative k. Prove that S is a subring of ℚ, decide whether 3 is invertible in S and describe the image of its fraction field in ℚ.',
-'子环要含 1。怎样用 2 的幂作它的分母？','Which power of two can you use to represent one?',
-'(Q : Type) [Sub Q] [Mul Q] [Div Q] [OfNat Q 0] [OfNat Q 1] [OfNat Q 3] (D : Int → Nat → Q) (Z : Int → Q)',
-`oneD : ∀ m k, (1:Q) = D m k ↔ m = (2:Int)^k # 分母非零时，分数等于 1 恰好意味着分子等于分母
+'先选一组子环条件，再分别验证。','Choose a subring test and verify its conditions.',
+'(Q : Type) [Sub Q] [Mul Q] [Div Q] [OfNat Q 0] [OfNat Q 1] [OfNat Q 3] [Add Q] [Neg Q] [SubtractionLaws Q] (D : Int → Nat → Q) (Z : Int → Q)',
+`zeroD : (0:Q) = D 0 0 # 零的标准表示
+oneD : ∀ m k, (1:Q) = D m k ↔ m = (2:Int)^k # 分母非零时，分数等于 1 恰好意味着分子等于分母
+sumD : ∀ a k b l, D a k + D b l = D (a*2^l+b*2^k) (k+l) # 通分后相加
+negD : ∀ a k, -(D a k) = D (-a) k # 相反数的分子变号
 diff : ∀ a k b l, D a k - D b l = D (a*2^l-b*2^k) (k+l) # 通分后相减
 prodD : ∀ a k b l, D a k * D b l = D (a*b) (k+l) # 分数相乘
 clearDen : ∀ m k, 3 * D m k = 1 ↔ (3:Int)*m = 2^k # 乘以非零的分母，等式两边同时去分母
@@ -43,17 +58,19 @@ coprime : ∀ m k, ¬ (3:Int)*m = 2^(k:Nat) # 2 的非负整数次幂不可能�
 integer : ∀ m, D m 0 = Z m # 分母为 1 的分数与对应的整数相等
 rational : ∀ q, ∃ a b, Z b ≠ 0 ∧ q = Z a / Z b # 每个有理数都可表示为两个整数的商`,
 'subring (dyadic D) ∧ (¬ ∃ x, dyadic D x ∧ 3*x = 1) ∧ ∀ q, ∃ x y, dyadic D x ∧ dyadic D y ∧ y ≠ 0 ∧ q = x/y',
-`use 1
+`apply subringSubMul
+use 1
 use 0
 rw [oneD]
 decide
+intros
 use (a*2^l-b*2^k)
 use (k+l)
 apply diff
+intros
 use (a*b)
 use (k+l)
 apply prodD
-intros
 rw [clearDen]
 apply coprime
 intros
@@ -66,18 +83,30 @@ rw [integer]
 constructor
 exact hb
 rfl`,dyadicDefinitions,{
-  intro:['m','k','a','b','hb'],apply:['And.intro'],assumption:[''],have:['fact := hb'],symm:[''],rw:['diff','prodD','oneD'],
+  intro:['m','k','a','b','hb'],apply:['And.intro','zeroMem','viaIntegers','sumD','negD'],exact:['zeroD'],assumption:[''],have:['fact := hb'],symm:[''],rw:['diff','prodD','oneD'],
 });
-dyadic.theoremHeader+='\n  refine ⟨subringTest ?one (fun a k b l => ?sub) (fun a k b l => ?mul), noInverse ?inverse, fractionImage rational ?image⟩';
-dyadic.fixtures.valid.push(dyadic.fixtures.valid[0].replace('use 1\nuse 0','use 2\nuse 1')
-  .replace('intros','intro m\nintro k').replace('intros','intro a\nintro b\nintro hb')
-  .replace('apply diff','rw [diff]').replace('apply prodD','rw [prodD]')
-  .replace('rw [integer]\nrw [integer]\nconstructor\nexact hb\nrfl','constructor\nrw [integer]\nassumption\nrw [integer,integer]'));
+dyadic.theoremHeader+=`
+  have zeroMem : ∃ m k, (0:Q) = D m k := ⟨0,0,zeroD⟩
+  refine ⟨?closed, noInverse (fun m k => ?inverse), fractionImage rational ?image⟩`;
 
+const unity='use 1\nuse 0\nrw [oneD]\ndecide';
+const difference='intros\nuse (a*2^l-b*2^k)\nuse (k+l)\napply diff';
+const product='intros\nuse (a*b)\nuse (k+l)\napply prodD';
+const sum='intros\nuse (a*2^l+b*2^k)\nuse (k+l)\napply sumD';
+const neg='intros\nuse (-a)\nuse k\napply negD';
+const finalSteps='rw [clearDen]\napply coprime\napply viaIntegers\nintro a\nuse a\nuse 0\nrw [integer]';
+dyadic.fixtures.valid.push(...[
+  ['apply subringTest','use 0','use 0','exact zeroD',unity,difference,product,finalSteps],
+  ['apply subringAddNegMul',unity,sum,neg,product,finalSteps],
+  ['apply subringAddGroup','apply zeroMem',sum,neg,unity,product,finalSteps],
+  ['apply subringSubMul',unity.replace('use 1\nuse 0','use 2\nuse 1'),difference,
+    'intros\nuse (b*a)\nuse (l+k)\nrw [Int.mul_comm]\nrw [Nat.add_comm]\napply prodD',finalSteps],
+].map(parts=>parts.join('\n')));
 
 dyadic.blocks.find(b=>b.argumentKind==='witness').dyadic=true;
-const one='① 单位元', sub='① 差', mul='① 积', inverse='② 逆元', image='③ 分式域的像';
+const zero='① 零元', add='① 和', negation='① 相反数', one='① 单位元', sub='① 差', mul='① 积', inverse='② 逆元', image='③ 分式域的像';
 function read(goal,facts) {
+  if (goal==='subring (dyadic D)') return move('① 子环','证明 S 是有理数环的子环。','任选一条判据。若选减法封闭，0 可以由 1 − 1 得到。','Choose a subring criterion. Subtraction gives zero from one.','apply subringSubMul');
   if (goal.startsWith('subring (dyadic D)')) return move('三个问题','证明子环封闭性，判断 3 是否可逆，并确定分式域的像。');
   const binder=firstName(goal);
   const compact=goal.replaceAll(' ','');
@@ -89,6 +118,15 @@ function read(goal,facts) {
     if (compact.includes('D')) return move(inverse,'证明 3 乘这个分数不等于 1。','分母不为零，等式两边乘以它会得到什么整数等式？',
       'Clear the nonzero denominator.','rw [clearDen]');
     return move(inverse,'证明 3 的倍数不可能等于 2 的非负整数次幂。','比较两边能否被 3 整除。','Compare divisibility by three.','apply coprime');
+  }
+  const part=goal.includes(' - D ')?sub:goal.includes(' + D ')?add:goal.includes(' * D ')?mul:
+    /-\(?D /u.test(goal)?negation:goal.includes('1 = D ')?one:goal.includes('0 = D ')?zero:null;
+  if(binder && part) return move(part,'用任意分子和非负整数指数表示元素，证明'+part.slice(2)+'仍属于 S。',
+    '先任取参与运算的分子与分母指数。','Introduce the coordinates of the input fractions.','intros');
+  if(!goal.includes(' / ') && /Z \S+ = D /u.test(goal)) {
+    if (binder) return move(image,'证明每个整数都能写成 S 中的分数。','任取一个整数。','Consider an arbitrary integer.','intro '+binder);
+    if (goal.startsWith('∃')) return move(image,'给出同一个整数在 S 中的分数表示。','哪个 2 的幂可以作整数的分母？','Which power of two can represent an integer denominator?');
+    return move(image,'验证所填分数恰好等于这个整数。','比较分母与 1。','Compare the denominator to one.','rw [integer]');
   }
   if (binder || goal.includes(' → ')) return move(image,'给定任意有理数 a/b，证明它能写成两个 S 中元素的商，且除数非零。',
     '先引入任意整数 a、b 以及分母非零的条件。','Take two arbitrary integers and assume the denominator is nonzero.','intros');
@@ -114,7 +152,7 @@ function read(goal,facts) {
     const [left,right]=goal.split(' = ');
     return move(image,'验证所选两个元素的商为 '+q+'。','比较等式两边的分子和分母。','Compare the two quotients.',left===right?'rfl':undefined);
   }
-  const item=goal.includes(' - D ')?sub:goal.includes(' * D ')?mul:goal.includes('1 = D ')?one:null;
+  const item=part;
   if (!item) return null;
   const candidate=/^1 = D (\d+) (\d+)$/u.exec(goal);
   if (candidate) {
@@ -122,34 +160,35 @@ function read(goal,facts) {
     if(!/^10*$/u.test(bits) || BigInt(bits.length-1)!==BigInt(candidate[2]))
       return move(one,'这个分数不等于 1。请比较分子与分母的值。','输入框中填写的是指数。','The second input is the exponent.');
   }
-  const name=item===one?'1':item===sub?'a/2ᵏ − b/2ˡ':'(a/2ᵏ)·(b/2ˡ)';
+  const name=item===zero?'0':item===one?'1':item===negation?'−(a/2ᵏ)':item===add?'a/2ᵏ + b/2ˡ':item===sub?'a/2ᵏ − b/2ˡ':'(a/2ᵏ)·(b/2ˡ)';
   if(item===sub && compact.includes('=D(a-b)')) return move(sub,'这样相减忽略了分母。比如 1/2 − 1/4 不是零，而所填的分子是零。',
     '通分时分子和分母要乘同一个数。','Scale the numerator as well as the denominator.');
   if(item===mul && compact.endsWith('=D(a*b)(k*l)')) return move(mul,'取 k = l = 1，两个分母相乘得到 4，所填指数却给出分母 2。',
     '比较两个同底数幂相乘时的指数。','Recall the exponent law for a product of powers.');
   if (pending) {
     const numerator=pending.length===2;
-    const zh=item===one?'先想一想 1 可以用哪个 2 的幂作分母。':item===sub
+    const zh=item===zero?'分数为零时，分子有什么特点？':item===negation?'分数变号时需要改变分母吗？':
+      item===one?'先想一想 1 可以用哪个 2 的幂作分母。':item===sub || item===add
       ? numerator?'试用两个分母的积作公分母。原来的两个分子要分别乘什么？':'公分母要写成一个 2 的幂。这里只填指数。'
       : numerator?'先分别相乘两个分子和两个分母。':'同底数幂相乘，指数如何变化？';
     return move(item,'把 '+name+' 写成 S 中的分数，给出'+(numerator?'整数分子。':'分母中 2 的指数。'),
       zh,numerator?'Use a common denominator for subtraction, or multiply numerators for multiplication.':'Give only the exponent of two.');
   }
-  const rule=item===sub?'diff':'prodD';
+  const rule=item===sub?'diff':item===add?'sumD':item===negation?'negD':item===zero?'zeroD':'prodD';
   return move(item,'验证分子和分母指数确实表示 '+name+'。','将所填结果与相应的分数运算公式核对。','Verify your representation using the matching fraction identity.',item===one?'rw [oneD]':'apply '+rule);
 }
-const rules={oneD:'分数等于 1 的判据',diff:'通分相减',prodD:'分数相乘',clearDen:'消去分母',integer:'分母为 1',coprime:'3 不整除 2 的幂','And.intro':'分别证明两项'};
+const rules={zeroD:'零的表示',zeroMem:'零属于 S',sumD:'通分相加',negD:'分数取负',viaIntegers:'通过包含所有整数证明覆盖',oneD:'分数等于 1 的判据',diff:'通分相减',prodD:'分数相乘',clearDen:'消去分母',integer:'分母为 1',coprime:'3 不整除 2 的幂','And.intro':'分别证明两项'};
 dyadic.priorTheorems.push(...[
+  ['zeroMem','∃ m k, 0 = D m k','零可写成分母为 1 的分数。'],
+  ['viaIntegers','(∀ a, ∃ m k, Z a = D m k) → ∀ a b, Z b ≠ 0 → ∃ m k n l, D n l ≠ 0 ∧ Z a / Z b = D m k / D n l','若 S 包含所有整数，每个有理数都是 S 中两个元素的商。'],
   ['Int.mul_comm','∀ a b : Int, a*b = b*a','整数乘法交换律'],
   ['Nat.add_comm','∀ k l : Nat, k+l = l+k','指数加法交换律'],
 ].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
-const coordinates=['a : Int','k : Nat','b : Int','l : Nat'];
 prepare(dyadic,{
-  setup:['Q','D','Z','Sub Q','Mul Q','Div Q','OfNat Q 0','OfNat Q 1','OfNat Q 3'],
-  goals:[['one','∃ m k, 1 = D m k'],['sub','∃ m n, D a k - D b l = D m n',coordinates],
-    ['mul','∃ m n, D a k * D b l = D m n',coordinates],['inverse','∀ (m : Int) (k : Nat), ¬3 * D m k = 1'],
+  setup:['Add Q','Neg Q','SubtractionLaws Q','Q','D','Z','Sub Q','Mul Q','Div Q','OfNat Q 0','OfNat Q 1','OfNat Q 3'],
+  goals:[['closed','subring (dyadic D)'],['inverse','¬3 * D m k = 1',['m : Int','k : Nat']],
     ['image','∀ (a b : Int), Z b ≠ 0 → ∃ m k n l, D n l ≠ 0 ∧ Z a / Z b = D m k / D n l']],
-  read,rules,rewrites:{oneD:rules.oneD,diff:rules.diff,prodD:rules.prodD,clearDen:rules.clearDen,integer:rules.integer,'Int.mul_comm':'整数乘法交换律','Nat.add_comm':'指数加法交换律'},
+  read,rules,rewrites:{zeroD:rules.zeroD,negD:rules.negD,sumD:rules.sumD,oneD:rules.oneD,diff:rules.diff,prodD:rules.prodD,clearDen:rules.clearDen,integer:rules.integer,'Int.mul_comm':'整数乘法交换律','Nat.add_comm':'指数加法交换律'},
   explain(row) {
     const [name,type]=row.split(' : ');
     if(type==='Int') return name.includes(' ')?'任取的两个整数':'任取的整数';
@@ -166,8 +205,7 @@ prepare(dyadic,{
   conclusion:['两个分母都是 2 的幂，它们的积仍是 2 的幂。3 没有逆元，因为 3m = 2ᵏ 不可能成立。但每个整数都在 S 中，所以任意有理数 a/b 都是 S 中两个元素的商。分式域的像是整个 ℚ。',
     'Denominators stay powers of two. The equation 3m = 2ᵏ is impossible, but all integers belong to S. Every rational number is a quotient of two elements of S, so the image is ℚ.'],
 });
-dyadic.fixtures.valid.push(dyadic.fixtures.valid[0].replace('use (a*b)\nuse (k+l)\napply prodD',
-  'use (b*a)\nuse (l+k)\nrw [Int.mul_comm]\nrw [Nat.add_comm]\napply prodD'));
+tests.attach(dyadic,'subringSubMul');
 // Match only recognized prefixes of the former fixed stack. Free-form work
 // does not get discarded, and a partial stack never gains an unsolved witness.
 const oldSteps=[
@@ -182,9 +220,18 @@ const oldSteps=[
   ['use (D b 0)',18],['exact ⟨⟨a,0,rfl⟩,⟨b,0,rfl⟩,hb,h⟩',23],
 ];
 dyadic.migrateDraft=source=>{
+  // Earlier sessions started inside the three closure goals with a,k,b,l
+  // already declared. Preserve the learner's actual choices and order.
+  if (/^use /u.test(source)) {
+    const body=source.replace(/^exact oneD$/gmu,'rw [oneD]\ndecide')
+      .replace(/^(decide|apply diff|rw \[diff\])\n(?=use )/gmu,'$1\nintros\n')
+      .replace(/^(apply prodD|rw \[prodD\])\n(?:intros|intro m(?:\nintro k)?)$/gmu,'$1');
+    return 'apply subringSubMul\n'+body;
+  }
   const lines=source.split('\n');
   if(lines.length<2 || lines.some((line,i)=>line!==oldSteps[i]?.[0])) return source;
   const completed=Math.max(...oldSteps.slice(0,lines.length).map(([,count])=>count));
-  return dyadic.fixtures.valid[0].split('\n').slice(0,completed).join('\n');
+  const updated=completed===0 ? 0 : completed===4 ? 5 : completed===7 ? 9 : completed<=11 ? 13 : completed+2;
+  return dyadic.fixtures.valid[0].split('\n').slice(0,updated).join('\n');
 };
 export {dyadic};

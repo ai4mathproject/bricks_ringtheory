@@ -142,26 +142,36 @@
 ## 1-4　分母为二的幂
 
 **分母和指数**　D m k 表示 m/2ᵏ，其中 m 是整数，k 是非负整数。Z a 表示把整数 a 看作有理数。
-**子环**　本课要求子环含有原环的单位元，并对减法和乘法封闭。
+**子环判据（任选一条）**　① 1、差、积。② 0、1、差、积。③ 1、和、相反数、积。④ 加法子群、1、积。
 **可逆元**　在交换环中，若存在 y 使 xy = 1，就称 x 可逆。
 **自然嵌入**　把分式域中的 x/y 送到 ℚ 中的商。只要求 x、y ∈ S 且 y ≠ 0。
+**两种子环约定**　本课要求子环含有原环的 1。若不要求同一单位元，则只需非空且对差、积封闭。
 
 例如 3/4 写成 D 3 2。3 在 S 中可逆，要求 1/3 本身属于 S。要让 1/3 出现在分式域的像中，只需要把它写成两个 S 中元素的商。
 
 设 S = {m/2ᵏ | m ∈ ℤ，k ∈ ℕ}。
-① 证明 S 是 ℚ 的子环。分别写出 1、差、积的分子和分母指数。
+① 证明 S 是 ℚ 的子环。任选一种子环判据，按需要写出分子和分母指数。
 ② 判断 3 在 S 中是否可逆，说明理由。
 ③ 将 S 的分式域自然嵌入 ℚ。任取整数 a、b 且 b ≠ 0，说明能否找到 x、y ∈ S，使 y ≠ 0 且 a/b = x/y。由此描述像。
 
 | 来源 | 名称 | 说明 | 形式 |
 |---|---|---|---|
+| 证明规则 | `subringTest` | 含 0 和 1，对减法和乘法封闭。 | `(∃ m k, 0 = D m k) → (∃ m k, 1 = D m k) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k - D b l = D m n) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k * D b l = D m n) → subring (dyadic D)` |
+| 证明规则 | `subringSubMul` | 含 1，对减法和乘法封闭。由 1 − 1 = 0 得到零元。 | `(∃ m k, 1 = D m k) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k - D b l = D m n) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k * D b l = D m n) → subring (dyadic D)` |
+| 证明规则 | `subringAddNegMul` | 含 1，对加法、取相反数和乘法封闭。由 x − y = x + (−y) 得到减法封闭。 | `(∃ m k, 1 = D m k) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k + D b l = D m n) → (∀ (a : Int) (k : Nat), ∃ m n, -(D a k) = D m n) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k * D b l = D m n) → subring (dyadic D)` |
+| 证明规则 | `subringAddGroup` | 验证 0、和与相反数得到加法子群，再验证含 1 和乘法封闭。 | `(∃ m k, 0 = D m k) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k + D b l = D m n) → (∀ (a : Int) (k : Nat), ∃ m n, -(D a k) = D m n) → (∃ m k, 1 = D m k) → (∀ (a : Int) (k : Nat) (b : Int) (l : Nat), ∃ m n, D a k * D b l = D m n) → subring (dyadic D)` |
+| 前提 | `zeroD` | 零的标准表示 | `(0:Q) = D 0 0` |
 | 前提 | `oneD` | 分母非零时，分数等于 1 恰好意味着分子等于分母 | `∀ m k, (1:Q) = D m k ↔ m = (2:Int)^k` |
+| 前提 | `sumD` | 通分后相加 | `∀ a k b l, D a k + D b l = D (a*2^l+b*2^k) (k+l)` |
+| 前提 | `negD` | 相反数的分子变号 | `∀ a k, -(D a k) = D (-a) k` |
 | 前提 | `diff` | 通分后相减 | `∀ a k b l, D a k - D b l = D (a*2^l-b*2^k) (k+l)` |
 | 前提 | `prodD` | 分数相乘 | `∀ a k b l, D a k * D b l = D (a*b) (k+l)` |
 | 前提 | `clearDen` | 乘以非零的分母，等式两边同时去分母 | `∀ m k, 3 * D m k = 1 ↔ (3:Int)*m = 2^k` |
 | 前提 | `coprime` | 2 的非负整数次幂不可能是 3 的倍数 | `∀ m k, ¬ (3:Int)*m = 2^(k:Nat)` |
 | 前提 | `integer` | 分母为 1 的分数与对应的整数相等 | `∀ m, D m 0 = Z m` |
 | 前提 | `rational` | 每个有理数都可表示为两个整数的商 | `∀ q, ∃ a b, Z b ≠ 0 ∧ q = Z a / Z b` |
+| 证明规则 | `zeroMem` | 零可写成分母为 1 的分数。 | `∃ m k, 0 = D m k` |
+| 证明规则 | `viaIntegers` | 若 S 包含所有整数，每个有理数都是 S 中两个元素的商。 | `(∀ a, ∃ m k, Z a = D m k) → ∀ a b, Z b ≠ 0 → ∃ m k n l, D n l ≠ 0 ∧ Z a / Z b = D m k / D n l` |
 | 证明规则 | `Int.mul_comm` | 整数乘法交换律 | `∀ a b : Int, a*b = b*a` |
 | 证明规则 | `Nat.add_comm` | 指数加法交换律 | `∀ k l : Nat, k+l = l+k` |
 

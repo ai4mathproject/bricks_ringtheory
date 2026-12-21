@@ -50,7 +50,7 @@ test('converted earlier drafts stop before unfinished choices',()=>{
   assert.ok(restore(gaussian,old).endsWith('exact coordOne\nintros'));
   assert.equal(restore(norm,'apply And.intro\nintro h\napply notZero hp'),'intro h');
   const subring='apply And.intro\napply test\nexact ⟨1,0,oneD⟩';
-  assert.equal(restore(dyadic,subring),'use 1\nuse 0\nrw [oneD]\ndecide');
+  assert.equal(restore(dyadic,subring),'apply subringSubMul\nuse 1\nuse 0\nrw [oneD]\ndecide');
   const other=subring+'\n-- student note';
   assert.equal(restore(dyadic,other),other);
 });

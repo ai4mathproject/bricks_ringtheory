@@ -60,24 +60,26 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
 
 test('1-4 · recover from a wrong denominator and build a quotient of two dyadics',{timeout:120000},async t=>{
   const p=await playLevel(t,'1-4');
+  assert.deepEqual(p.labels(),['① 子环','② 逆元','③ 分式域的像']);
+  await p.play('apply subringSubMul');
   assert.deepEqual(p.labels(),['① 单位元','① 差','① 积','② 逆元','③ 分式域的像']);
-  await p.sequence(['use 2','use 1','rw [oneD]','decide']);
+  await p.sequence(['use 2','use 1','rw [oneD]','decide','intros']);
   assert.match(p.facts(),/分母中 2 的指数/);
   await p.play('use (a-b)');
   assert.match(p.text(),/1\/2 − 1\/4/);
   await p.undo();
   await p.play('use (a*2^l-b*2^k)',{typed:'a·2ˡ−b·2ᵏ'});
-  await p.sequence(['use (k+l)','apply diff']);
+  await p.sequence(['use (k+l)','apply diff','intros']);
   await p.play('use (a*b)',{typed:'ab'});
   await p.play('use (k*l)');
   assert.match(p.text(),/分母 2/);
   await p.play('apply prodD',{expectError:true});
   await p.undo();
   await p.undo();
-  await p.sequence(['use (l+k)','rw [Nat.add_comm]','apply prodD','intros','rw [clearDen]','apply coprime','intros']);
+  await p.sequence(['use (k+l)','apply prodD','rw [clearDen]','apply coprime','intros']);
   assert.match(p.facts(),/hb : Z b ≠ 0/);
   await p.sequence(['use a','use 0','use b','use 0','rw [integer]','rw [integer]','constructor','exact hb','rfl']);
-  p.done(24);
+  p.done(25);
 });
 
 const pairSteps={
@@ -99,4 +101,26 @@ for(const [criterion,labels] of [
   const steps=labels.flatMap(label=>pairSteps[label]);
   await p.sequence(steps);
   p.done(1+steps.length);
+});
+
+const fractions={
+  zero:['use 0','use 0','exact zeroD'],
+  one:['use 1','use 0','rw [oneD]','decide'],
+  add:['intros','use (a*2^l+b*2^k)','use (k+l)','apply sumD'],
+  neg:['intros','use (-a)','use k','apply negD'],
+  sub:['intros','use (a*2^l-b*2^k)','use (k+l)','apply diff'],
+  mul:['intros','use (a*b)','use (k+l)','apply prodD'],
+};
+for(const [criterion,parts] of [
+  ['subringTest',['zero','one','sub','mul']],
+  ['subringAddNegMul',['one','add','neg','mul']],
+  ['subringAddGroup',['zero','add','neg','one','mul']],
+]) test('1-4 · '+criterion+' and inclusion of integers',{timeout:150000},async t=>{
+  const p=await playLevel(t,'1-4');
+  await p.play('apply '+criterion);
+  assert.equal(p.labels().length,parts.length+2);
+  const steps=parts.flatMap(part=>part==='zero' && parts.includes('neg')?['apply zeroMem']:fractions[part]);
+  await p.sequence(steps);
+  await p.sequence(['rw [clearDen]','apply coprime','apply viaIntegers','intro a','use a','use 0','rw [integer]']);
+  p.done(steps.length+8);
 });
