@@ -27,9 +27,10 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   await p.undo();
   await p.undo();
   await p.play('use (a*c-b*d)',{typed:'ac−bd'});
-  await p.play('use (a*d+b*c)',{typed:'a·d+b·c'});
+  await p.play('use (b*c+a*d)',{typed:'b·c+a·d'});
+  await p.play('rw [Int.add_comm]');
   await p.play('rw [coordMul]');
-  p.done(15);
+  p.done(16);
 });
 
 test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle both factors',{timeout:120000},async t=>{

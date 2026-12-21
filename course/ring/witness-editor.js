@@ -6,8 +6,8 @@ import {builtInStep} from '../../ui/model.js';
 export function witnessKind(target='',block) {
   const t=(target ?? '').replace(/\s+/gu,'');
   if (block && !block.pairInput && !block.coordinate) return t.startsWith('∃') ? 'term' : null;
-  if (block?.coordinate && /^∃rs,/u.test(t)) return 'real';
-  if (block?.coordinate && /^∃s,/u.test(t)) return 'imag';
+  if (block?.coordinate && /^∃r(?:_\d+)?s(?:_\d+)?,/u.test(t)) return 'real';
+  if (block?.coordinate && /^∃s(?:_\d+)?,/u.test(t)) return 'imag';
   if (/^∃k(?::Nat)?,0<k∧k•/u.test(t)) return 'period';
   if (/^\(funx=>∃ab,x=gab\)(?:0|1|\(x[-*]y\))$/u.test(t)) return 'real';
   if (/^∃a(?:_\d+)?b(?:_\d+)?,/u.test(t)) return 'real';

@@ -112,6 +112,8 @@
 | 前提 | `coordOne` | 单位元的坐标 | `(1:C) = g 1 0` |
 | 前提 | `coordSub` | 复数减法的坐标公式 | `∀ a b c d, g a b - g c d = g (a-c) (b-d)` |
 | 前提 | `coordMul` | 复数乘法的坐标公式 | `∀ a b c d, g a b * g c d = g (a*c-b*d) (a*d+b*c)` |
+| 证明规则 | `Int.add_comm` | 整数加法交换律 | `∀ a b : Int, a+b = b+a` |
+| 证明规则 | `Int.mul_comm` | 整数乘法交换律 | `∀ a b : Int, a*b = b*a` |
 
 ## 1-3　从素数范数到不可约元
 

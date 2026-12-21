@@ -103,6 +103,13 @@ function read(goal) {
 
 const rules={subringTest:'子环判据',coordZero:'零的坐标',coordOne:'单位元的坐标',coordSub:'减法的坐标公式',coordMul:'乘法的坐标公式'};
 const {subringTest,...rewrites}=rules;
+rewrites['Int.add_comm']='整数加法交换律';
+rewrites['Int.mul_comm']='整数乘法交换律';
+gaussian.priorTheorems.push(...[
+  ['Int.add_comm','∀ a b : Int, a+b = b+a','整数加法交换律'],
+  ['Int.mul_comm','∀ a b : Int, a*b = b*a','整数乘法交换律'],
+].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
+gaussian.fixtures.valid.push(gaussian.fixtures.valid[0].replace('use (a*d+b*c)','use (b*c+a*d)\nrw [Int.add_comm]'));
 prepare(gaussian,{
   setup:['C','g','Sub C','Mul C','OfNat C 0','OfNat C 1'],goals:[['subring',gaussian.statement]],read,rules,rewrites,
   explain:row=>row.endsWith(' : Int')?'任取的整数坐标':'',
