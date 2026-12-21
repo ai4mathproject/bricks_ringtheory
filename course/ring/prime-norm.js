@@ -201,10 +201,12 @@ prepare(norm,{
 // Preserve the already checked parts of the earlier case-by-case proof.
 // A partial case split reopens at the choice of how to prove the disjunction.
 norm.migrateDraft=source=>{
-  if(!source.startsWith('apply And.intro')) return source
-    .replaceAll('notPrimeZero','zero_not_prime').replaceAll('notPrimeOne','one_not_prime')
-    .replace(/^rw \[normZero\] at hp$/gmu,'conv at hp in (N 0) => simp')
-    .replace(/^(conv at hp in \(N 0\) => simp|rw \[\S+\] at hp)\ncontradiction$/gmu,'$1\nsimp at hp');
+  if(!source.startsWith('apply And.intro')) {
+    const renamed=source.replace(/\bnotPrimeZero\b/gu,'zero_not_prime').replace(/\bnotPrimeOne\b/gu,'one_not_prime');
+    if(!renamed.includes('rw [normZero] at hp')) return renamed;
+    return renamed.replace(/^rw \[normZero\] at hp$/gmu,'conv at hp in (N 0) => simp')
+      .replace(/^(conv at hp in \(N 0\) => simp|rw \[\S+\] at hp)\ncontradiction$/gmu,'$1\nsimp at hp');
+  }
   return source.split('\n').flatMap(line=>{
     if (/^apply (And\.intro|notZero hp|notOne hp|Or\.in[lr])$/u.test(line)) return [];
     if(line==='rw [h,normZero]') return ['rw [h] at hp','conv at hp in (N 0) => simp','simp at hp'];

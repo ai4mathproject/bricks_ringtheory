@@ -88,3 +88,27 @@ test('primality help reveals the idea, the have control and the short alternativ
     assert.equal(hints().at(-1).text,'contradiction');
   }
 });
+
+test('reloading an unsuccessful new contradiction does not fix it on the student’s behalf',()=>{
+  const source='intro hz\nrw [hz] at hp\nconv at hp in (N 0) => simp\ncontradiction';
+  assert.equal(restoreDraft({source},norm).source,source);
+});
+
+test('all four subring tests are accessible from apply in both subring exercises',()=>{
+  for (const lesson of [gaussian,dyadic]) {
+    const menu=lesson.blocks.find(b=>b.code==='apply {arg}');
+    for(const rule of ['subringTest','subringSubMul','subringAddNegMul','subringAddGroup']){
+      assert.ok(menu.args.includes(rule));
+      assert.ok(lesson.priorTheorems.some(t=>t.name===rule));
+      assert.ok(lesson.fixtures.valid.some(body=>body.startsWith('apply '+rule+'\n')));
+    }
+    assert.equal(lesson.blocks.find(b=>b.argumentKind==='witness').args.length,0);
+  }
+});
+
+test('the old dyadic proof keeps its chosen representation when subring choices are introduced',()=>{
+  const old='use 2\nuse 1\nrw [oneD]\ndecide\nuse (a*2^l-b*2^k)\nuse (k+l)\napply diff';
+  const now=restoreDraft({source:old},dyadic);
+  assert.equal(now.source,'apply subringSubMul\n'+old.replace('decide\n','decide\nintros\n'));
+  assert.ok(now.steps.every(s=>s.kind==='brick'));
+});
