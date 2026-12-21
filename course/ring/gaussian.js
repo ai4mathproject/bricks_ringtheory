@@ -42,8 +42,8 @@ variable [Sub C] [Mul C] [Add C] [Neg C] [SubtractionLaws C]
 ${tests.source}`;
 
 const gaussian = lesson('1-2','高斯整数成环','Gaussian integers',
-'证明 ℤ[ⅈ] 在通常的复数加法和乘法下构成环。任选一种子环判据，逐项证明常数或运算结果属于 ℤ[ⅈ]。按定义，证明 z ∈ ℤ[ⅈ] 就是找出整数 a、b，使 z = a + bⅈ。实数在实轴上，虚部为零。',
-'Prove that ℤ[ⅈ] is a ring under complex addition and multiplication. Choose any subring test. For each z, membership means finding integers a and b such that z = a + bⅈ. Real numbers lie on the real axis, with imaginary part zero.',
+'证明高斯整数集 ℤ[ⅈ] 是复数环 ℂ 的子环。任选一种子环判据，逐项验证。\n本课要求子环与 ℂ 共用乘法单位元。这里的 1 是复数环中的 1，对任意复数 z 都有 1·z = z·1 = z。',
+'Prove that ℤ[ⅈ] is a subring of ℂ using any subring criterion.\nIn this course a subring must contain the multiplicative identity of ℂ. The symbol 1 denotes the complex number satisfying 1·z = z·1 = z for every complex z.',
 '复数的运算律可以继承。用子环判据确定要验证的条件。','Use the subring test to see which closure conditions remain.',
 '',
 `coordAdd : ∀ a b c d, (a + b ⅈ) + (c + d ⅈ) = (a+c) + (b+d) ⅈ # 复数加法的坐标公式
@@ -108,7 +108,8 @@ function read(goal,facts) {
   }
   const symbol=lhs.replaceAll(' * ',' · ').replaceAll(' - ',' − ');
   if (member) {
-    const result=constant?'找两个整数 a、b，使 '+lhs+' = a + bⅈ。':'证明 '+symbol+' 属于 ℤ[ⅈ]。';
+    const result=lhs==='1'?'证明复数环的乘法单位元 1 也是高斯整数。':
+      lhs==='0'?'证明复数环的加法单位元 0 也是高斯整数。':'证明 '+symbol+' 属于 ℤ[ⅈ]。';
     const local=[...facts].filter(([name])=>!gaussian.referenceBindings.includes(name));
     const done=local.find(([,type])=>type===goal)?.[0];
     if (done) return {...move(label,result,'条件 '+done+' 已经与目标完全相同。','The local fact '+done+' matches the goal.','assumption'),
@@ -120,20 +121,39 @@ function read(goal,facts) {
       details:[['选「应用定理」中的「高斯整数的坐标判定」，把「作用于」设为 '+equation+'。这会更新这条条件，目标保持不变。',
         'Choose mem_of_coords and target '+equation+'. Only that fact will change.']],
     };
+    if(constant) {
+      const one=lhs==='1';
+      return {
+        ...move(label,result,
+          one?'为什么还要检查 1？例如，偶数集 2ℤ 对减法和乘法都封闭，却不含 1。本课要求子环含有 ℂ 的乘法单位元。':
+            '0 是复数加法的单位元，满足 z + 0 = z。你选的子环判据要求单独验证它属于这个集合。',
+          one?'Closure under subtraction and multiplication alone does not imply membership of 1. For example, the even integers are closed under both operations but do not contain 1.':
+            'Zero is the additive identity in ℂ. The selected criterion asks you to verify that it lies in the subset.'),
+        details:[
+          [one?'乘法沿用复数的乘法，所以 1·z = z·1 = z 已经成立。只需按高斯整数的定义，找两个整数 a、b，使 1 = a + bⅈ。':
+            '按高斯整数的定义，找两个整数 a、b，使 0 = a + bⅈ。',
+          (one?'The identity law is inherited from ℂ. ':'')+'By definition, find integers a and b with '+lhs+' = a + bⅈ.'],
+          [one?'在复平面上，1 位于实轴上。它的横坐标和纵坐标各是多少？':
+            '0 是复平面的原点。它的横坐标和纵坐标各是多少？',
+          one?'Where is 1 on the real axis? Read off its two coordinates.':'What are the two coordinates of the origin?'],
+          ['在「给出」中按「实部, 虚部」填写两个整数。也可以分两次给出。','Enter the real and imaginary parts in order, separated by a comma, or supply them individually.'],
+        ],
+      };
+    }
     if(xy?.[3]==='-'){
       const reversed=lhs.split(' - ').reverse().join(' - ');
       const wrong=local.find(([,type])=>type===reversed+memberSuffix || type.startsWith(reversed+' = '))?.[0];
       if(wrong) return move(label,'条件 '+wrong+' 中被减数和减数的位置与目标相反。',
         '你已经处理了反过来的差。核对坐标公式的两组参数，或利用取相反数的封闭性。','The two inputs of the difference are reversed. Check the coordinate order.');
     }
-    const rule=constant?(lhs==='0'?'coordZero':'coordOne'):negative?'coordNeg':operations[xy[3]];
+    const rule=negative?'coordNeg':operations[xy[3]];
     const names=xy?[xy[1],xy[2],xy[4],xy[5]]:negative?lhs.match(/^-\((\S+) \+ (\S+) ⅈ\)$/u).slice(1):[];
     const args=names.join(' ');
     let name='hd';
     while(facts.has(name)) name+="'";
     const forward='在「建立中间结论」中给等式取名，依据选「'+rules[rule]+'」'+(args?'，依次代入 '+args:'')+'。';
     const reverse='也可以在「给出」中填入实部和虚部，用逗号分隔，再核对坐标。';
-    const directMethod=constant?'它在复平面上的两个整数坐标是什么？':multiply?'展开乘积，区分实部和虚部。注意 ⅈ² = −1。':
+    const directMethod=multiply?'展开乘积，区分实部和虚部。注意 ⅈ² = −1。':
       negative?'与原数相加后，两个坐标都应为零。':'同一坐标位置的两个整数怎样运算？';
     const byFact=xy?.[3]==='-';
     return {...move(label,result,byFact?'想一想，复数的减法公式能否直接提供一对整数坐标？':directMethod,
@@ -152,15 +172,15 @@ function read(goal,facts) {
   if(exists) {
     const real=exists[1].includes(' ');
     const what=real?'实部':'虚部';
-    const question=constant?'将常数写成实数加上纯虚数，区分两个坐标。':
+    const question=constant?'这个数在实轴上。实轴上每个点的纵坐标都是多少？':
       negative?'与原数相加后，两个坐标都应为零。':sum?'实部与实部相加，虚部与虚部相加。':
       multiply?(real?'展开乘积。哪两项不含 ⅈ 或含 ⅈ²？注意 ⅈ² 的符号。':'只看恰好含一个 ⅈ 的项，合并系数。'):
       '分别比较同一位置的坐标。括号前的减号对两项都起作用。';
     return move(label,'写出 '+symbol+' 的'+what+'，它应当是整数。',question,
       constant?'Write the constant in real and imaginary parts.':multiply?'Group terms using ⅈ² = −1.':negative?'Both coordinates should cancel.':sum?'Add corresponding coordinates.':'Subtract corresponding coordinates.');
   }
-  if(constant) return move(label,'核对等号两边是否表示同一个复数。',
-    '本关把复数常数按坐标定义。展开定义后，两边的实部和虚部各自相同，就可用自反性证明。',
+  if(constant) return move(label,'核对右边的坐标是否表示复数 '+lhs+'。',
+    '按本关的定义，复数 '+lhs+' 的坐标是 ('+lhs+',0)。两边展开后是同一个数对时，可以用「按定义相等」证明。',
     'Constants are defined by their coordinates. When both coordinates agree, the expressions are equal by definition.','rfl');
   const rule=negative?'coordNeg':sum?'coordAdd':multiply?'coordMul':'coordSub';
   const example='apply '+rule;

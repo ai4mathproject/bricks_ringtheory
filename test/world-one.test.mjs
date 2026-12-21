@@ -152,3 +152,17 @@ test('1-2 gives every book choice a localized mathematical statement, independen
     assert.match(entries.find(t=>t.name==='mem_of_coords').conclusion,/z ∈ ℤ\[ⅈ\]/u);
   }
 });
+
+test('1-2 explains whose identity 1 is, then why membership needs a proof, before asking for coordinates',()=>{
+  const target='1 ∈ ℤ[ⅈ]';
+  const hints=studyHints(gaussian,'apply subringSubMul',{incomplete:true,goalStates:[{target,context:[]}]},0,'zh');
+  assert.match(gaussian.intro,/共用乘法单位元.*1·z = z·1 = z/u);
+  assert.match(gaussian.guide.describe(target).text,/复数环的乘法单位元 1/);
+  assert.equal(hints.length,4);
+  assert.match(hints[0].text,/2ℤ.*不含 1/);
+  assert.match(hints[1].text,/1 = a \+ bⅈ/u);
+  assert.match(hints[2].text,/实轴/);
+  assert.match(hints[3].text,/实部, 虚部/);
+  assert.doesNotMatch(hints.map(h=>h.text).join(' '),/1, ?0|coordOne|rfl/u);
+  assert.match(gaussian.stepHelp({target:'1 = 1 + 0 ⅈ',context:[]},'zh').reason,/定义/);
+});

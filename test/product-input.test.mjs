@@ -104,7 +104,7 @@ test('Gaussian coordinates have no preset answers and both subring proofs accept
   for(const bad of ['1,','1,0,2',',1','_']) assert.equal(witnessStep(field,'real',bad),null);
   assert.equal(witnessStep(field,'imag','0,0'),null);
   assert.doesNotMatch(l.theoremHeader,/coordZero|coordOne/u);
-  assert.match(l.guide.describe('1 ∈ ℤ[ⅈ]').text,/1 = a \+ bⅈ/u);
+  assert.match(l.guide.describe('1 ∈ ℤ[ⅈ]').text,/复数环的乘法单位元 1/u);
   assert.equal(l.stepHelp({target:'1 = 1 + 0 ⅈ',context:[]},'zh').example,'rfl');
   assert.equal(witnessStep(field,'real','ac−bd').text,'use (a*c-b*d)');
   assert.equal(witnessStep(field,'imag','a·d + b·c').text,'use (a*d + b*c)');
