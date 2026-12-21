@@ -76,7 +76,12 @@ export async function playLevel(t,number) {
     const arg=xs.join(' ');
     const entry=palette(op);
     const field=s=>entry.querySelector(s);
-    if(op==='simp') {
+    if(op==='have') {
+      const [name,rule]=arg.split(' := ');
+      set(field('.have-name'),name);
+      set(field('.have-source'),rule);
+      assert.equal(field('.have-quick .have-argument'),null,'the theorem should require no argument');
+    } else if(op==='simp') {
       set(entry.querySelector('.simp-location'),arg ? arg.slice(3) : '⊢');
     } else if(op==='use') {
       const input=field('.witness-fields input');
@@ -118,6 +123,15 @@ export async function playLevel(t,number) {
     await click(panel.querySelector('.brick-face'));
     assert.equal(calls.at(-1).source.split('\n').at(-1),command);
   }
+  function hint(){
+    const button=$('[data-help]');
+    assert.ok(!button.hidden && !button.disabled,'no more hints');
+    const before=root.querySelectorAll('.hint-card').length;
+    button.click();
+    const cards=[...root.querySelectorAll('.hint-card')];
+    assert.equal(cards.length,before+1);
+    return cards.map(c=>c.textContent).join('\n');
+  }
   function done(count) {
     assert.ok(calls.at(-1).result.ok && draft().passed);
     assert.equal(draft().steps.length,count);
@@ -127,5 +141,5 @@ export async function playLevel(t,number) {
   }
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   inspect();
-  return {play,sequence,focusSimp,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
+  return {play,sequence,focusSimp,hint,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
 }

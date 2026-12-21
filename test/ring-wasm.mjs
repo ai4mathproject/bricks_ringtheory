@@ -125,7 +125,11 @@ try {
         assert.deepEqual(states[3][0].context,states[2][0].context.map(row=>
           row==='hp : prime (N 0)' ? 'hp : prime 0' : row));
         assert.equal(states[3].length,3);
-        assert.equal(states[4].length,2);
+        assert.equal(states[4].length,3);
+        assert.ok(states[4][0].context.some(row=>/^h0 : ¬prime 0$/u.test(row)));
+        assert.equal(states[5].length,2);
+        const premature=await check(level,stack.slice(0,3).map(s=>s.text).join('\n')+'\ncontradiction');
+        assert.ok(!premature.ok && !premature.incomplete);
         const repeated={...level,theoremHeader:'theorem brickChallenge (h : N 0 = N 0) : N 0 = N 0 := by'};
         const focused=await check(repeated,'conv at h in (occs := 2) (N 0) => simp');
         assert.deepEqual(focused.goalStates[0].context,['h : N 0 = 0']);
@@ -173,8 +177,7 @@ try {
               }
               continue;
             }
-            assert.equal(hints.at(-1)?.kind,'example');
-            assert.equal(hints.at(-1).text,stack[i].text,level.id+' incorrect hint '+i);
+            assert.deepEqual(hints.filter(h=>h.kind==='example').map(h=>h.text),[stack[i].text],level.id+' incorrect hint '+i);
           }
         }
         for (const [index,state] of states.entries()) {

@@ -20,8 +20,8 @@ def unit (x : ℤ[ⅈ]) : Prop := ∃ y, x*y = 1
 def prime (p : Nat) : Prop :=
   p ≠ 0 ∧ p ≠ 1 ∧ ∀ m n : Nat, p = m*n → m = 1 ∨ n = 1
 
-theorem notPrimeZero : ¬prime 0 := fun h => h.1 rfl
-theorem notPrimeOne : ¬prime 1 := fun h => h.2.1 rfl
+theorem zero_not_prime : ¬prime 0 := fun h => h.1 rfl
+theorem one_not_prime : ¬prime 1 := fun h => h.2.1 rfl
 theorem primeFactors {m n : Nat} (h : prime (m*n)) : m = 1 ∨ n = 1 :=
   h.2.2 m n rfl`;
 
@@ -36,11 +36,13 @@ normUnit : ∀ a, unit a ↔ N a = 1 # 高斯整数可逆当且仅当它的范�
 `intro hz
 rw [hz] at hp
 conv at hp in (N 0) => simp
-simp at hp
+have h0 := zero_not_prime
+contradiction
 intro hu
 rw [normUnit] at hu
 rw [hu] at hp
-simp at hp
+have h1 := one_not_prime
+contradiction
 intros
 rw [hab] at hp
 rw [normMul] at hp
@@ -48,7 +50,7 @@ rw [normUnit]
 rw [normUnit]
 apply primeFactors
 exact hp`,primeDefinitions,{
-  intro:['a','b','hab'],apply:['Or.inl','Or.inr','notPrimeZero','notPrimeOne'],have:['fact := hp'],assumption:[''],contradiction:[''],rfl:[''],symm:[''],
+  intro:['a','b','hab'],apply:['Or.inl','Or.inr','zero_not_prime','one_not_prime'],simp:[''],assumption:[''],rfl:[''],symm:[''],
 });
 // These two computations are definitional equalities. Keep the reductions
 // out of the book and the rewrite palette. The non-primality proofs are
@@ -56,27 +58,39 @@ exact hp`,primeDefinitions,{
 norm.prelude+=`
 @[local simp] private theorem computeZero : N 0 = 0 := rfl
 @[local simp] private theorem computeOne : N 1 = 1 := rfl
-attribute [local simp] notPrimeZero notPrimeOne`;
+attribute [local simp] zero_not_prime one_not_prime`;
 norm.theoremHeader+='\n  refine ⟨?nonzero, ?nonunit, ?factors⟩';
 norm.blocks=norm.blocks.filter(b=>!b.code.startsWith('conv '));
-Object.assign(norm.blocks.find(b=>b.code==='simp {arg}'),{
+Object.assign(norm.blocks.find(b=>b.code==='simp'),{
   code:'simp at {arg}',label:'化简',labels:{zh:'化简',en:'Simplify'},
   argumentKind:'location',args:['⊢'],simpExpressions:['N 0','N 1'],
 });
-norm.tacticNotes={simp:[
+norm.blocks.find(b=>b.argumentKind==='have').bookFacts=['zero_not_prime','one_not_prime'];
+norm.tacticNotes={have:[
+  '先给新结论取一个名字，再选择当前假设或定理作为依据。没有参数的定理可以直接引用。',
+  'Name a new fact and choose a local assumption or a book theorem. A theorem with no parameters needs no additional input.',
+],contradiction:[
+  '若条件中同时有 P 和 ¬P，contradiction 会结束这一分支。若否定只在定理栏中，先用 have 把它引入当前分支。',
+  'Use contradiction when both P and its negation are in the local context. You can bring a book theorem into that context with have.',
+],simp:[
   '点选证明状态中带下划线的式子，再点「化简」，只计算所选位置。也可在「作用于」中选择整个目标或假设。若化简发现假设不可能成立，当前分支就结束。',
   'Select an underlined expression, then Simplify to compute just that occurrence. You may also simplify a whole goal or assumption. A contradictory assumption closes the branch.',
 ]};
-norm.fixtures.valid.push(norm.fixtures.valid[0].replaceAll('exact hp','assumption')
-  .replace('intros','intro a\nintro b\nintro hab')
-  .replace('simp at hp','apply notPrimeZero\nexact hp')
-  .replace('simp at hp','apply notPrimeOne\nexact hp')
-  .replace('rw [hab] at hp\nrw [normMul] at hp','rw [hab,normMul] at hp')
-  .replace('rw [normUnit]\nrw [normUnit]','rw [normUnit,normUnit]'));
-norm.fixtures.valid.push(norm.fixtures.valid[0].replace('conv at hp in (N 0) => simp\n',''));
+const explicitContradictions=norm.fixtures.valid[0];
+const withZero='have h0 := zero_not_prime\ncontradiction';
+const withOne='have h1 := one_not_prime\ncontradiction';
+norm.fixtures.valid.push(
+  explicitContradictions.replace(withZero,'apply zero_not_prime\nassumption')
+    .replace(withOne,'apply one_not_prime\nassumption')
+    .replace('intros','intro a\nintro b\nintro hab')
+    .replace('rw [hab] at hp\nrw [normMul] at hp','rw [hab,normMul] at hp')
+    .replace('rw [normUnit]\nrw [normUnit]','rw [normUnit,normUnit]'),
+  explicitContradictions.replace('conv at hp in (N 0) => simp\n','').replace(withZero,'simp at hp').replace(withOne,'simp at hp'),
+  explicitContradictions.replace(withZero,'exact zero_not_prime hp').replace(withOne,'exact one_not_prime hp'),
+);
 norm.priorTheorems.push(...[
-  ['notPrimeZero','¬prime 0','0 不是素数。'],
-  ['notPrimeOne','¬prime 1','1 不是素数。'],
+  ['zero_not_prime','¬prime 0','0 不是素数。'],
+  ['one_not_prime','¬prime 1','1 不是素数。'],
   ['primeFactors','∀ {m n : Nat}, prime (m*n) → m = 1 ∨ n = 1','两个自然数的积是素数，则其中有一个等于 1。'],
 ].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
 
@@ -95,17 +109,45 @@ function read(goal,facts) {
     const intro=find(/^z=0$/u);
     const unit=find(/^unitz$/u);
     const normOne=find(/^Nz=1$/u);
-    if (hp==='prime0'||hp==='prime1')
-      return move(label,'说明为什么 '+hp.at(-1)+' 是素数这一结论不可能成立。',
-        '检查 hp。0 和 1 都不是素数，对整条假设化简即可使用这个事实。','Simplify hp using the fact that neither zero nor one is prime.','simp at hp');
-    if(hp==='prime(N0)') return move(zero,'判断零的范数能否是素数。',
-      '零对应数对 (0,0)。点选 hp 中的 N 0，再点「化简」，观察范数的值。','Select N 0 in hp and simplify just that expression.','conv at hp in (N 0) => simp');
+    if (hp==='prime0'||hp==='prime1') {
+      const n=hp.at(-1);
+      const rule=n==='0'?'zero_not_prime':'one_not_prime';
+      const negated=[...facts.keys()].find(name=>type(name)==='¬prime'+n);
+      if (negated) return move(label,'条件 hp 和 '+negated+' 不能同时成立。',
+        'hp 断言 '+n+' 是素数，'+negated+' 断言它不是素数。现在两条条件都已在当前分支，直接推出矛盾。',
+        'hp and '+negated+' assert opposite propositions. Close the branch by contradiction.','contradiction');
+      let name='h'+n;
+      while(facts.has(name)) name+="'";
+      const help=move(label,'从“'+n+' 是素数”这一结论推出矛盾。',
+        '素数必须大于 1。hp 说 '+n+' 是素数。你还需要哪一条相反的事实？',
+        'A prime is greater than one. Which fact contradicts hp, the claim that '+n+' is prime?',
+        'have '+name+' := '+rule);
+      help.details=[
+        ['在「建立中间结论」中取名 '+name+'，依据选 '+rule+'。这条定理不需要参数。这样就有了 '+name+' : ¬prime '+n+'，再点「推出矛盾」。',
+         'In Have, name the fact '+name+' and choose '+rule+'. It takes no arguments. Then use Contradiction.'],
+      ];
+      help.alternatives=[
+        ['也可以用 apply '+rule+'。因为 ¬P 就是 P → False，目标会变成 prime '+n+'。hp 恰好是这个目标，用 assumption 自动找到它，或用 exact hp 指定它。',
+         'Alternatively, apply '+rule+'. Since ¬P means P → False, the remaining goal is prime '+n+'. Use assumption to find hp or exact hp to cite it.'],
+        ['还可以直接用 simp at hp。这里选择整条 hp，化简会用到“'+n+' 不是素数”并结束当前分支。',
+         'You can also simplify the whole hypothesis with simp at hp, using the theorem that '+n+' is not prime.'],
+      ];
+      return help;
+    }
+    if(hp==='prime(N0)') return {
+      ...move(zero,'判断零的范数能否是素数。','零对应数对 (0,0)。把两个坐标分别平方再相加，得到多少？',
+        'Zero is the pair (0,0). What is the sum of the squares of these coordinates?','conv at hp in (N 0) => simp'),
+      details:[['点选 hp 里带下划线的 N 0，再点「化简」。只计算这个范数，保留外层的 prime。',
+        'Select the underlined N 0 in hp, then Simplify. This computes the norm and preserves the outer prime.']],
+    };
     if(intro) return move(zero,'从 z = 0 和范数是素数推出矛盾。','在素数条件里用零替换 z。','Substitute zero for z in hp.','rw ['+intro+'] at hp');
     if(unit) return move(one,'说明单位的范数不可能是素数。','把可逆性改写成范数条件。','Express invertibility as an equality of norms.','rw [normUnit] at '+unit);
     if(normOne) return move(one,'从范数等于 1 和范数是素数推出矛盾。','把范数的值代入素数条件。','Substitute the value of the norm in hp.','rw ['+normOne+'] at hp');
     return move(label,'证明这些条件不能同时成立。');
   }
-  if(/^prime [01]$/u.test(goal)) return move(goal.endsWith('0')?zero:one,'找出当前反设导出的素数条件。','引用改写过的条件。','Use the rewritten assumption.','exact hp');
+  if(/^prime [01]$/u.test(goal)) return move(goal.endsWith('0')?zero:one,'这个目标正是反设导出的条件 hp。',
+    '刚才用的定理把这个命题变成了推出 False 的前提。用「自动匹配假设」找到 hp，或者用 exact hp 指出它。',
+    'The negative theorem asks for the premise already given by hp. Use assumption or exact hp.','assumption');
   if(firstName(goal)) return move(factor,'任取分解 z = ab，证明两个因子中至少有一个是单位。',
     '把两个因子和分解等式引入当前分支。','Introduce both factors and their factorization.','intros');
   if(goal.includes(' → ') && goal.includes(' ∨ ')) return move(factor,'假设左边的等式给出 z 的一个分解，证明一个因子可逆。',
@@ -134,7 +176,7 @@ prepare(norm,{
   setup:[],
   goals:[['nonzero','z ≠ 0'],['nonunit','¬unit z'],
     ['factors','∀ (a b : ℤ[ⅈ]), z = a * b → unit a ∨ unit b']],
-  read,rewrites,rules:{notPrimeZero:'0 不是素数',notPrimeOne:'1 不是素数',primeFactors:'素数的乘积分解','Or.inl':'证明左边','Or.inr':'证明右边'},
+  read,rewrites,rules:{zero_not_prime:'0 不是素数',one_not_prime:'1 不是素数',primeFactors:'素数的乘积分解','Or.inl':'证明左边','Or.inr':'证明右边'},
   explain(row){
     const [name,type]=row.split(' : ');
     if(type==='ℤ[ⅈ]') return name==='z'?'待证不可约的高斯整数':'任取的高斯整数因子';
@@ -160,6 +202,7 @@ prepare(norm,{
 // A partial case split reopens at the choice of how to prove the disjunction.
 norm.migrateDraft=source=>{
   if(!source.startsWith('apply And.intro')) return source
+    .replaceAll('notPrimeZero','zero_not_prime').replaceAll('notPrimeOne','one_not_prime')
     .replace(/^rw \[normZero\] at hp$/gmu,'conv at hp in (N 0) => simp')
     .replace(/^(conv at hp in \(N 0\) => simp|rw \[\S+\] at hp)\ncontradiction$/gmu,'$1\nsimp at hp');
   return source.split('\n').flatMap(line=>{

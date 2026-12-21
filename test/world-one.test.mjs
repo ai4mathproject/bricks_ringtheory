@@ -62,11 +62,29 @@ test('Gaussian integers use pair notation and primality rules live in the book',
   for(const level of [gaussian,norm]){
     assert.doesNotMatch(JSON.stringify([level.courseText,level.priorTheorems,level.initialGoals,level.guide]),/Gaussian g|g a b|normZero/u);
   }
-  assert.ok(norm.priorTheorems.some(r=>r.name==='notPrimeZero'));
-  assert.ok(norm.priorTheorems.some(r=>r.name==='notPrimeOne'));
-  assert.doesNotMatch(norm.theoremHeader,/¬prime [01]|notPrime(One|Zero)/u);
+  assert.ok(norm.priorTheorems.some(r=>r.name==='zero_not_prime'));
+  assert.ok(norm.priorTheorems.some(r=>r.name==='one_not_prime'));
+  assert.doesNotMatch(norm.theoremHeader,/¬prime [01]|(?:zero|one)_not_prime/u);
   const src='intro hz\nrw [hz] at hp\nrw [normZero] at hp\ncontradiction';
   const stack=restoreDraft({source:src},norm);
   assert.equal(stack.source,'intro hz\nrw [hz] at hp\nconv at hp in (N 0) => simp\nsimp at hp');
   assert.ok(stack.steps.every(s=>s.kind==='brick'));
+});
+
+test('primality help reveals the idea, the have control and the short alternatives in order',()=>{
+  for(const [number,theorem] of [['0','zero_not_prime'],['1','one_not_prime']]){
+    const context=['hp : prime '+number];
+    const hints=(target='False')=>studyHints(norm,'a noncanonical prefix',{incomplete:true,goalStates:[{target,context}]},0,'zh');
+    const steps=hints();
+    assert.deepEqual(steps.map(h=>h.kind),['text','text','example','text','text']);
+    assert.ok(!steps[0].text.includes(theorem));
+    assert.ok(steps[1].text.includes(theorem));
+    assert.equal(steps[2].text,'have h'+number+' := '+theorem);
+    assert.match(steps[3].text,/assumption/);
+    assert.match(steps[4].text,/simp at hp/);
+    assert.equal(hints('prime '+number).at(-1).text,'assumption');
+    context.push('myFact : ¬prime '+number);
+    assert.match(hints()[0].text,/myFact/);
+    assert.equal(hints().at(-1).text,'contradiction');
+  }
 });

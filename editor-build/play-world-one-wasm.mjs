@@ -50,14 +50,28 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
   assert.match(p.facts(),/zeroEq : z = 0/);
   assert.equal(p.palette('simp').querySelector('.simp-location').value,'hp');
   assert.match(p.facts(),/prime 0/);
-  await p.play('simp at hp');
-  assert.doesNotMatch(p.facts(),/zeroEq/);
-  await p.sequence(['intro inv','rw [normUnit] at inv','rw [inv] at hp','simp at hp']);
+  assert.doesNotMatch(p.hint(),/have h0|apply zero_not_prime/);
+  assert.match(p.hint(),/依据选 zero_not_prime/);
+  assert.match(p.hint(),/have h0 := zero_not_prime/);
+  assert.match(p.hint(),/apply zero_not_prime.*assumption/);
+  assert.match(p.hint(),/simp at hp/);
+  await p.play('have notZero := zero_not_prime');
+  assert.match(p.facts(),/notZero : ¬prime 0/);
+  assert.match(p.hint(),/notZero/);
+  await p.play('contradiction');
+  assert.doesNotMatch(p.facts(),/zeroEq|notZero/);
+  await p.sequence(['intro inv','rw [normUnit] at inv','rw [inv] at hp']);
+  assert.match(p.hint(),/1/);
+  assert.match(p.hint(),/one_not_prime/);
+  await p.play('apply one_not_prime');
+  assert.equal(p.target(),'prime 1');
+  assert.match(p.hint(),/自动匹配假设/);
+  await p.play('assumption');
   assert.ok(!p.palette('intros').querySelector('button').disabled);
   await p.play('intros');
   assert.match(p.facts(),/hab : z = a \* b/);
   await p.sequence(['rw [hab] at hp','rw [normMul] at hp','rw [normUnit]','rw [normUnit]','apply primeFactors','assumption']);
-  p.done(15);
+  p.done(17);
 });
 
 test('1-4 · recover from a wrong denominator and build a quotient of two dyadics',{timeout:120000},async t=>{

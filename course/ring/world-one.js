@@ -42,7 +42,9 @@ export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclu
   level.stepHelp=({target,context},lang)=>{
     const state=read(target.replace(/\s+/gu,' ').trim(),bindings(context));
     if (!state) return null;
-    return {reason:lang==='zh'?state.zh||state.text:state.en||'Read the current goal and the local facts.',example:state.example};
+    const localized=items=>items?.map(pair=>pair[lang==='zh'?0:1]);
+    return {reason:lang==='zh'?state.zh||state.text:state.en||'Read the current goal and the local facts.',
+      details:localized(state.details),example:state.example,alternatives:localized(state.alternatives)};
   };
   level.definitionsEn=en.map(([label,signature,description],i)=>{
     const def=level.guide.definitions[i];
