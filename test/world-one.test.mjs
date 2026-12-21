@@ -38,7 +38,7 @@ test('rewrites and optional help follow user names even away from a sample prefi
   assert.ok(locations.has('myUnit') && locations.has('hp') && !locations.has('z'));
   const help=studyHints(norm,'intro myUnit',{incomplete:true,goalStates:[{target:'False',context}]},0,'zh');
   assert.equal(help.at(-1).text,'rw [normUnit] at myUnit');
-  const target='∃ r_1 s_1, g r s * g u v = g r_1 s_1';
+  const target='∃ r_1 s_1, (r + s ⅈ) * (u + v ⅈ) = r_1 + s_1 ⅈ';
   assert.equal(witnessKind(target,gaussian.blocks.find(b=>b.coordinate)),'real');
   assert.match(gaussian.guide.describe(target).text,/实部/);
   assert.equal(dyadic.stepHelp({target:'Z p ≠ 0',context:['nonzero : Z p ≠ 0']},'zh').example,'exact nonzero');

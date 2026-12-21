@@ -95,9 +95,9 @@ test('Gaussian coordinates have no preset answers and both subring proofs accept
   assert.deepEqual(field.args,[]);
   assert.ok(l.blocks.every(b=>typeof b.label==='string'));
   assert.ok(!l.blocks.flatMap(b=>b.args||[]).some(s=>s.startsWith('Exists.intro ')));
-  assert.equal(witnessKind('∃ a_1 b_1, g a b * g c d = g a_1 b_1'),'real');
-  assert.equal(witnessKind('(fun x => ∃ a b, x = g a b) 0'),'real');
-  assert.equal(witnessKind('∃ b, 1 = g 1 b'),'imag');
+  assert.equal(witnessKind('∃ r s, (a + b ⅈ) * (c + d ⅈ) = r + s ⅈ',field),'real');
+  assert.equal(witnessKind('∃ r s, 0 = r + s ⅈ',field),'real');
+  assert.equal(witnessKind('∃ s, 1 = 1 + s ⅈ',field),'imag');
   assert.equal(witnessStep(field,'real','ac−bd').text,'use (a*c-b*d)');
   assert.equal(witnessStep(field,'imag','a·d + b·c').text,'use (a*d + b*c)');
 });

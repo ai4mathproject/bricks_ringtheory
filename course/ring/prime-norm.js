@@ -1,7 +1,23 @@
 import {lesson} from './lesson.js';
 import {prepare,move,firstName} from './world-one.js';
 
-const primeDefinitions=`def unit {G : Type} [Mul G] [OfNat G 1] (x : G) : Prop := ∃ y, x*y = 1
+const primeDefinitions=`def GaussianInteger := Int × Int
+local notation "ℤ[ⅈ]" => GaussianInteger
+def ofPair (p : Int × Int) : ℤ[ⅈ] := p
+local notation:64 a:66 " + " b:71 " ⅈ" => ofPair (a,b)
+local instance : OfNat ℤ[ⅈ] 0 := ⟨0 + 0 ⅈ⟩
+local instance : OfNat ℤ[ⅈ] 1 := ⟨1 + 0 ⅈ⟩
+local instance : Mul ℤ[ⅈ] where
+  mul z w :=
+    let (a,b) := (z : Int × Int)
+    let (c,d) := (w : Int × Int)
+    (a*c-b*d) + (a*d+b*c) ⅈ
+def N (z : ℤ[ⅈ]) : Nat :=
+  let (m,n) := (z : Int × Int)
+  m.natAbs^2 + n.natAbs^2
+theorem normZero : N 0 = 0 := rfl
+
+def unit (x : ℤ[ⅈ]) : Prop := ∃ y, x*y = 1
 def prime (p : Nat) : Prop :=
   p ≠ 0 ∧ p ≠ 1 ∧ ∀ m n : Nat, p = m*n → m = 1 ∨ n = 1
 
@@ -11,12 +27,11 @@ theorem primeFactors {m n : Nat} (h : prime (m*n)) : m = 1 ∨ n = 1 :=
   h.2.2 m n rfl`;
 
 const norm=lesson('1-3','从素数范数到不可约元','Prime norm and irreducibility',
-'已知高斯整数 z = m+ni 的范数 m²+n² 是素数。证明 z 在 ℤ[i] 中不可约。\n① 证明 z ≠ 0。　② 证明 z 不可逆。\n③ 任取一个分解 z = ab，证明 a、b 中至少有一个可逆。',
-'Suppose the norm of the Gaussian integer z = m+ni is prime. Prove that z is nonzero, is not a unit and has a unit factor in every factorization z = ab.',
+'已知高斯整数 z = m + n ⅈ 的范数 m²+n² 是素数。证明 z 在 ℤ[ⅈ] 中不可约。\n① 证明 z ≠ 0。　② 证明 z 不可逆。\n③ 任取一个分解 z = ab，证明 a、b 中至少有一个可逆。',
+'Suppose the norm of the Gaussian integer z = m + n ⅈ is prime. Prove that z is nonzero, is not a unit and has a unit factor in every factorization z = ab.',
 '设想 z 是零，范数会是多少？','What would the norm of zero be?',
-'(G : Type) [Mul G] [OfNat G 0] [OfNat G 1] (N : G → Nat) (z : G) (hp : prime (N z))',
-`normZero : N 0 = 0 # 零的范数是零
-normMul : ∀ a b, N (a*b) = N a * N b # 乘积的范数等于范数的乘积
+'(z : ℤ[ⅈ]) (hp : prime (N z))',
+`normMul : ∀ a b, N (a*b) = N a * N b # 乘积的范数等于范数的乘积
 normUnit : ∀ a, unit a ↔ N a = 1 # 高斯整数可逆当且仅当它的范数为 1`,
 'z ≠ 0 ∧ ¬ unit z ∧ ∀ a b (hab : z = a*b), unit a ∨ unit b',
 `intro hz
@@ -46,6 +61,7 @@ norm.fixtures.valid.push(norm.fixtures.valid[0].replaceAll('exact hp','assumptio
   .replace('rw [hab] at hp\nrw [normMul] at hp','rw [hab,normMul] at hp')
   .replace('rw [normUnit]\nrw [normUnit]','rw [normUnit,normUnit]'));
 norm.priorTheorems.push(...[
+  ['normZero','N 0 = 0','零的范数是零。'],
   ['notPrimeZero','¬prime 0','0 不是素数。'],
   ['notPrimeOne','¬prime 1','1 不是素数。'],
   ['primeFactors','∀ {m n : Nat}, prime (m*n) → m = 1 ∨ n = 1','两个自然数的积是素数，则其中有一个等于 1。'],
@@ -102,13 +118,13 @@ function read(goal,facts) {
 const rewrites={normUnit:'可逆与范数为 1 等价',normMul:'乘积的范数',normZero:'零的范数'};
 norm.propositionHeads=['prime','unit'];
 prepare(norm,{
-  setup:['G','N','Mul G','OfNat G 0','OfNat G 1'],
+  setup:[],
   goals:[['nonzero','z ≠ 0',['h0 : ¬prime 0']],['nonunit','¬unit z',['h1 : ¬prime 1']],
-    ['factors','∀ (a b : G), z = a * b → unit a ∨ unit b']],
+    ['factors','∀ (a b : ℤ[ⅈ]), z = a * b → unit a ∨ unit b']],
   read,rewrites,rules:{notPrimeZero:'0 不是素数',notPrimeOne:'1 不是素数',primeFactors:'素数的乘积分解','Or.inl':'证明左边','Or.inr':'证明右边'},
   explain(row){
     const [name,type]=row.split(' : ');
-    if(type==='G') return name==='z'?'待证不可约的高斯整数':'任取的高斯整数因子';
+    if(type==='ℤ[ⅈ]') return name==='z'?'待证不可约的高斯整数':'任取的高斯整数因子';
     if(type==='prime (N z)') return 'z 的范数是素数';
     if(type==='prime (N 0)') return '零的范数是素数';
     if(type==='z = 0') return '假设 z 是零元';
@@ -121,7 +137,7 @@ prepare(norm,{
     return number?number[2]+(number[1]?' 不是':' 是')+'素数':'';
   },
   en:[
-    ['Gaussian norm','N z is m²+n² for z = m+ni.','The norm is a nonnegative integer.'],
+    ['Gaussian norm','N z is m²+n² for z = m + n ⅈ.','The norm is a nonnegative integer.'],
     ['Unit','A unit has a multiplicative inverse in the ring.','unit z means that z is invertible.'],
     ['Irreducible','A nonzero nonunit with a unit factor in every factorization.','Here the factors are Gaussian integers.'],
   ],

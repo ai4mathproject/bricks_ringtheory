@@ -177,7 +177,6 @@ export const conditions = {
 // Lean may group adjacent names of the same type on one line.
 export const declarations = {
   '0-5': {'S t':'S 是前缀和，t 是数列'},
-  '1-2': {g:'把整数 a、b 组成复数 a+bi'},
   '1-3': {N:'高斯范数',unit:'判断元素能否求逆',z:'待证不可约的高斯整数'},
   '1-4': {D:'把 m、k 组成分数 m/2ᵏ'},
   '2-1': {'PI Max irreducible prime':'依次判断素理想、极大理想、不可约元、素数'},

@@ -9,9 +9,6 @@ export function witnessKind(target='',block) {
   if (block?.coordinate && /^∃r(?:_\d+)?s(?:_\d+)?,/u.test(t)) return 'real';
   if (block?.coordinate && /^∃s(?:_\d+)?,/u.test(t)) return 'imag';
   if (/^∃k(?::Nat)?,0<k∧k•/u.test(t)) return 'period';
-  if (/^\(funx=>∃ab,x=gab\)(?:0|1|\(x[-*]y\))$/u.test(t)) return 'real';
-  if (/^∃a(?:_\d+)?b(?:_\d+)?,/u.test(t)) return 'real';
-  if (/^∃b(?:_\d+)?,/u.test(t)) return 'imag';
   if (/^∃xy(?::R)?,/u.test(t)) return 'x';
   if (/^∃y(?::R)?,/u.test(t)) return 'y';
   return null;
