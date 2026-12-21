@@ -205,7 +205,7 @@ test('term drawers commit exact, partial apply, scoped rewrites and blank existe
       ['0-3','exact {arg}','exact addMem hs ht'],
       ['0-3','apply {arg}','apply addMem'],
       ['1-1','rw {arg}','rw [← eq] at hp'],
-      ['1-1','apply Exists.intro {arg}','apply Exists.intro (8,5)'],
+      ['1-1','use {arg}','use (8,5)'],
     ]) {
       const level=ringLevels.find(l=>l.id==='ring-'+levelId);
       const block=level.blocks.find(b=>b.code===code);

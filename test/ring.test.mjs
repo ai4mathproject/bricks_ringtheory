@@ -46,7 +46,7 @@ test('the local rules, hints and step palettes agree with both lesson languages'
       let prefix='';
       for(const step of solution) {
         const hints=local.hints.filter(h=>h.kind==='example' && appliesCourseHint(h,prefix));
-        const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && /^apply Exists\.intro /u.test(step);
+        const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && step.startsWith('use ');
         assert.deepEqual(hints.map(h=>h.text),privateInput?[]:[step],level.id);
         prefix=[prefix,step].filter(Boolean).join('\n');
       }
@@ -157,7 +157,8 @@ test('three independent product tasks use standard scalar notation and preserve 
   assert.equal(restoreDraft({source:previous},level).source,current.slice(0,6).join('\n'));
   const alternative='intro n\nintro pos';
   assert.equal(restoreDraft({source:alternative},level).source,alternative);
-  const oldPair=current.slice(current.findIndex(line=>line.startsWith('apply Exists.intro (')));
+  const oldPair=current.slice(current.findIndex(line=>line.startsWith('use (')))
+    .map(line=>line.replace(/^use /u,'apply Exists.intro '));
   const oldSolution=[previous,'apply And.intro','decide','apply And.intro','decide','decide',...oldPair].join('\n');
   const passed=restoreDraft({source:oldSolution,passed:true},level);
   assert.ok(passed.passed);
@@ -169,7 +170,7 @@ test('three independent product tasks use standard scalar notation and preserve 
   assert.deepEqual(restored.savedProofs,[bound]);
   assert.ok(restored.steps.every(s=>s.kind==='brick'));
   const partial='apply Exists.intro 6\napply FirstReturn.intro';
-  assert.equal(restoreDraft({source:partial},level).source,'apply Exists.intro 6\napply And.intro');
+  assert.equal(restoreDraft({source:partial},level).source,'use 6\napply And.intro');
 });
 
 test('intro teaches variable and hypothesis introduction through the same brick',()=>{
@@ -285,5 +286,28 @@ test('have builds and restores student-named facts independently of the source a
       const fields=parseHave(argument);
       assert.equal(haveStep(item,fields.name,fields.source,fields.argument).argument,argument);
     }
+  }
+});
+
+test('every witness brick uses use with no preset or suggested solution',()=>{
+  const lessons=levels.filter(l=>l.fixtures.valid[0].split('\n').some(line=>line.startsWith('use ')));
+  assert.equal(lessons.length,7);
+  for(const level of lessons){
+    const pick=level.blocks.filter(block=>block.argumentKind==='witness');
+    assert.equal(pick.length,1,level.id);
+    assert.equal(pick[0].code,'use {arg}');
+    assert.deepEqual(pick[0].args,[]);
+    assert.doesNotMatch(JSON.stringify([level.blocks,level.priorTheorems,level.courseText]),/Exists\.intro/);
+    for(const lang of ['zh','en']){
+      const refs=levelReference(level,levels,null,lang,{structure:{}});
+      assert.equal(refs.tactics.find(t=>t.name==='use').example,'use w');
+      assert.ok(!level.courseText[lang].hints.some(h=>/^use /u.test(h.text)));
+    }
+    const body=level.fixtures.valid[0];
+    const old=body.replace(/^use /gmu,'apply Exists.intro ');
+    const restored=restoreDraft({source:old,passed:true,savedProofs:[old]},level);
+    assert.equal(restored.source,body);
+    assert.deepEqual(restored.savedProofs,[body]);
+    assert.ok(restored.steps.every(s=>s.kind==='brick'));
   }
 });

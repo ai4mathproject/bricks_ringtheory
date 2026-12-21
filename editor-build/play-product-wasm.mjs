@@ -84,8 +84,12 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   };
   const supply=async value=>{
     assert.equal($('.palette-entry .witness-fields input').value,'');
+    const entry=brick('给出');
+    assert.equal(entry.querySelector('.palette-code').textContent,'use');
+    assert.ok(entry.querySelector('.palette-piece').disabled);
     choose('.witness-fields input',value);
-    await play('给出','apply Exists.intro '+value);
+    assert.equal(entry.querySelector('.palette-code').textContent,'use '+value);
+    await play('给出','use '+value);
   };
   const decide=()=>play('核对计算','decide');
   const split=()=>play('拆分目标','constructor');

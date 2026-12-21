@@ -53,9 +53,9 @@ intro x hx
 obtain h | rest := normalForm x
 exact False.elim (hx h)
 exact rest
-apply Exists.intro (1:E)
-apply Exists.intro v
-apply Exists.intro u
+use (1:E)
+use v
+use u
 apply And.intro
 exact oneMul 1
 apply And.intro
@@ -82,9 +82,9 @@ decide
 intro f
 obtain ⟨q,r,h,hr⟩ := division f
 obtain ⟨a,b,c,hc⟩ := coeffs r hr
-apply Exists.intro a
-apply Exists.intro b
-apply Exists.intro c
+use a
+use b
+use c
 rw [h,reduceMod,hc]`,
 'def primeNat (n : Nat) := 1 < n ∧ ∀ d, d ∣ n → d=1 ∨ d=n'),
 lesson('4-4','有限域上的根','Roots over a finite field',

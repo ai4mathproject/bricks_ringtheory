@@ -23,7 +23,7 @@ test('period and element inputs do not expose sample answers or invoke applicati
     const examples=levelReference(level,[level],undefined,lang,{structure:{}}).tactics.map(t=>t.example);
     const hints=level.courseText[lang].hints.map(h=>h.text);
     const args=level.blocks.flatMap(b=>b.args ?? []);
-    assert.doesNotMatch([...args,...examples,...hints].join('\n'),/Exists\.intro (?:\(|\d)|checkEarlier \[/);
+    assert.doesNotMatch([...args,...examples,...hints].join('\n'),/Exists\.intro|use (?:\(|\d)|checkEarlier \[/);
   }
 });
 
@@ -39,13 +39,13 @@ test('a second witness must be entered afresh and the two choices survive restor
   assert.equal(current,null);
   type('（−8，1）');
   const x=current;
-  assert.equal(x.text,'apply Exists.intro (-8,1)');
+  assert.equal(x.text,'use (-8,1)');
   field.update('∃ y, (-8, 1) ≠ y ∧ 3 • (-8, 1) = 3 • y');
   assert.equal(input.value,'');
   assert.equal(current,null);
   type('-8,5');
   const steps=[x,current];
-  assert.equal(current.text,'apply Exists.intro (-8,5)');
+  assert.equal(current.text,'use (-8,5)');
   const source=serializeSteps(steps);
   for(const draft of [{source},{source,steps}]){
     const saved=restoreDraft(draft,level);
@@ -98,8 +98,8 @@ test('Gaussian coordinates have no preset answers and both subring proofs accept
   assert.equal(witnessKind('∃ a_1 b_1, g a b * g c d = g a_1 b_1'),'real');
   assert.equal(witnessKind('(fun x => ∃ a b, x = g a b) 0'),'real');
   assert.equal(witnessKind('∃ b, 1 = g 1 b'),'imag');
-  assert.equal(witnessStep(field,'real','ac−bd').text,'apply Exists.intro (a*c-b*d)');
-  assert.equal(witnessStep(field,'imag','a·d + b·c').text,'apply Exists.intro (a*d + b*c)');
+  assert.equal(witnessStep(field,'real','ac−bd').text,'use (a*c-b*d)');
+  assert.equal(witnessStep(field,'imag','a·d + b·c').text,'use (a*d + b*c)');
 });
 
 test('interval goals, hints and saved progress track the variable while keeping cases distinct',()=>{
@@ -117,4 +117,25 @@ test('interval goals, hints and saved progress track the variable while keeping 
     const source=first.replace('intro j\nintro hj\nintro hjk\ninterval_cases j\ndecide\ndecide',old);
     assert.equal(restoreDraft({source},level).source,first);
   }
+});
+
+test('successive abstract witnesses accept expressions and start blank for each binder',async()=>{
+  const {rings}=await import('../course/ring/rings.js');
+  const level=rings.find(l=>l.id==='ring-1-4');
+  const block=level.blocks.find(b=>b.argumentKind==='witness');
+  const doc={createElement:()=>Object.assign(new EventTarget(),{value:'',children:[],append(...xs){this.children.push(...xs);},setAttribute(){}})};
+  let step;
+  const field=createWitnessEditor(doc,{block,onPreview:s=>{step=s;}});
+  const [caption,input]=field.node.children[0].children;
+  assert.equal(field.update('∃ x y, P x y'),true);
+  assert.equal(caption.textContent,'元素 x');
+  assert.equal(input.value,'');
+  input.value='D a 0';
+  input.dispatchEvent(new Event('input'));
+  assert.equal(step.text,'use (D a 0)');
+  field.update('∃ y, P (D a 0) y');
+  assert.equal(caption.textContent,'元素 y');
+  assert.equal(input.value,'');
+  assert.equal(step,null);
+  assert.equal(field.update('P (D a 0) (D b 0)'),false);
 });

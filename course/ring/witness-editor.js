@@ -1,10 +1,11 @@
-import {groupEnd} from '../../ui/lean-words.js';
+import {asArgument} from '../../ui/term-bricks.js';
 import {msg} from '../../i18n/ui.js';
 import {builtInStep} from '../../ui/model.js';
 
 // The reference proof is deliberately not an input to this control.
-export function witnessKind(target='') {
+export function witnessKind(target='',block) {
   const t=(target ?? '').replace(/\s+/gu,'');
+  if (block && !block.pairInput && !block.coordinate) return t.startsWith('∃') ? 'term' : null;
   if (/^∃k(?::Nat)?,0<k∧k•/u.test(t)) return 'period';
   if (/^\(funx=>∃ab,x=gab\)(?:0|1|\(x[-*]y\))$/u.test(t)) return 'real';
   if (/^∃a(?:_\d+)?b(?:_\d+)?,/u.test(t)) return 'real';
@@ -20,9 +21,11 @@ export function witnessStep(block,kind,text) {
     // Accept textbook products such as ab and a·b as well as Lean syntax.
     input=input.replaceAll('×','*').replaceAll('·','*').replace(/\b([abcd])([abcd])\b/gu,'$1*$2');
     if (!input || !/^[\p{L}\p{N}_'₀-₉ +*()\-]+$/u.test(input)) return null;
-    const atomic=/^[\p{L}\p{N}_'₀-₉]+$/u.test(input);
-    const wrapped=input.startsWith('(') && groupEnd(input,0)===input.length;
-    return builtInStep(block,atomic||wrapped?input:'('+input+')',true);
+    return builtInStep(block,asArgument(input),true);
+  }
+  if (kind==='term') {
+    if (!input || input==='_' || /[;\r\n?]|--|\/-/u.test(input)) return null;
+    return builtInStep(block,asArgument(input),true);
   }
   if (kind==='period') {
     if (!/^\d+$/u.test(input)) return null;
@@ -54,12 +57,21 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
   save.type='button';
   save.textContent=msg('应用修改','Apply changes');
   if (initial) node.append(save);
-  let kind, next;
+  const fallback=block.coordinate ? 'coordinate'
+    : block.pairInput ? (/^\d+$/u.test(initial?.argument) ? 'period' : 'pair') : 'term';
+  const captions={
+    real:msg('实部','Real part'), imag:msg('虚部','Imaginary part'),
+    coordinate:msg('坐标','Coordinate'), period:msg('周期 k','Period k'),
+    pair:msg('元素','Element'), x:msg('元素 x','Element x'), y:msg('元素 y','Element y'),
+  };
+  let kind, next, lastTarget;
   function paint() {
     next=witnessStep(block,kind,field.value);
     error.hidden=!field.value.trim() || !!next;
-    error.textContent=error.hidden ? '' : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.') : kind==='period'
-      ? msg('请输入自然数。','Enter a natural number.')
+    error.textContent=error.hidden ? ''
+      : kind==='term' ? msg('请填写一个元素或表达式。','Enter one element or expression.')
+      : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.')
+      : kind==='period' ? msg('请输入自然数。','Enter a natural number.')
       : msg('请填两个整数，中间用逗号隔开。','Enter two integers separated by a comma.');
     save.disabled=!next || next.text===initial?.text;
     onPreview?.(next);
@@ -71,17 +83,15 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     if (initial && event.key==='Enter' && !event.isComposing) {event.preventDefault();commit();}
   });
   return {node,update(target) {
-    const detected=witnessKind(target);
-    const stage=block.coordinate
-      ? (['real','imag'].includes(detected) ? detected : initial ? 'coordinate' : null)
-      : ['period','x','y'].includes(detected) ? detected
-      : initial ? (/^\d+$/u.test(initial.argument) ? 'period' : 'pair') : null;
-    if (!initial && kind!==stage) field.value='';
+    const stage=witnessKind(target,block) ?? (initial ? fallback : null);
+    if (!initial && (kind!==stage || target!==lastTarget)) field.value='';
+    lastTarget=target;
     kind=stage;
-    caption.textContent=kind==='real'?msg('实部','Real part'):kind==='imag'?msg('虚部','Imaginary part'):
-      kind==='coordinate'?msg('坐标','Coordinate'):kind==='period'?msg('周期 k','Period k'):
-      kind==='pair'?msg('元素','Element'):msg('元素 ','Element ')+(kind||'');
-    field.placeholder=block.coordinate?msg('整数或表达式','Integer or term'):kind==='period'?msg('正整数','Positive integer'):'(a,b)';
+    const binder=/^∃\s*([^,:\s]+)/u.exec(target ?? '')?.[1];
+    caption.textContent=kind==='term' ? msg('元素','Element')+(binder?' '+binder:'') : captions[kind] ?? '';
+    field.placeholder=kind==='term' ? msg('变量或表达式','Variable or expression')
+      : block.coordinate ? msg('整数或表达式','Integer or term')
+      : kind==='period' ? msg('正整数','Positive integer') : '(a,b)';
     field.inputMode=kind==='period'?'numeric':'text';
     paint();
     return !!kind;

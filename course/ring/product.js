@@ -72,15 +72,15 @@ intro hjk
 interval_cases j
 decide
 decide`;
-const otherParts = `apply Exists.intro 3
+const otherParts = `use 3
 apply And.intro
 decide
 apply And.intro
 rw [zero_iff_dvd]
 decide
 ${cases}
-apply Exists.intro (0,0)
-apply Exists.intro (0,2)
+use (0,0)
+use (0,2)
 apply And.intro
 decide
 decide`;
@@ -117,13 +117,6 @@ productLesson.ruleLabels = {
 };
 productLesson.stepHelp = productHelp;
 productLesson.definitionsEn=productDefinitionsEn;
-// Keep the same general toolbox across all three parts. Only the input
-// widgets for witnesses and bounded variables follow the active goal.
-// Answer-bearing proof lines are for verification only, never for a hint card.
-for (const text of Object.values(productLesson.courseText)) {
-  text.hints=text.hints.filter(h=>!/^apply Exists\.intro /u.test(h.text));
-}
-productLesson.hints=productLesson.courseText.zh.hints;
 productLesson.initialGoals = questions.map(([name,target])=>({id:name,name,target,context:[]}));
 // Keep previously saved proofs playable without suggesting the old closing term.
 const periodChecks='apply And.intro\ndecide\napply And.intro\nrw [zero_iff_dvd]\ndecide';
@@ -133,14 +126,6 @@ productLesson.fixtures.valid.push(
   proof.replace(periodChecks,'constructor\ndecide\nconstructor\nrfl'),
 );
 const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
-// Witnesses belong to the student's proof. Neither the palette nor the
-// application matcher may take them from the reference proof.
-const apply = block('apply');
-apply.args=apply.args.filter(term=>!/^Exists\.intro /u.test(term));
-productLesson.blocks.splice(productLesson.blocks.indexOf(apply)+1,0,{
-  id:'ring-product-witness', code:'apply Exists.intro {arg}', argumentKind:'witness', pairInput:true,
-  label:'给出', labels:{zh:'给出',en:'Supply'}, args:[],
-});
 Object.assign(block('interval_cases'),{
   label:'区间枚举', labels:{zh:'区间枚举',en:'Enumerate interval'}, argumentKind:'interval', args:[],
 });
@@ -191,7 +176,7 @@ productLesson.priorTheorems.unshift(...[
 
 // Restore drafts that used a fixed period before the player could supply one.
 const fixedChecks='apply And.intro\ndecide\napply And.intro\ndecide\ndecide';
-const originalChecks='apply Exists.intro 3\n'+periodChecks+'\n'+cases;
+const originalChecks='use 3\n'+periodChecks+'\n'+cases;
 const oldBackward=backwardProof.replace(originalChecks,fixedChecks);
 const previous=oldBackward.replace(firstPart,'apply And.intro\nintro n hn h')
   .replace('exact h (1,0)','exact h (1,0)\napply And.intro').split('\n');

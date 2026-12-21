@@ -41,8 +41,8 @@ test('composed expressions round-trip through tactic blocks and respect scope an
     ['0-3','exact {arg}',[{text:'addMem hs ht'}],null,'exact addMem hs ht'],
     ['0-3','apply {arg}',[{text:'addMem'}],null,'apply addMem'],
     ['1-1','rw {arg}',[{text:'foo (g a b)',reverse:true},{text:'h1'}],'hn','rw [← foo (g a b), h1] at hn'],
-    ['1-1','apply Exists.intro {arg}',[{text:'g a b'}],null,'apply Exists.intro (g a b)'],
-    ['1-1','apply Exists.intro {arg}',[{text:'(4,1)'}],null,'apply Exists.intro (4,1)'],
+    ['1-1','use {arg}',[{text:'g a b'}],null,'use (g a b)'],
+    ['1-1','use {arg}',[{text:'(4,1)'}],null,'use (4,1)'],
   ]) {
     const step=composeStep(block(lessonId,pattern),terms,location);
     assert.equal(step?.text,expected);

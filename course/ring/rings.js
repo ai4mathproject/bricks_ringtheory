@@ -21,25 +21,25 @@ coordSub : ∀ a b c d, g a b - g c d = g (a-c) (b-d) # 复数减法
 coordMul : ∀ a b c d, g a b * g c d = g (a*c-b*d) (a*d+b*c) # 复数乘法与 i² = −1`,
 'subring (fun x => ∃ a b, x = g a b)',
 `apply subringTest
-apply Exists.intro 0
-apply Exists.intro 0
+use 0
+use 0
 exact coordZero
-apply Exists.intro 1
-apply Exists.intro 0
+use 1
+use 0
 exact coordOne
 intro x y hx hy
 obtain ⟨a,b,ha⟩ := hx
 obtain ⟨c,d,hc⟩ := hy
 rw [ha,hc]
-apply Exists.intro (a-c)
-apply Exists.intro (b-d)
+use (a-c)
+use (b-d)
 exact coordSub a b c d
 intro x y hx hy
 obtain ⟨a,b,ha⟩ := hx
 obtain ⟨c,d,hc⟩ := hy
 rw [ha,hc]
-apply Exists.intro (a*c-b*d)
-apply Exists.intro (a*d+b*c)
+use (a*c-b*d)
+use (a*d+b*c)
 exact coordMul a b c d`,gaussDefinitions,{
   rfl:[''],constructor:[''],symm:[''],apply:['And.intro'],rw:['coordSub','coordMul'],
   intro:['x','y','hx','hy'],have:['fact := hx'],
@@ -51,16 +51,6 @@ gaussian.priorTheorems.unshift({
   declaration:'subringTest {S : C → Prop} : S 0 → S 1 → (∀ x y, S x → S y → S (x-y)) → (∀ x y, S x → S y → S (x*y)) → subring S',
   signature:'subringTest · 含零、含一、差和积封闭',
 });
-gaussian.blocks.find(b=>b.code==='apply {arg}').args=
-  gaussian.blocks.find(b=>b.code==='apply {arg}').args.filter(a=>!a.startsWith('Exists.intro '));
-gaussian.blocks.push({
-  id:'ring-gaussian-coordinate',code:'apply Exists.intro {arg}',argumentKind:'witness',coordinate:true,
-  label:'给出',labels:{zh:'给出',en:'Supply'},args:[],
-});
-for (const text of Object.values(gaussian.courseText)) {
-  text.hints=text.hints.filter(h=>!h.text.startsWith('apply Exists.intro '));
-}
-gaussian.hints=gaussian.courseText.zh.hints;
 gaussian.stepHelp=(state,lang)=>{
   if(!state.target.startsWith('∃') || /^∃ a b, x [*-] y/u.test(state.target)) return null;
   const real=/^∃ a/u.test(state.target);
@@ -147,12 +137,12 @@ intro x hx h
 obtain ⟨m,k,hm⟩ := hx
 rw [hm] at h
 apply coprime k
-apply Exists.intro m
+use m
 exact clearDen m k h
 intro q
 obtain ⟨a,b,hb,h⟩ := rational q
-apply Exists.intro (D a 0)
-apply Exists.intro (D b 0)
+use (D a 0)
+use (D b 0)
 exact ⟨⟨a,0,rfl⟩,⟨b,0,rfl⟩,hb,h⟩`,
 'def dy {Q : Type} (D : Int → Nat → Q) (x : Q) := ∃ a k, x = D a k'),
 ];

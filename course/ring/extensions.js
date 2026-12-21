@@ -16,7 +16,7 @@ minimal : ∀ r, r≠0 → ev r=0 → deg m ≤ deg r # 非零零化多项式的
 incompatible : ∀ {a b : Nat}, a < b → b ≤ a → False # 严格小于排除反向不等式`,
 '∃ q, f=m*q',
 `obtain ⟨q,r,h,hr⟩ := division
-apply Exists.intro q
+use q
 rw [h,evalAdd,evalMul,hm,zeroMul,zeroAdd] at hf
 by_cases hz : r=0
 rw [h,hz,addZero]
@@ -119,8 +119,8 @@ apply And.intro
 obtain ⟨d,hd⟩ := degreeProduct hs fixed
 obtain ⟨a,b,hx⟩ := linear _ (factorOne _ _ hd)
 obtain ⟨c,hc⟩ := inverseSlope a b hs fixed hx
-apply Exists.intro a
-apply Exists.intro b
+use a
+use b
 apply And.intro
 exact integerUnits a c hc
 apply And.intro

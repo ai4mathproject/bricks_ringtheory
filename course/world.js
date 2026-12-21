@@ -42,7 +42,7 @@ export function buildWorld({ id, title, description, prelude = '', uses = [], af
     const stepHints = lesson.steps.map((step, n) => ({
       trigger: 'help', anchor: 'toolbox', kind: 'example',
       text: step, sourcePrefix: lesson.steps.slice(0, n).join('\n'),
-    }));
+    })).filter(h=>!h.text.startsWith('use '));
     const courseText = {};
     for (const [i, lang] of ['zh', 'en'].entries()) {
       courseText[lang] = {

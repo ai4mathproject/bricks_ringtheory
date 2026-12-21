@@ -1,3 +1,4 @@
+import {useTactic} from '../../runtime/use.js';
 import {worldGraph} from './graph.js';
 import {createWitnessEditor} from './witness-editor.js';
 import {buildWorld} from '../world.js';
@@ -17,7 +18,6 @@ const logic = [
   ['Iff.intro', '(P → Q) → (Q → P) → (P ↔ Q)', '等价引入，先证明正向，再证明反向。'],
   ['Or.inl', 'P → P ∨ Q', '析取引入，选择证明左项。'],
   ['Or.inr', 'Q → P ∨ Q', '析取引入，选择证明右项。'],
-  ['Exists.intro', '∀ w, p w → ∃ x, p x', '存在引入，先选择见证 w，再验证性质。'],
   ['False.elim', 'False → P', '从矛盾推出目标。'],
   ['funext', '(∀ x, f x = g x) → f = g', '函数外延性，逐点证明函数相等。'],
   ['establish', '∀ A : Prop, A → (A → B) → B', '先证中间命题 A，再用 intro 为结果命名。'],
@@ -50,6 +50,14 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
   for (const block of level.blocks) {
     const op = block.code.split(' ')[0];
     if (block.code==='rw {arg}') block.selectLocation = true;
+    if (op==='use') {
+      // A witness is always entered by the player. Never seed a menu or a
+      // hint from the solution. Keep the input format specific to the lesson.
+      level.prelude = useTactic+'\n\n'+level.prelude;
+      Object.assign(block,{argumentKind:'witness',args:[],label:'给出',labels:{zh:'给出',en:'Supply'}});
+      if (id==='1-1') Object.assign(block,{id:'ring-product-witness',pairInput:true});
+      if (id==='1-2') Object.assign(block,{id:'ring-gaussian-coordinate',coordinate:true});
+    }
     if (op==='have') {
       block.argumentKind='have';
       block.pairInput=id==='1-1';
@@ -62,6 +70,9 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
     }
     block.label = ({constructor:'拆分目标',by_cases:'按排中律分类',induction:'数学归纳',cases:'拆分条件',clear:'移除已用条件'})[op] ?? block.label;
   }
+  // The blank input is shown only on the matching existential goal.
+  const witness=level.blocks.findIndex(b=>b.argumentKind==='witness');
+  if (witness>0) level.blocks.unshift(...level.blocks.splice(witness,1));
   return {...level,worldGraph,gameId:'ring',gameTitle:courseTitle,courseTitle,
     priorTheorems:rules, librarySource:[prelude,...rules.map(r=>r.name+' · '+r.description)].filter(Boolean).join('\n'),
     guidedPractice:true, teachTactics:world===0, composable:true, createWitnessEditor,

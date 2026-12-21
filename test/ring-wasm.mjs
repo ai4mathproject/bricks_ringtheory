@@ -39,21 +39,21 @@ try {
         const branches = i=>result.stepGoals[i].map(s=>s.name);
         const suggestions=makeApplicationMatchChecker(runtime.check);
         const split=stack.findIndex(s=>s.text.startsWith('interval_cases '));
-        const pairStart=stack.findIndex(s=>s.text.startsWith('apply Exists.intro ('));
+        const pairStart=stack.findIndex(s=>s.text.startsWith('use ('));
         for (const i of [7,13,pairStart,pairStart+1]) {
           const matches=await suggestions(level,stack.slice(0,i).map(s=>s.text).join('\n'),'apply');
           assert.ok(matches.available);
           assert.ok(!matches.matches.some(m=>/Exists\.intro|checkEarlier/.test(m.tactic)));
         }
-        const variant=body.replace('h (1,0)','h (-2,4)').replace('Exists.intro (0,0)','Exists.intro (7,1)').replace('Exists.intro (0,2)','Exists.intro (7,5)');
+        const variant=body.replace('h (1,0)','h (-2,4)').replace('use (0,0)','use (7,1)').replace('use (0,2)','use (7,5)');
         assert.ok((await check(level,variant)).ok,'noncanonical but valid choices');
         for (const wrong of [
-          body.replace('Exists.intro 3','Exists.intro 2'),
-          body.replace('Exists.intro 3','Exists.intro 6'),
+          body.replace('use 3','use 2'),
+          body.replace('use 3','use 6'),
           body.replace('interval_cases j','interval_cases hj'),
           body.replace('interval_cases j\ndecide\ndecide','interval_cases j\ndecide'),
-          body.replace('Exists.intro (0,2)','Exists.intro (0,0)'),
-          body.replace('Exists.intro (0,2)','Exists.intro (0,1)'),
+          body.replace('use (0,2)','use (0,0)'),
+          body.replace('use (0,2)','use (0,1)'),
         ]) assert.equal((await check(level,wrong)).ok,false,wrong);
         assert.deepEqual(branches(0),['common','period','pair']);
         const before = result.stepGoals[4][0].context;
@@ -115,7 +115,7 @@ try {
         assert.ok(blocksFromSource(alternate,level.blocks).every(s=>s.kind==='brick'));
         for (const [index,states] of run.stepGoals.entries()) {
           for(const state of states) assert.ok(level.guide.describe(state.target,state.context.join('\n')),state.target);
-          if(steps[index]?.startsWith('apply Exists.intro ')) assert.ok(witnessKind(states[0].target),states[0].target);
+          if(steps[index]?.startsWith('use ')) assert.ok(witnessKind(states[0].target,level.blocks.find(b=>b.argumentKind==='witness')),states[0].target);
         }
       }
       if (level.id==='ring-1-2') {
@@ -151,7 +151,7 @@ try {
             if (action.argumentKind==='witness' || (level.id==='ring-1-1' && action.argumentKind==='have')) {
               assert.ok(hints.every(h=>h.kind!=='example'),'student must choose the inputs');
               if(action.argumentKind==='witness') {
-                const kind=witnessKind(states[0].target);
+                const kind=witnessKind(states[0].target,action);
                 assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
               }
               continue;
