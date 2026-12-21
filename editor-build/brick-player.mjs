@@ -53,6 +53,33 @@ export async function playLevel(t,number) {
   }
   function set(field,value) {
     assert.ok(field && !field.disabled && !field.closest('[hidden]'),'input unavailable for '+value);
+    if(field.matches('select[data-theorem],select.have-source,select.rewrite-rule-select')) {
+      const before=field.value;
+      const source=draft()?.source;
+      const trigger=field.nextElementSibling;
+      assert.ok(trigger.matches('.theorem-trigger:enabled') && !trigger.hidden,value+' missing trigger');
+      trigger.click();
+      const popup=$('dialog.theorem-picker[open]');
+      assert.ok(popup,value+' missing picker');
+      const items=[...popup.querySelectorAll('.theorem-option')];
+      const item=items.find(o=>o.dataset.value===value);
+      assert.ok(item,'choice unavailable for '+value+' in '+items.map(o=>o.dataset.value));
+      item.dispatchEvent(new window.MouseEvent('pointerenter'));
+      assert.equal(before,field.value,'preview changed selected rule');
+      assert.equal(source,draft()?.source,'preview edited the proof');
+      const preview=popup.querySelector('.theorem-preview').textContent;
+      const card=level.priorTheorems.find(t=>t.name===value.replace(/^rw \[←?\s*|\]$/gu,''));
+      if(number==='1-2' && card) {
+        assert.ok(item.textContent.includes(card.label),item.textContent);
+        for(const text of [card.given,card.conclusion,card.signature]) assert.ok(preview.includes(text),preview);
+      } else if(number==='1-2') {
+        assert.ok(preview.includes(value+' : '),preview);
+      }
+      item.click();
+      assert.ok(!popup.isConnected);
+      assert.equal(draft()?.source,source,'picking a palette argument must not add a brick');
+      return;
+    }
     field.value=value;
     assert.equal(field.value,value,'options for '+value+': '+[...field.options??[]].map(o=>o.value));
     field.dispatchEvent(new Event(field.tagName==='SELECT'?'change':'input',{bubbles:true}));

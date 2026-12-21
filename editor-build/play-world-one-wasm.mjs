@@ -42,7 +42,23 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
 
 test('1-2 · derive membership from named coordinate equalities, including a wrong input order',{timeout:120000},async t=>{
   const p=await playLevel(t,'1-2');
-  await p.sequence(['apply subringSubMul','use 1','use 0','exact coordOne','intros']);
+  await p.play('apply subringSubMul');
+  assert.equal(p.target(),'1 ∈ ℤ[ⅈ]');
+  assert.match(p.text(),/复数环的乘法单位元 1/u);
+  assert.doesNotMatch(p.text(),/给出|rfl|2ℤ|1 = a/u);
+  assert.match(p.hint(),/偶数集 2ℤ/);
+  assert.match(p.hint(),/1 = a \+ bⅈ/u);
+  assert.match(p.hint(),/实轴/);
+  assert.match(p.hint(),/实部, 虚部/);
+  await p.play('use 0, 1');
+  assert.match(p.text(),/不符/);
+  await p.play('rfl',{expectError:true});
+  await p.undo();
+  await p.undo();
+  await p.play('use 1, 0',{typed:'1，0'});
+  assert.equal(p.target(),'1 = 1 + 0 ⅈ');
+  assert.match(p.hint(),/定义/);
+  await p.sequence(['rfl','intros']);
   const difference=p.target();
   assert.match(difference,/∈ ℤ\[ⅈ\]$/u);
   await p.play('have wrong := coordSub c d a b');
@@ -69,7 +85,7 @@ test('1-2 · derive membership from named coordinate equalities, including a wro
   await p.play('apply mem_of_coords at myProduct');
   assert.ok(p.facts().includes('myProduct : '+p.target()));
   await p.play('exact myProduct');
-  p.done(12);
+  p.done(11);
 });
 
 test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle both factors',{timeout:120000},async t=>{
@@ -149,14 +165,15 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
 });
 
 const pairSteps={
-  '单位元':['use 1','use 0','exact coordOne'],
-  '零元':['use 0','use 0','exact coordZero'],
+  '单位元':['use 1, 0','rfl'],
+  '零元':['use 0, 0','rfl'],
   '差的坐标':['intros','use (a-c)','use (b-d)','apply coordSub'],
   '和的坐标':['intros','use (a+c)','use (b+d)','apply coordAdd'],
   '相反数的坐标':['intros','use (-a)','use (-b)','apply coordNeg'],
   '积的坐标':['intros','use (a*c-b*d)','use (a*d+b*c)','apply coordMul'],
 };
 for(const [criterion,labels] of [
+  ['subringTest',['零元','单位元','差的坐标','积的坐标']],
   ['subringSubMul',['单位元','差的坐标','积的坐标']],
   ['subringAddNegMul',['单位元','和的坐标','相反数的坐标','积的坐标']],
   ['subringAddGroup',['零元','和的坐标','相反数的坐标','单位元','积的坐标']],
