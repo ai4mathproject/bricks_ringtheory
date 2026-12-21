@@ -1,0 +1,113 @@
+// Exercise the same mounted palette, draft store and Wasm checker as the app.
+// Each action below is driven by the controls. The reference proof is never loaded as a draft.
+import assert from 'node:assert/strict';
+import {setTimeout as delay} from 'node:timers/promises';
+import {setup,site,key} from './game-fixture.mjs';
+import {levels} from '../course/levels.js';
+import {mountGame} from '../ui/game.js';
+import {appliesCourseHint} from '../i18n/courses/index.js';
+import {createNodeChecker} from '../scripts/lean-node.mjs';
+import {makeProofChecker} from '../proof.js';
+import {makeTermProbe} from '../ui/term-probe.js';
+import {makeApplicationMatchChecker} from '../ui/application-matches.js';
+import {makeRewriteMatchChecker} from '../ui/rewrite-matches.js';
+import {makeApplicableRulesChecker} from '../ui/applicable-rules.js';
+
+export async function playLevel(t,number) {
+  const id='ring-'+number;
+  const level=levels.find(l=>l.id===id);
+  const root=setup(t,'?level='+id+'&lang=zh&mode=blocks');
+  const runtime=await createNodeChecker();
+  t.after(()=>runtime.dispose());
+  const check=makeProofChecker(runtime.check);
+  const calls=[];
+  mountGame(root,{
+    levels,siteId:site.id,appliesCourseHint,
+    checkTerm:makeTermProbe(runtime.check),
+    checkApplicationMatches:makeApplicationMatchChecker(runtime.check),
+    checkRewriteMatches:makeRewriteMatchChecker(runtime.check),
+    checkApplicableRules:makeApplicableRulesChecker(runtime.check),
+    async checkProof(...args) {
+      const result=await check(...args);
+      calls.push({source:args[1],result});
+      return result;
+    },
+  });
+  const $=selector=>root.querySelector(selector);
+  const draft=()=>JSON.parse(localStorage.getItem(key)).drafts[id];
+  const text=()=>$('[data-goal-meaning]').textContent;
+  const target=()=>$('[data-goals]').textContent;
+  const facts=()=>$('[data-facts]').textContent;
+  const labels=()=>[...$('[data-branch]').options].map(o=>o.textContent);
+  const palette=op=>{
+    const i=level.blocks.findIndex(b=>b.code.split(' ')[0]===op);
+    const el=root.querySelectorAll('.palette-entry')[i];
+    assert.ok(el && !el.closest('[hidden]'),'missing '+op+' at '+target());
+    return el;
+  };
+  function inspect() {
+    assert.ok(text(),'missing reading at '+target());
+    assert.doesNotMatch(text(),/\b(?:intro|rw|apply|exact|use|constructor)\b/u,'no automatic instruction');
+    assert.doesNotMatch(facts(),/inst✝|: Type|coordMul|normMul|clearDen|diff :|prodD/);
+    assert.equal(root.querySelectorAll('[data-hint] > *').length,0,'hints must be requested');
+  }
+  function set(field,value) {
+    assert.ok(field && !field.disabled && !field.closest('[hidden]'),'input unavailable for '+value);
+    field.value=value;
+    assert.equal(field.value,value,'options for '+value+': '+[...field.options??[]].map(o=>o.value));
+    field.dispatchEvent(new Event(field.tagName==='SELECT'?'change':'input',{bubbles:true}));
+  }
+  async function click(el,expectError=false) {
+    const start=calls.length;
+    el.click();
+    for(let i=0;i<1800 && calls.length===start;i++) await delay(10);
+    assert.equal(calls.length,start+1,'check did not run once at '+target());
+    const {source,result}=calls.at(-1);
+    const step=source.split('\n').at(-1);
+    assert.equal(!!(result.ok||result.incomplete),!expectError,step+' '+JSON.stringify(result.diagnostics).slice(0,450));
+    if(!expectError && !result.ok) {
+      assert.equal(target(),result.goalStates[0].target);
+      inspect();
+    }
+    t.diagnostic(step+' → '+(result.ok?'完成':text()));
+  }
+  async function play(command,{typed,expectError=false}={}) {
+    const [op,...xs]=command.split(' ');
+    const arg=xs.join(' ');
+    const entry=palette(op);
+    const field=s=>entry.querySelector(s);
+    if(op==='use') {
+      const input=field('.witness-fields input');
+      assert.equal(input.value,'','answer leaked from previous input');
+      set(input,typed??arg);
+    } else if(op==='rw') {
+      const [rule,dest='⊢']=command.split(' at ');
+      set(field('.rewrite-rule-select'),rule);
+      set(field('.rewrite-controls .rewrite-location'),dest);
+    } else if(arg) {
+      const menu=field('select.argument');
+      if(op==='intro' && ![...menu.options].some(o=>o.value===arg)) {
+        menu.selectedIndex=menu.options.length-1;
+        menu.dispatchEvent(new Event('change',{bubbles:true}));
+        const dialog=document.querySelector('dialog.argument-dialog');
+        set(dialog.querySelector('input'),arg);
+        dialog.querySelector('.argument-actions button:last-child').click();
+      } else set(menu,arg);
+    }
+    assert.equal(field('.palette-code').textContent,command);
+    assert.equal(field('.palette-piece').disabled,false,'disabled '+command);
+    await click(field('.brick-face'),expectError);
+    assert.equal(calls.at(-1).source.split('\n').at(-1),command);
+  }
+  async function sequence(steps) {for(const step of steps) await play(step);}
+  function done(count) {
+    assert.ok(calls.at(-1).result.ok && draft().passed);
+    assert.equal(draft().steps.length,count);
+    assert.ok(count<=level.brickBudget && draft().steps.every(s=>s.kind==='brick'));
+    assert.equal($('[data-next]').hidden,false);
+    assert.equal(target(),'没有待证目标');
+  }
+  assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
+  inspect();
+  return {play,sequence,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
+}

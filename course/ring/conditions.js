@@ -28,12 +28,6 @@ export const conditions = {
     "∀ x : R, n • x = (0,0)": "每个元素加 n 次都得到零",
     "∀ x, n • x = (0,0)": "每个元素加 n 次都得到零"
   },
-  "1-2": {
-    "∃ a b, x = g a b": "x 是高斯整数",
-    "∃ a b, y = g a b": "y 是高斯整数",
-    "x = g a b": "x = a+bi",
-    "y = g c d": "y = c+di"
-  },
   "1-3": {
     "z = 0": "z = 0",
     "unit z": "z 可逆",

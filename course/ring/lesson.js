@@ -1,3 +1,4 @@
+import {enableIntros} from '../../runtime/intros.js';
 import {useTactic} from '../../runtime/use.js';
 import {worldGraph} from './graph.js';
 import {createWitnessEditor} from './witness-editor.js';
@@ -45,6 +46,7 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
       takeaway:['已完成「'+title+'」。试着合上提示，复述关键推理。','Proof complete. Explain the key step without hints.'],
       binders, prelude, goal, steps, options}],
   });
+  if (world===1) enableIntros(level);
   const courseTitle = 'Ring Theory';
   for (const text of Object.values(level.courseText)) text.courseTitle = courseTitle;
   for (const block of level.blocks) {

@@ -14,7 +14,7 @@
     "prestart": "npm run build",
     "start": "node serve.mjs",
     "test": "npm run engine:check && node --test test/*.test.mjs",
-    "test:play": "npm run engine:check && npm run runtime && node --test editor-build/play-product-wasm.mjs",
+    "test:play": "npm run engine:check && npm run runtime && node --test --test-concurrency=1 editor-build/play-*-wasm.mjs",
     "test:wasm": "npm run runtime && node test/ring-wasm.mjs",
     "reference": "node scripts/ring-reference.mjs"
   }

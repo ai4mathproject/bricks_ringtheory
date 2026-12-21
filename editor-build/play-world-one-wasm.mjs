@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {playLevel} from './brick-player.mjs';
+
+test('1-2 · compute the coordinates and correct the sign of i squared',{timeout:120000},async t=>{
+  const p=await playLevel(t,'1-2');
+  assert.equal(p.facts(),'');
+  await p.play('apply subringTest');
+  assert.deepEqual(p.labels(),['① 零元','① 单位元','② 差的坐标','② 积的坐标']);
+  await p.sequence(['use 0','use 0','exact coordZero','use 1','use 0','exact coordOne']);
+  const coords=['intros'];
+  await p.sequence(coords);
+  assert.match(p.facts(),/a b c d : Int/);
+  assert.doesNotMatch(p.facts(),/✝/u);
+  await p.play('use (a-c)',{typed:'a−c'});
+  await p.play('use (b-d)',{typed:'b−d'});
+  await p.play('apply coordSub');
+  await p.sequence(coords);
+  assert.match(p.facts(),/a b c d : Int/);
+  assert.doesNotMatch(p.facts(),/✝/u);
+  await p.play('use (a*c+b*d)',{typed:'ac+bd'});
+  assert.match(p.text(),/i²/);
+  await p.play('use (a*d+b*c)',{typed:'ad+bc'});
+  assert.match(p.text(),/i²/);
+  await p.play('apply coordMul',{expectError:true});
+  await p.undo();
+  await p.undo();
+  await p.undo();
+  await p.play('use (a*c-b*d)',{typed:'ac−bd'});
+  await p.play('use (a*d+b*c)',{typed:'a·d+b·c'});
+  await p.play('rw [coordMul]');
+  p.done(15);
+});
