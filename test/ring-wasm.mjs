@@ -147,6 +147,14 @@ try {
         assert.equal((await check(level,'intro hz\nrw [hz] at hp\nrw [normZero] at hp')).incomplete,false);
       }
       if (level.id==='ring-1-2') {
+        const i=stack.findIndex(s=>s.text==='apply mem_of_coords at hd');
+        assert.ok(i>0);
+        const from=result.stepGoals[i][0];
+        const to=result.stepGoals[i+1][0];
+        assert.equal(to.target,from.target);
+        assert.ok(from.context.some(row=>row.startsWith('hd : ') && row.includes(' = ')));
+        assert.equal(to.context.filter(row=>row.startsWith('hd')).length,1);
+        assert.ok(to.context.includes('hd : '+to.target));
         const invalid=body.replace('a*c-b*d','a*c+b*d');
         assert.equal((await check(level,invalid)).ok,false,'reject the wrong sign in the real coordinate');
       }

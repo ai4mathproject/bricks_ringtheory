@@ -77,10 +77,16 @@ export async function playLevel(t,number) {
     const entry=palette(op);
     const field=s=>entry.querySelector(s);
     if(op==='have') {
-      const [name,rule]=arg.split(' := ');
+      const [name,rhs]=arg.split(' := ');
+      const [rule,...values]=rhs.split(' ');
       set(field('.have-name'),name);
       set(field('.have-source'),rule);
-      assert.equal(field('.have-quick .have-argument'),null,'the theorem should require no argument');
+      const slots=entry.querySelectorAll('.have-quick .have-argument');
+      assert.equal(slots.length,values.length,'wrong number of slots for '+rule);
+      for(const [index,value] of values.entries()){
+        assert.equal(slots[index].value,'','witness or coordinate was pre-filled');
+        set(slots[index],value);
+      }
     } else if(op==='simp') {
       set(entry.querySelector('.simp-location'),arg ? arg.slice(3) : '⊢');
     } else if(op==='use') {

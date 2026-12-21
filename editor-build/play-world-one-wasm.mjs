@@ -24,7 +24,7 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   await p.sequence(coords);
   assert.match(p.facts(),/a b c d : ℤ/);
   assert.doesNotMatch(p.facts(),/✝/u);
-  assert.equal(p.target(),'∃ r s, (a + b ⅈ) * (c + d ⅈ) = r + s ⅈ');
+  assert.equal(p.target(),'(a + b ⅈ) * (c + d ⅈ) ∈ ℤ[ⅈ]');
   await p.play('use (a*c+b*d)',{typed:'ac+bd'});
   assert.match(p.text(),/ⅈ²/);
   await p.play('use (a*d+b*c)',{typed:'ad+bc'});
@@ -38,6 +38,38 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   await p.play('rw [Int.add_comm]');
   await p.play('rw [coordMul]');
   p.done(19);
+});
+
+test('1-2 · derive membership from named coordinate equalities, including a wrong input order',{timeout:120000},async t=>{
+  const p=await playLevel(t,'1-2');
+  await p.sequence(['apply subringSubMul','use 1','use 0','exact coordOne','intros']);
+  const difference=p.target();
+  assert.match(difference,/∈ ℤ\[ⅈ\]$/u);
+  await p.play('have wrong := coordSub c d a b');
+  await p.play('apply mem_of_coords at wrong');
+  assert.match(p.text(),/被减数和减数/);
+  assert.equal(p.target(),difference);
+  await p.play('assumption',{expectError:true});
+  await p.undo();
+  await p.undo();
+  await p.undo();
+  await p.play('have myDifference := coordSub a b c d');
+  assert.match(p.facts(),/myDifference : .* = /);
+  assert.match(p.hint(),/myDifference/);
+  assert.match(p.hint(),/作用于/);
+  assert.match(p.hint(),/apply mem_of_coords at myDifference/);
+  await p.play('apply mem_of_coords at myDifference');
+  assert.equal(p.target(),difference);
+  assert.ok(p.facts().includes('myDifference : '+difference));
+  assert.doesNotMatch(p.facts(),/myDifference✝/);
+  assert.match(p.hint(),/myDifference/);
+  await p.sequence(['assumption','intros']);
+  assert.doesNotMatch(p.facts(),/myDifference/);
+  await p.play('have myProduct := coordMul a b c d');
+  await p.play('apply mem_of_coords at myProduct');
+  assert.ok(p.facts().includes('myProduct : '+p.target()));
+  await p.play('exact myProduct');
+  p.done(12);
 });
 
 test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle both factors',{timeout:120000},async t=>{

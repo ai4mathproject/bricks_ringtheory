@@ -4,28 +4,33 @@ import {lesson} from './lesson.js';
 import {prepare,move,firstName} from './world-one.js';
 
 const tests=criteria({
-  member:x=>'∃ r s, '+x+' = r + s ⅈ',
-  binary:op=>'∀ a b c d, ∃ r s, (a + b ⅈ) '+op+' (c + d ⅈ) = r + s ⅈ',
-  unary:'∀ a b, ∃ r s, -(a + b ⅈ) = r + s ⅈ',
+  member:x=>x+' ∈ ℤ[ⅈ]',
+  binary:op=>'∀ (a b c d : ℤ), (a + b ⅈ) '+op+' (c + d ⅈ) ∈ ℤ[ⅈ]',
+  unary:'∀ (a b : ℤ), -(a + b ⅈ) ∈ ℤ[ⅈ]',
   conclusion:'subring ℤ[ⅈ]',
 });
 const gaussDefinitions = `${subringLaws}
 
 def ofPair {C : Type} (embed : Int × Int → C) (p : Int × Int) : C := embed p
 def Gaussian {C : Type} (embed : Int × Int → C) (z : C) : Prop :=
-  ∃ a b, z = ofPair embed (a,b)
+  ∃ r s, z = ofPair embed (r,s)
 
 variable {C : Type} [Sub C] [Mul C] [OfNat C 0] [OfNat C 1] {embed : Int × Int → C}
 local notation "ℤ" => Int
 local notation "ℤ[ⅈ]" => Gaussian embed
 local notation:64 a:66 " + " b:71 " ⅈ" => ofPair embed (a,b)
 
+local notation:50 z:51 " ∈ " "ℤ[ⅈ]" => Gaussian embed z
+
+theorem mem_of_coords {z : C} {a b : ℤ} (h : z = a + b ⅈ) : z ∈ ℤ[ⅈ] :=
+  ⟨a,b,h⟩
+
 variable [Add C] [Neg C] [SubtractionLaws C]
 ${tests.source}`;
 
 const gaussian = lesson('1-2','高斯整数成环','Gaussian integers',
-'证明 ℤ[ⅈ] 在通常的复数加法和乘法下构成环。任选一种子环判据，对其中的每个常数和运算给出整数数对，并验证坐标。',
-'Prove that ℤ[ⅈ] is a ring under complex addition and multiplication. Choose any subring test. Give and verify integer coordinates for its constants and operations.',
+'证明 ℤ[ⅈ] 在通常的复数加法和乘法下构成环。任选一种子环判据，逐项证明常数或运算结果属于 ℤ[ⅈ]。可以自己给出整数坐标，也可以从已有的坐标等式推出归属。',
+'Prove that ℤ[ⅈ] is a ring under complex addition and multiplication. Choose any subring test. Prove membership for its constants and operations, choosing a method for each part.',
 '复数的运算律可以继承。用子环判据确定要验证的条件。','Use the subring test to see which closure conditions remain.',
 '',
 `coordZero : (0:C) = 0 + 0 ⅈ # 零的坐标
@@ -43,9 +48,9 @@ use 1
 use 0
 exact coordOne
 intros
-use (a-c)
-use (b-d)
-apply coordSub
+have hd := coordSub a b c d
+apply mem_of_coords at hd
+assumption
 intros
 use (a*c-b*d)
 use (a*d+b*c)
@@ -53,21 +58,26 @@ apply coordMul`,gaussDefinitions,{
   rfl:[''],symm:[''],apply:['coordZero','coordOne','coordAdd','coordNeg','Eq.symm'],rw:['coordSub','coordMul','coordZero','coordOne'],
   have:['fact := coordZero'],intro:['a','b','c','d'],
 });
-gaussian.fixtures.valid.push(gaussian.fixtures.valid[0]
+const mixed=gaussian.fixtures.valid[0];
+const direct=mixed.replace('have hd := coordSub a b c d\napply mem_of_coords at hd\nassumption',
+  'use (a-c)\nuse (b-d)\napply coordSub');
+gaussian.fixtures.valid.push(direct,direct
   .replaceAll('intros','intro a\nintro b\nintro c\nintro d')
   .replace('exact coordZero','rw [coordZero]').replace('exact coordOne','rw [coordOne]')
   .replace('apply coordSub','rw [coordSub]').replace('apply coordMul','rw [coordMul]'));
 
-function read(goal) {
+const memberSuffix=' ∈ ℤ[ⅈ]';
+const operations={'+':'coordAdd','-':'coordSub','*':'coordMul'};
+function read(goal,facts) {
   if (goal==='subring ℤ[ⅈ]') return move('子环判据','证明高斯整数在复数环中构成子环。',
     '复数的运算律可以继承。选择一组条件即可。用减法判据时，想想 1 − 1 能说明什么。',
     'Choose a subring criterion. Closure under subtraction gives zero from one.','apply subringTest');
   const binder=firstName(goal);
   const body=goal.replace(/^∀[^,]+, /u,'');
   const exists=/^∃ ([^,]+), (.*)$/u.exec(body);
-  const eq=exists?.[2] ?? body;
-  const [lhs,rhs]=eq.split(' = ');
-  if (!rhs) return null;
+  const member=body.endsWith(memberSuffix);
+  const [lhs,rhs]=member?[body.slice(0,-memberSuffix.length)]:(exists?.[2] ?? body).split(' = ');
+  if (!member && !rhs) return null;
   if (/^[01]$/u.test(rhs) && lhs.includes('ⅈ')) return move('常数的坐标','验证这个数对表示 '+rhs+'。','查找与目标方向一致的等式。','Look for an equality in this direction.');
   const constant=/^[01]$/u.test(lhs);
   const xy=/^\((\S+) \+ (\S+) ⅈ\) ([-+*]) \((\S+) \+ (\S+) ⅈ\)$/u.exec(lhs);
@@ -84,6 +94,42 @@ function read(goal) {
       'Take the remaining coordinates as arbitrary integers, together or one at a time.','intros');
   }
   const symbol=lhs.replaceAll(' * ',' · ').replaceAll(' - ',' − ');
+  if (member) {
+    const result='证明 '+symbol+' 属于 ℤ[ⅈ]。';
+    const local=[...facts].filter(([name])=>!gaussian.referenceBindings.includes(name));
+    const done=local.find(([,type])=>type===goal)?.[0];
+    if (done) return {...move(label,result,'条件 '+done+' 已经与目标完全相同。','The local fact '+done+' matches the goal.','assumption'),
+      alternatives:[['也可以用 exact '+done+'，自己指定这条依据。','You can also cite the fact with exact '+done+'.']]};
+    const equation=local.find(([,type])=>type.startsWith(lhs+' = ') && type.endsWith(' ⅈ'))?.[0];
+    if (equation) return {
+      ...move(label,result,'等式 '+equation+' 已经把它写成了实部和虚部都是整数的形式。由此能得到哪个集合归属？',
+        'The equality '+equation+' gives integer coordinates. What membership does it prove?','apply mem_of_coords at '+equation),
+      details:[['选「应用定理」中的「由整数坐标判定归属」，把「作用于」设为 '+equation+'。这会更新这条条件，目标保持不变。',
+        'Choose mem_of_coords and target '+equation+'. Only that fact will change.']],
+    };
+    if(xy?.[3]==='-'){
+      const reversed=lhs.split(' - ').reverse().join(' - ');
+      const wrong=local.find(([,type])=>type===reversed+memberSuffix || type.startsWith(reversed+' = '))?.[0];
+      if(wrong) return move(label,'条件 '+wrong+' 中被减数和减数的位置与目标相反。',
+        '你已经处理了反过来的差。核对坐标公式的两组参数，或利用取相反数的封闭性。','The two inputs of the difference are reversed. Check the coordinate order.');
+    }
+    const rule=constant?(lhs==='0'?'coordZero':'coordOne'):negative?'coordNeg':operations[xy[3]];
+    const names=xy?[xy[1],xy[2],xy[4],xy[5]]:negative?lhs.match(/^-\((\S+) \+ (\S+) ⅈ\)$/u).slice(1):[];
+    const args=names.join(' ');
+    let name='hd';
+    while(facts.has(name)) name+="'";
+    const forward='在「建立中间结论」中给等式取名，依据选 '+rule+(args?'，依次代入 '+args:'')+'。';
+    const reverse='也可以连续使用两次「给出」，先填实部，再填虚部，最后核对坐标。';
+    const directMethod=constant?'它在复平面上的两个整数坐标是什么？':multiply?'展开乘积，区分实部和虚部。注意 ⅈ² = −1。':
+      negative?'与原数相加后，两个坐标都应为零。':'同一坐标位置的两个整数怎样运算？';
+    const byFact=xy?.[3]==='-';
+    return {...move(label,result,byFact?'想一想，复数的减法公式能否直接提供一对整数坐标？':directMethod,
+      'You can give two integer coordinates or start from an equality for this operation.',
+      byFact?'have '+name+' := '+rule+' '+args:undefined),
+      details:[[byFact?forward:'连续使用两次「给出」，先填实部，再填虚部。',byFact?'Name the result of '+rule+' '+args+' using have.':'Use one witness for each coordinate.']],
+      alternatives:[[byFact?reverse:forward+'再将整数坐标判据用于这条等式。',
+        byFact?'Alternatively, give both coordinates with use.':'Alternatively, use have with '+rule+' and apply mem_of_coords to the result.']]};
+  }
   const [realPart,,imagPart]=words(rhs).map(x=>x.replaceAll(' ',''));
   if(multiply && realPart==='('+xy[1]+'*'+xy[4]+'+'+xy[2]+'*'+xy[5]+')')
     return move(label,'这个实部的符号有误。取两个因子都是 ⅈ，所填实部给出 1，但 ⅈ² = −1。',
@@ -106,18 +152,21 @@ function read(goal) {
     'Check the chosen pair using the corresponding coordinate rule.',example);
 }
 
-const rules={'Eq.symm':'等式的对称性',subringTest:'子环判据',coordZero:'零的坐标',coordOne:'单位元的坐标',coordAdd:'加法的坐标公式',coordNeg:'相反数的坐标公式',coordSub:'减法的坐标公式',coordMul:'乘法的坐标公式'};
-const {subringTest,'Eq.symm':symmetry,...rewrites}=rules;
+const rules={mem_of_coords:'由整数坐标判定归属','Eq.symm':'等式的对称性',subringTest:'子环判据',coordZero:'零的坐标',coordOne:'单位元的坐标',coordAdd:'加法的坐标公式',coordNeg:'相反数的坐标公式',coordSub:'减法的坐标公式',coordMul:'乘法的坐标公式'};
+const {subringTest,mem_of_coords,'Eq.symm':symmetry,...rewrites}=rules;
 rewrites['Int.add_comm']='整数加法交换律';
 rewrites['Int.mul_comm']='整数乘法交换律';
 gaussian.priorTheorems.push(...[
+  ['mem_of_coords','∀ {z : C} {a b : ℤ}, z = a + b ⅈ → z ∈ ℤ[ⅈ]','一个数能写成 a + b ⅈ，且 a、b 都是整数，就属于高斯整数环。'],
   ['Int.add_comm','∀ a b : Int, a+b = b+a','整数加法交换律'],
   ['Int.mul_comm','∀ a b : Int, a*b = b*a','整数乘法交换律'],
 ].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
 gaussian.fixtures.valid.push(gaussian.fixtures.valid[0].replace('use (a*d+b*c)','use (b*c+a*d)\nrw [Int.add_comm]'));
 prepare(gaussian,{
   setup:['C','embed','Sub C','Mul C','OfNat C 0','OfNat C 1'],goals:[['subring',gaussian.statement]],read,rules,rewrites,
-  explain:row=>/ : (?:Int|ℤ)$/u.test(row)?'任取的整数数对':'',
+  explain:row=>/ : (?:Int|ℤ)$/u.test(row)?'任取的整数坐标':
+    row.endsWith(memberSuffix)?'这个数属于高斯整数环':
+    row.includes(' = ') && row.includes('ⅈ')?'已知的整数坐标等式':'',
   en:[
     ['Gaussian integers','ℤ[ⅈ] consists of the complex numbers a + b ⅈ with integer coordinates.','Here ⅈ² = −1.'],
     ['Coordinates','The pair (a,b) represents a + b ⅈ.','The first integer is the real part and the second is the imaginary part.'],
@@ -127,6 +176,9 @@ prepare(gaussian,{
     'The difference has coordinates (a−c,b−d) and the product has coordinates (ac−bd,ad+bc). Subtraction gives inverses and sums. The ring laws are inherited from ℂ.'],
 });
 tests.attach(gaussian);
+gaussian.blocks.find(b=>b.argumentKind==='have').bookFacts=['coordZero','coordOne','coordAdd','coordNeg','coordSub','coordMul'];
+gaussian.fixtures.valid.push(mixed.replace('use (a*c-b*d)\nuse (a*d+b*c)\napply coordMul',
+  'have productEq := coordMul a b c d\napply mem_of_coords at productEq\nexact productEq'));
 gaussian.priorTheorems.push({name:'Eq.symm',signature:'Eq.symm : x = y → y = x',
   declaration:'Eq.symm : x = y → y = x',description:'交换一个等式的两端。也可以把它用在已经得到的等式上。',descriptionLang:'zh'});
 gaussian.fixtures.valid.push(gaussian.fixtures.valid[0].replace('exact coordZero',
