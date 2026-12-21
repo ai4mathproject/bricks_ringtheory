@@ -8,19 +8,16 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   assert.equal(p.target(),'subring ℤ[ⅈ]');
   await p.play('apply subringTest');
   assert.deepEqual(p.labels(),['零元','单位元','差的坐标','积的坐标']);
-  await p.sequence(['use 0','use 0','have myZero := coordZero']);
-  const zeroGoal=p.target();
-  await p.play('apply Eq.symm at myZero');
-  assert.equal(p.target(),zeroGoal);
-  assert.match(p.facts(),/myZero : 0 \+ 0 ⅈ = 0/u);
-  await p.sequence(['symm','exact myZero','use 1','use 0','exact coordOne']);
+  await p.sequence(['unfold Gaussian','use 0','use 0']);
+  assert.equal(p.target(),'(0, 0) = (0, 0)');
+  await p.sequence(['decide','use 1','use 0','decide']);
   const coords=['intros'];
   await p.sequence(coords);
   assert.match(p.facts(),/a b c d : ℤ/);
   assert.doesNotMatch(p.facts(),/✝/u);
   await p.play('use (a-c)',{typed:'a−c'});
   await p.play('use (b-d)',{typed:'b−d'});
-  await p.play('apply coordSub');
+  await p.play('exact coordSub _ _ _ _');
   await p.sequence(coords);
   assert.match(p.facts(),/a b c d : ℤ/);
   assert.doesNotMatch(p.facts(),/✝/u);
@@ -37,7 +34,7 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   await p.play('use (b*c+a*d)',{typed:'b·c+a·d'});
   await p.play('rw [Int.add_comm]');
   await p.play('rw [coordMul]');
-  p.done(19);
+  p.done(17);
 });
 
 test('1-2 · derive membership from named coordinate equalities, including a wrong input order',{timeout:120000},async t=>{
@@ -47,18 +44,24 @@ test('1-2 · derive membership from named coordinate equalities, including a wro
   assert.match(p.text(),/复数环的乘法单位元 1/u);
   assert.doesNotMatch(p.text(),/给出|rfl|2ℤ|1 = a/u);
   assert.match(p.hint(),/偶数集 2ℤ/);
-  assert.match(p.hint(),/1 = a \+ bⅈ/u);
+  assert.match(p.hint(),/1 = r \+ sⅈ/u);
+  assert.match(p.hint(),/展开集合定义/u);
+  await p.play('unfold Gaussian');
+  assert.equal(p.target(),'∃ r s, 1 = r + s ⅈ');
+  assert.match(p.text(),/两个整数/);
   assert.match(p.hint(),/实轴/);
+  assert.match(p.hint(),/存在.*use/);
   assert.match(p.hint(),/实部, 虚部/);
   await p.play('use 0, 1');
-  assert.match(p.text(),/不符/);
-  await p.play('rfl',{expectError:true});
+  assert.equal(p.target(),'(1, 0) = (0, 1)');
+  assert.match(p.text(),/虚数单位/);
+  await p.play('decide',{expectError:true});
   await p.undo();
   await p.undo();
   await p.play('use 1, 0',{typed:'1，0'});
-  assert.equal(p.target(),'1 = 1 + 0 ⅈ');
-  assert.match(p.hint(),/定义/);
-  await p.sequence(['rfl','intros']);
+  assert.equal(p.target(),'(1, 0) = (1, 0)');
+  assert.match(p.hint(),/计算/);
+  await p.sequence(['decide','intros']);
   const difference=p.target();
   assert.match(difference,/∈ ℤ\[ⅈ\]$/u);
   await p.play('have wrong := coordSub c d a b');
@@ -85,7 +88,7 @@ test('1-2 · derive membership from named coordinate equalities, including a wro
   await p.play('apply mem_of_coords at myProduct');
   assert.ok(p.facts().includes('myProduct : '+p.target()));
   await p.play('exact myProduct');
-  p.done(11);
+  p.done(12);
 });
 
 test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle both factors',{timeout:120000},async t=>{
@@ -165,12 +168,12 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
 });
 
 const pairSteps={
-  '单位元':['use 1, 0','rfl'],
-  '零元':['use 0, 0','rfl'],
-  '差的坐标':['intros','use (a-c)','use (b-d)','apply coordSub'],
-  '和的坐标':['intros','use (a+c)','use (b+d)','apply coordAdd'],
-  '相反数的坐标':['intros','use (-a)','use (-b)','apply coordNeg'],
-  '积的坐标':['intros','use (a*c-b*d)','use (a*d+b*c)','apply coordMul'],
+  '单位元':['unfold Gaussian','use 1, 0','decide'],
+  '零元':['unfold Gaussian','use 0, 0','decide'],
+  '差的坐标':['intros','unfold Gaussian','use (a-c), (b-d)','simp'],
+  '和的坐标':['intros','unfold Gaussian','use (a+c), (b+d)','simp'],
+  '相反数的坐标':['intros','unfold Gaussian','use (-a), (-b)','simp'],
+  '积的坐标':['intros','unfold Gaussian','use (a*c-b*d), (a*d+b*c)','simp'],
 };
 for(const [criterion,labels] of [
   ['subringTest',['零元','单位元','差的坐标','积的坐标']],

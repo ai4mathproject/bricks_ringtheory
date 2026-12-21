@@ -68,7 +68,7 @@ export async function playLevel(t,number) {
       assert.equal(before,field.value,'preview changed selected rule');
       assert.equal(source,draft()?.source,'preview edited the proof');
       const preview=popup.querySelector('.theorem-preview').textContent;
-      const card=level.priorTheorems.find(t=>t.name===value.replace(/^rw \[←?\s*|\]$/gu,''));
+      const card=level.priorTheorems.find(t=>t.name===value.replace(/^rw \[←?\s*|\]$/gu,'').split(' ')[0]);
       if(number==='1-2' && card) {
         assert.ok(item.textContent.includes(card.label),item.textContent);
         for(const text of [card.given,card.conclusion,card.signature]) assert.ok(preview.includes(text),preview);
@@ -114,7 +114,7 @@ export async function playLevel(t,number) {
         assert.equal(slots[index].value,'','witness or coordinate was pre-filled');
         set(slots[index],value);
       }
-    } else if(op==='simp') {
+    } else if(op==='simp' && field('.simp-location')) {
       set(entry.querySelector('.simp-location'),arg ? arg.slice(3) : '⊢');
     } else if(op==='use') {
       const input=field('.witness-fields input');
@@ -128,7 +128,7 @@ export async function playLevel(t,number) {
       const [rule,dest='⊢']=command.split(' at ');
       set(field('.rewrite-rule-select'),rule);
       set(field('.rewrite-controls .rewrite-location'),dest);
-    } else if(arg) {
+    } else if(arg && level.blocks.some(b=>b.code===op+' {arg}')) {
       const menu=field('select.argument');
       if(op==='intro' && ![...menu.options].some(o=>o.value===arg)) {
         menu.selectedIndex=menu.options.length-1;

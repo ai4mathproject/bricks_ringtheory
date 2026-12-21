@@ -60,7 +60,7 @@ test('the interval control follows a renamed variable and distinguishes the resu
   assert.equal(inactive.querySelector('.palette-code').textContent,'interval_cases');
 });
 
-test('all 14 cards can be read from the four 1-2 palette menus before making a move',t=>{
+test('1-2 explains the set, shows all 12 cards and keeps exact open to local facts',t=>{
   const root=setup(t,'?level=ring-1-2&lang=zh&mode=blocks');
   mountGame(root,{levels,siteId:site.id,appliesCourseHint});
   const level=levels.find(l=>l.id==='ring-1-2');
@@ -82,7 +82,7 @@ test('all 14 cards can be read from the four 1-2 palette menus before making a m
     let count=0;
     for(const option of options) {
       const name=option.dataset.value.replace(/^rw \[←?\s*|\]$/gu,'');
-      const card=book.get(name);
+      const card=book.get(name.split(' ')[0]);
       if(!card) continue;
       option.dispatchEvent(new window.MouseEvent('pointerenter'));
       assert.ok(option.textContent.includes(card.label),name);
@@ -91,13 +91,19 @@ test('all 14 cards can be read from the four 1-2 palette menus before making a m
       assert.equal(field.value,before);
       assert.equal(entry.querySelector('.palette-code').textContent,command);
       count++;
-      seen.add(name);
+      seen.add(card.name);
     }
     assert.ok(count>0);
+    if(selector==='select[data-theorem=exact]') {
+      assert.equal(count,4);
+      assert.doesNotMatch(options.map(o=>o.textContent).join(' '),/_ _/);
+    }
     popup.querySelector('.theorem-close').click();
     assert.equal($('[data-steps] .step-row'),null);
   }
-  assert.equal(seen.size,14);
+  assert.equal(seen.size,12);
+  assert.match($('[data-concepts]').textContent,/⊆ ℂ.*∈.*⇔.*存在整数/);
+  assert.doesNotMatch($('[data-palette]').textContent,/coordOne|coordZero/);
   assert.equal($('.apply-location.theorem-native,.rewrite-location.theorem-native,.name-choice.theorem-native'),null);
   assert.match($('[data-inventory-item=coordMul]').textContent,/复数乘法公式.*ac − bd/u);
 });
