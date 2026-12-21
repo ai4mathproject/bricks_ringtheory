@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "e5f47606d60bf01ee56e7e56df7bc7c6e7aa9a95",
+  "revision": "2f834d5f62a97434deed29b0520bcc2a50fff9d6",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -86,7 +86,7 @@
     "ui/term-types.js": "ab060e40f49b3ab1ae3050b1158df94e175d9c571007185162fb95c1540241e1",
     "ui/theorem-binders.js": "728ca31fca195bb1b99072181306fe30fca1579d9dc761961c3d87242dd049b8",
     "ui/theorem-picker.css": "4511aecdc6a5c613fe5bc4dd674d5b5ba293310b0a329cce466f621dee505a37",
-    "ui/theorem-picker.js": "e617ecc6e95d11e6774c8a213138121e122c0aadf913195739fadf036c579058",
+    "ui/theorem-picker.js": "daa0b5d8809490693b2b6ac685778d456e934d20fd1d83b70e299f3c36f4e494",
     "ui/vendor/EDITOR-LICENSES.txt": "04bc098b4edb7143fb3f453c6a224322891c1f49ff9afde4ad44e5ffafc0fc52",
     "ui/vendor/lean-editor.mjs": "7e8330e3efb2bfc531b9077644a1fcc797d7ca2d87b3913e59716a75269f830c",
     "ui/whole-editor.css": "d848305ff794a94cba97a023134e4921e6e1058c2e1865a0114aa94fbc24b9fa",
