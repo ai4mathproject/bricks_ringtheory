@@ -118,6 +118,23 @@ try {
           if(steps[index]?.startsWith('use ')) assert.ok(witnessKind(states[0].target,level.blocks.find(b=>b.argumentKind==='witness')),states[0].target);
         }
       }
+      if (level.id==='ring-1-3') {
+        const states=result.stepGoals;
+        assert.ok(states[0].every(goal=>goal.context.every(row=>!/¬prime [01]/u.test(row))));
+        assert.ok(states[2][0].context.includes('hp : prime (N 0)'));
+        assert.deepEqual(states[3][0].context,states[2][0].context.map(row=>
+          row==='hp : prime (N 0)' ? 'hp : prime 0' : row));
+        assert.equal(states[3].length,3);
+        assert.equal(states[4].length,2);
+        const repeated={...level,theoremHeader:'theorem brickChallenge (h : N 0 = N 0) : N 0 = N 0 := by'};
+        const focused=await check(repeated,'conv at h in (occs := 2) (N 0) => simp');
+        assert.deepEqual(focused.goalStates[0].context,['h : N 0 = 0']);
+        assert.equal(focused.goalStates[0].target,'N 0 = N 0');
+        const targetOnly=await check(repeated,'conv in (N 0) => simp');
+        assert.equal(targetOnly.goalStates[0].target,'0 = N 0');
+        assert.deepEqual(targetOnly.goalStates[0].context,['h : N 0 = N 0']);
+        assert.equal((await check(level,'intro hz\nrw [hz] at hp\nrw [normZero] at hp')).incomplete,false);
+      }
       if (level.id==='ring-1-2') {
         const invalid=body.replace('a*c-b*d','a*c+b*d');
         assert.equal((await check(level,invalid)).ok,false,'reject the wrong sign in the real coordinate');

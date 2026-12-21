@@ -54,3 +54,19 @@ test('converted earlier drafts stop before unfinished choices',()=>{
   const other=subring+'\n-- student note';
   assert.equal(restore(dyadic,other),other);
 });
+
+test('Gaussian integers use pair notation and primality rules live in the book',()=>{
+  assert.equal(gaussian.statement,'subring ℤ[ⅈ]');
+  assert.ok(gaussian.prelude.includes('Int × Int'));
+  assert.ok(norm.prelude.includes('Int × Int'));
+  for(const level of [gaussian,norm]){
+    assert.doesNotMatch(JSON.stringify([level.courseText,level.priorTheorems,level.initialGoals,level.guide]),/Gaussian g|g a b|normZero/u);
+  }
+  assert.ok(norm.priorTheorems.some(r=>r.name==='notPrimeZero'));
+  assert.ok(norm.priorTheorems.some(r=>r.name==='notPrimeOne'));
+  assert.doesNotMatch(norm.theoremHeader,/¬prime [01]|notPrime(One|Zero)/u);
+  const src='intro hz\nrw [hz] at hp\nrw [normZero] at hp\ncontradiction';
+  const stack=restoreDraft({source:src},norm);
+  assert.equal(stack.source,'intro hz\nrw [hz] at hp\nconv at hp in (N 0) => simp\nsimp at hp');
+  assert.ok(stack.steps.every(s=>s.kind==='brick'));
+});

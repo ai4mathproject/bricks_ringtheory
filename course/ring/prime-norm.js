@@ -15,7 +15,6 @@ local instance : Mul ℤ[ⅈ] where
 def N (z : ℤ[ⅈ]) : Nat :=
   let (m,n) := (z : Int × Int)
   m.natAbs^2 + n.natAbs^2
-theorem normZero : N 0 = 0 := rfl
 
 def unit (x : ℤ[ⅈ]) : Prop := ∃ y, x*y = 1
 def prime (p : Nat) : Prop :=
@@ -36,12 +35,12 @@ normUnit : ∀ a, unit a ↔ N a = 1 # 高斯整数可逆当且仅当它的范�
 'z ≠ 0 ∧ ¬ unit z ∧ ∀ a b (hab : z = a*b), unit a ∨ unit b',
 `intro hz
 rw [hz] at hp
-rw [normZero] at hp
-contradiction
+conv at hp in (N 0) => simp
+simp at hp
 intro hu
 rw [normUnit] at hu
 rw [hu] at hp
-contradiction
+simp at hp
 intros
 rw [hab] at hp
 rw [normMul] at hp
@@ -51,17 +50,31 @@ apply primeFactors
 exact hp`,primeDefinitions,{
   intro:['a','b','hab'],apply:['Or.inl','Or.inr','notPrimeZero','notPrimeOne'],have:['fact := hp'],assumption:[''],contradiction:[''],rfl:[''],symm:[''],
 });
-norm.theoremHeader+=`
-  refine ⟨(fun (h0 : ¬prime 0) => ?nonzero) notPrimeZero,
-          (fun (h1 : ¬prime 1) => ?nonunit) notPrimeOne, ?factors⟩`;
+// These two computations are definitional equalities. Keep the reductions
+// out of the book and the rewrite palette. The non-primality proofs are
+// theorems, not automatic local assumptions in either branch.
+norm.prelude+=`
+@[local simp] private theorem computeZero : N 0 = 0 := rfl
+@[local simp] private theorem computeOne : N 1 = 1 := rfl
+attribute [local simp] notPrimeZero notPrimeOne`;
+norm.theoremHeader+='\n  refine ⟨?nonzero, ?nonunit, ?factors⟩';
+norm.blocks=norm.blocks.filter(b=>!b.code.startsWith('conv '));
+Object.assign(norm.blocks.find(b=>b.code==='simp {arg}'),{
+  code:'simp at {arg}',label:'化简',labels:{zh:'化简',en:'Simplify'},
+  argumentKind:'location',args:['⊢'],simpExpressions:['N 0','N 1'],
+});
+norm.tacticNotes={simp:[
+  '点选证明状态中带下划线的式子，再点「化简」，只计算所选位置。也可在「作用于」中选择整个目标或假设。若化简发现假设不可能成立，当前分支就结束。',
+  'Select an underlined expression, then Simplify to compute just that occurrence. You may also simplify a whole goal or assumption. A contradictory assumption closes the branch.',
+]};
 norm.fixtures.valid.push(norm.fixtures.valid[0].replaceAll('exact hp','assumption')
   .replace('intros','intro a\nintro b\nintro hab')
-  .replace('contradiction','apply notPrimeZero\nexact hp')
-  .replace('contradiction','apply notPrimeOne\nexact hp')
+  .replace('simp at hp','apply notPrimeZero\nexact hp')
+  .replace('simp at hp','apply notPrimeOne\nexact hp')
   .replace('rw [hab] at hp\nrw [normMul] at hp','rw [hab,normMul] at hp')
   .replace('rw [normUnit]\nrw [normUnit]','rw [normUnit,normUnit]'));
+norm.fixtures.valid.push(norm.fixtures.valid[0].replace('conv at hp in (N 0) => simp\n',''));
 norm.priorTheorems.push(...[
-  ['normZero','N 0 = 0','零的范数是零。'],
   ['notPrimeZero','¬prime 0','0 不是素数。'],
   ['notPrimeOne','¬prime 1','1 不是素数。'],
   ['primeFactors','∀ {m n : Nat}, prime (m*n) → m = 1 ∨ n = 1','两个自然数的积是素数，则其中有一个等于 1。'],
@@ -77,16 +90,16 @@ function read(goal,facts) {
   if(goal==='z ≠ 0') return move(zero,'证明 z 不等于零。','先假设 z = 0，考虑范数。','Assume z is zero and consider its norm.','intro hz');
   if(/^¬\s*unit z$/u.test(goal)) return move(one,'证明 z 在高斯整数环中不可逆。','先假设 z 是单位，看看范数必须是多少。','Assume z is a unit. What would its norm be?','intro hu');
   if(goal==='False') {
-    const isZero=!!find(/^¬prime0$/u);
+    const isZero=!!find(/^z=0$/u) || hp==='prime0' || hp==='prime(N0)';
     const label=isZero?zero:one;
     const intro=find(/^z=0$/u);
     const unit=find(/^unitz$/u);
     const normOne=find(/^Nz=1$/u);
     if (hp==='prime0'||hp==='prime1')
-      return move(label,hp==='prime0'?'当前条件同时断言 0 是素数和 0 不是素数。':'当前条件对 1 是否为素数给出了矛盾的结论。',
-        '同一个命题和它的否定都在条件里。','You have both a proposition and its negation.','contradiction');
-    if(hp==='prime(N0)') return move(zero,'说明零的范数不可能是素数。',
-      '把零的范数换成它的数值。','Evaluate the norm of zero in hp.','rw [normZero] at hp');
+      return move(label,'说明为什么 '+hp.at(-1)+' 是素数这一结论不可能成立。',
+        '检查 hp。0 和 1 都不是素数，对整条假设化简即可使用这个事实。','Simplify hp using the fact that neither zero nor one is prime.','simp at hp');
+    if(hp==='prime(N0)') return move(zero,'判断零的范数能否是素数。',
+      '零对应数对 (0,0)。点选 hp 中的 N 0，再点「化简」，观察范数的值。','Select N 0 in hp and simplify just that expression.','conv at hp in (N 0) => simp');
     if(intro) return move(zero,'从 z = 0 和范数是素数推出矛盾。','在素数条件里用零替换 z。','Substitute zero for z in hp.','rw ['+intro+'] at hp');
     if(unit) return move(one,'说明单位的范数不可能是素数。','把可逆性改写成范数条件。','Express invertibility as an equality of norms.','rw [normUnit] at '+unit);
     if(normOne) return move(one,'从范数等于 1 和范数是素数推出矛盾。','把范数的值代入素数条件。','Substitute the value of the norm in hp.','rw ['+normOne+'] at hp');
@@ -115,11 +128,11 @@ function read(goal,facts) {
   return null;
 }
 
-const rewrites={normUnit:'可逆与范数为 1 等价',normMul:'乘积的范数',normZero:'零的范数'};
+const rewrites={normUnit:'可逆与范数为 1 等价',normMul:'乘积的范数'};
 norm.propositionHeads=['prime','unit'];
 prepare(norm,{
   setup:[],
-  goals:[['nonzero','z ≠ 0',['h0 : ¬prime 0']],['nonunit','¬unit z',['h1 : ¬prime 1']],
+  goals:[['nonzero','z ≠ 0'],['nonunit','¬unit z'],
     ['factors','∀ (a b : ℤ[ⅈ]), z = a * b → unit a ∨ unit b']],
   read,rewrites,rules:{notPrimeZero:'0 不是素数',notPrimeOne:'1 不是素数',primeFactors:'素数的乘积分解','Or.inl':'证明左边','Or.inr':'证明右边'},
   explain(row){
@@ -146,11 +159,13 @@ prepare(norm,{
 // Preserve the already checked parts of the earlier case-by-case proof.
 // A partial case split reopens at the choice of how to prove the disjunction.
 norm.migrateDraft=source=>{
-  if(!source.startsWith('apply And.intro')) return source;
+  if(!source.startsWith('apply And.intro')) return source
+    .replace(/^rw \[normZero\] at hp$/gmu,'conv at hp in (N 0) => simp')
+    .replace(/^(conv at hp in \(N 0\) => simp|rw \[\S+\] at hp)\ncontradiction$/gmu,'$1\nsimp at hp');
   return source.split('\n').flatMap(line=>{
     if (/^apply (And\.intro|notZero hp|notOne hp|Or\.in[lr])$/u.test(line)) return [];
-    if(line==='rw [h,normZero]') return ['rw [h] at hp','rw [normZero] at hp','contradiction'];
-    if(line==='exact (normUnit z).mp hu') return ['rw [normUnit] at hu','rw [hu] at hp','contradiction'];
+    if(line==='rw [h,normZero]') return ['rw [h] at hp','conv at hp in (N 0) => simp','simp at hp'];
+    if(line==='exact (normUnit z).mp hu') return ['rw [normUnit] at hu','rw [hu] at hp','simp at hp'];
     if(line==='obtain ha | hb := primeFactors hp' || line==='exact (normUnit a).mpr ha') return [];
     if(line==='exact (normUnit b).mpr hb') return ['rw [normUnit]','rw [normUnit]','apply primeFactors','exact hp'];
     return [line];

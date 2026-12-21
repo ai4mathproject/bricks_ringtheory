@@ -42,11 +42,15 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
   await p.play('intro zeroEq');
   await p.play('rw [zeroEq]',{expectError:true});
   await p.undo();
-  await p.sequence(['rw [zeroEq] at hp','rw [normZero] at hp']);
+  await p.play('rw [zeroEq] at hp');
+  assert.doesNotMatch(p.facts(),/¬prime [01]/u);
+  await p.focusSimp('N 0','conv at hp in (N 0) => simp');
+  assert.match(p.facts(),/zeroEq : z = 0/);
+  assert.equal(p.palette('simp').querySelector('.simp-location').value,'hp');
   assert.match(p.facts(),/prime 0/);
-  await p.play('contradiction');
+  await p.play('simp at hp');
   assert.doesNotMatch(p.facts(),/zeroEq/);
-  await p.sequence(['intro inv','rw [normUnit] at inv','rw [inv] at hp','contradiction']);
+  await p.sequence(['intro inv','rw [normUnit] at inv','rw [inv] at hp','simp at hp']);
   assert.ok(!p.palette('intros').querySelector('button').disabled);
   await p.play('intros');
   assert.match(p.facts(),/hab : z = a \* b/);

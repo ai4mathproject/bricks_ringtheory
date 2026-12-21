@@ -131,7 +131,6 @@
 |---|---|---|---|
 | 前提 | `normMul` | 乘积的范数等于范数的乘积 | `∀ a b, N (a*b) = N a * N b` |
 | 前提 | `normUnit` | 高斯整数可逆当且仅当它的范数为 1 | `∀ a, unit a ↔ N a = 1` |
-| 证明规则 | `normZero` | 零的范数是零。 | `N 0 = 0` |
 | 证明规则 | `notPrimeZero` | 0 不是素数。 | `¬prime 0` |
 | 证明规则 | `notPrimeOne` | 1 不是素数。 | `¬prime 1` |
 | 证明规则 | `primeFactors` | 两个自然数的积是素数，则其中有一个等于 1。 | `∀ {m n : Nat}, prime (m*n) → m = 1 ∨ n = 1` |

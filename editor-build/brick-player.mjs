@@ -76,7 +76,9 @@ export async function playLevel(t,number) {
     const arg=xs.join(' ');
     const entry=palette(op);
     const field=s=>entry.querySelector(s);
-    if(op==='use') {
+    if(op==='simp') {
+      set(entry.querySelector('.simp-location'),arg ? arg.slice(3) : '⊢');
+    } else if(op==='use') {
       const input=field('.witness-fields input');
       assert.equal(input.value,'','answer leaked from previous input');
       set(input,typed??arg);
@@ -100,6 +102,22 @@ export async function playLevel(t,number) {
     assert.equal(calls.at(-1).source.split('\n').at(-1),command);
   }
   async function sequence(steps) {for(const step of steps) await play(step);}
+  async function focusSimp(expression,command) {
+    const span=[...root.querySelectorAll('.simp-subterm')].find(b=>b.textContent===expression);
+    assert.ok(span,'missing clickable expression '+expression);
+    const previous=draft().source;
+    const panel=palette('simp');
+    span.click();
+    assert.equal(span.getAttribute('aria-pressed'),'true');
+    assert.equal(panel.querySelector('.simp-location').value,command);
+    assert.equal(draft().source,previous);
+    span.click();
+    assert.equal(span.getAttribute('aria-pressed'),'false');
+    span.click();
+    assert.equal(panel.querySelector('.palette-code').textContent,command);
+    await click(panel.querySelector('.brick-face'));
+    assert.equal(calls.at(-1).source.split('\n').at(-1),command);
+  }
   function done(count) {
     assert.ok(calls.at(-1).result.ok && draft().passed);
     assert.equal(draft().steps.length,count);
@@ -109,5 +127,5 @@ export async function playLevel(t,number) {
   }
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   inspect();
-  return {play,sequence,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
+  return {play,sequence,focusSimp,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
 }
