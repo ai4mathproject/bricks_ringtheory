@@ -23,6 +23,7 @@ import { canonicalRewritePreset, isRewriteBlock, occurrenceOf, rewriteProbeRule,
 import { createRewriteLookup } from './rewrite-choices.js';
 import { createRewriteEditor } from './rewrite-editor.js';
 import {createSimpLocation} from './simp-location.js';
+import {createIntervalVariable} from './interval-variable.js';
 import {createWitnessEditor} from './witness-editor.js';
 import {createHaveEditor,parseHave} from './have-editor.js';
 import {compositionMode,createComposedStep} from './composed-step.js';
@@ -31,6 +32,8 @@ import { applicationArgument, applicationOperation, applicationTemplate, createA
 import { activeLocale, languageNames, msg, selectLanguage, uiText } from '../i18n/ui.js';
 import { restoreDifficulties, normalizeDifficulty } from './matching-preference.js';
 
+
+const contextFields = new Map([['location',createSimpLocation],['interval',createIntervalVariable]]);
 
 export function mountGame(root, { levels, siteId, resources, checkProof, checkTerm, checkCursor, checkRewriteMatches, checkApplicableRules, checkApplicationMatches, cancelCheck, runtimePreparation, editHints, appliesCourseHint }) {
   if (!levels?.length) throw new Error('至少需要一关。');
@@ -727,9 +730,9 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
         refreshMatches.push(refresh);
         paletteMatches.push(field);
         refresh();
-      } else if (item.argumentKind==='location') {
+      } else if (contextFields.has(item.argumentKind)) {
         const row = element('div','name-piece simp-piece');
-        const field = createSimpLocation(root.ownerDocument,item,argument,true,step=>{
+        const field = contextFields.get(item.argumentKind)(root.ownerDocument,item,argument,true,step=>{
           payload.argument = step.argument;
           payload.free = !!step.free;
           paletteValues.set(item.id, {argument:step.argument, free:!!step.free});
@@ -737,8 +740,9 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
         });
         row.append(trigger,field.node);
         entry.append(row);
-        refreshMatches.push(()=>field.update(paletteContext()));
-        field.update(paletteContext());
+        const refresh=()=>{entry.hidden=field.update(paletteContext())===false;};
+        refreshMatches.push(refresh);
+        refresh();
       } else if (!rewriting && item.code.includes('{arg}') && (!app || mode === 'auto')) {
         const naming = item.argumentKind==='name';
         const fieldLabel = naming ? msg('变量名或假设名','Variable or hypothesis name')
@@ -892,13 +896,13 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       title.append(field.node);
       rowMatches.push({refresh,destroy:field.destroy});
       refresh();
-    } else if (def?.argumentKind==='location') {
-      const field = createSimpLocation(root.ownerDocument,def,step.argument,false,next=>{
+    } else if (contextFields.has(def?.argumentKind)) {
+      const field = contextFields.get(def.argumentKind)(root.ownerDocument,def,step.argument,false,next=>{
         if (next.text===step.text) return;
         const changed = draft.steps.slice();
         changed[i] = next;
         editSteps(changed);
-        $('[data-steps]').children[i]?.querySelector('.simp-location')?.focus({preventScroll:true});
+        $('[data-steps]').children[i]?.querySelector('.rewrite-location')?.focus({preventScroll:true});
       });
       const refresh=()=>field.update(liveOutcome?.stepGoals?.[i]?.[0]?.context ?? (i===0 ? level.context : undefined));
       title.append(field.node);
