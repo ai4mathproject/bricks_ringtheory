@@ -1,8 +1,8 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "d1818f2000b99a9e2111c0bd24794499a0957284",
+  "revision": "4bb0a2459c3cff3649225ac06e36aa810277b827",
   "files": {
-    "editor-build/engine.js": "c70f600e0b60ee2599e831fe0203630adc20e463a8c172b6319ed9a5c4215912",
+    "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
     "i18n/courses/foundations.js": "c5bd84bd73c07b80ec365c0ddf76509eba8e1e1e77e5314736575d1c7ab16e64",
     "i18n/courses/index.js": "07fb8094f7227a5041fead8b8ff355882a389e2aff76a8d9b005fe422b1028dc",
@@ -56,7 +56,7 @@
     "ui/lean-signature.js": "cb2a353374722095f97c1c2b586a22a5153adb4bdcd9f18f0bef47bf8596a55c",
     "ui/lean-words.js": "05363a0caeefca25445917d000092de576f5303385d4b3cbd7ab6116e1108642",
     "ui/line-editor.css": "a0abbb16a690c67d7c666e5b6598ade6b347da4736d7563ee060fdf722377ca8",
-    "ui/line-editor.js": "a6a69b3a1ad1aeb027a5f6d11ce2405fc6606f8809ce8632068466e54c005927",
+    "ui/line-editor.js": "8c604388924e7858207b4886506069264d90a4c093d55d4b2d7a0487714da664",
     "ui/matching-preference.js": "b8f419618a67fac887f06bb0636b4df27a935832e6af5edb99236ce18e790b26",
     "ui/model.js": "ace051427d2faccd5fd17f27861c30534f17b1bbffacacf197e78047b38b0260",
     "ui/preparation-notice.js": "bd38bfa922b4ec34e41a6c6d8dcac1e261af6c05b9f3faa9b3dc7ea748d927a5",
@@ -83,7 +83,7 @@
     "ui/term-types.js": "ab060e40f49b3ab1ae3050b1158df94e175d9c571007185162fb95c1540241e1",
     "ui/theorem-binders.js": "728ca31fca195bb1b99072181306fe30fca1579d9dc761961c3d87242dd049b8",
     "ui/vendor/EDITOR-LICENSES.txt": "04bc098b4edb7143fb3f453c6a224322891c1f49ff9afde4ad44e5ffafc0fc52",
-    "ui/vendor/lean-editor.mjs": "402a79193d704c7262bf329679a0e23aa5786016d30dbc99a59d00e365e5fbf0",
+    "ui/vendor/lean-editor.mjs": "7e8330e3efb2bfc531b9077644a1fcc797d7ca2d87b3913e59716a75269f830c",
     "ui/whole-editor.css": "d848305ff794a94cba97a023134e4921e6e1058c2e1865a0114aa94fbc24b9fa",
     "ui/whole-editor.js": "bd2f8836c9b567e66e5d3007670e096d55487b5c535529bf18f586a81634e57a",
     "ui/world-map-text.js": "2d12c7c4b0c6b3ea3ea994491eb1b72ae53f490865469a2690b3a65072314acb",
