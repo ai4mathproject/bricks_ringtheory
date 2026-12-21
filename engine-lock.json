@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "8739c547f337950bf97714f9b68394b72d98bcc5",
+  "revision": "d43a2e249cc10e868f1edc24ea2fc7e23f94ca51",
   "files": {
     "editor-build/engine.js": "c70f600e0b60ee2599e831fe0203630adc20e463a8c172b6319ed9a5c4215912",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -20,6 +20,7 @@
     "runtime/course-packs.mjs": "7522b0bb0e3673206838a2fbeb096aac3c0053c711161e245c7cc694517e0fa0",
     "runtime/engine.mjs": "0db994056c584e0e6f56246bfeeb4c3bd56eec615497605caa6afe99944c45cc",
     "runtime/interval-cases.js": "0c6c557dc3183821aa95fd9b32e5f88a74d17957635a4fb1da7c88c529e99a08",
+    "runtime/intros.js": "aa7c20cdeaef564d1e562ceed90a8e15be4ebe16017ccdcb3aea13a00e16c021",
     "runtime/lean.mjs": "71ab335904df15e784844547aa32146655f92be956fae6ffb9414f440a371f56",
     "runtime/lean/BrickGoalTrace.lean": "ac09bc8caba83b5cab8f8b37de3f13310291b520b6db011970a2c133dcfd0b47",
     "runtime/preparation.mjs": "c18b380fdf0a8a8ae280e6bc695948888df24b0639e297bfb409419e045bcd5a",
@@ -61,7 +62,7 @@
     "ui/preparation-notice.js": "bd38bfa922b4ec34e41a6c6d8dcac1e261af6c05b9f3faa9b3dc7ea748d927a5",
     "ui/reference/course-library.js": "a6b94195bd1379410d8c7048641d28ab388b93e6808805dbbb04c1cab92234e0",
     "ui/reference/reference.css": "97bcfb594b0578611108d1c6c8b7bd2b2845cf01bcb52106fc0760ddcde02ec1",
-    "ui/reference/tactics.js": "292dad1c5413b815ec2dd606a1928de87824f7fc0ecb478218d6a7cb64cd9c8f",
+    "ui/reference/tactics.js": "2b76c029610b0f57f2e3931a1b081f51cf84516a1b22b860f409466f4c64c32b",
     "ui/rewrite-choices.js": "28f515c7c0e9db252e9a65436f4183bb91d245952e6953e80cf01a186f5dabfd",
     "ui/rewrite-direction.css": "5173f7869ef8d3cfb6d6e24124bcd3dbb79b749d99a6b4dae452ec1696cb8220",
     "ui/rewrite-direction.js": "91bcafe3566b5f7a9e12f55594f0372dfa380d6649aef609a2f9a3f176a9fb13",
