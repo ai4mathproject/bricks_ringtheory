@@ -1,0 +1,6 @@
+/assets/
+/dist/
+/.static-build-*/
+node_modules/
+.DS_Store
+/.lake/

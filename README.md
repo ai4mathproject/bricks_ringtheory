@@ -1,0 +1,24 @@
+# Ring Theory
+
+用 Lean4Bricks 练习环论证明。World 0「ITP introduction」用五关介绍基础策略。World 1–5 各四关，涵盖环与整环、理想与商环、同态与模、多项式与有限域、域扩张与自同构。
+
+## 本地运行
+
+使用 Node.js 24 或更新版本，在仓库根目录执行 `npm start`。首次运行会下载并校验 Lean Wasm 和基础库。后续运行复用本地缓存。课程和判题在本地运行，无需 Mathlib。可以用环境变量 `PORT` 指定端口。
+
+[第一关](http://127.0.0.1:4185/?lang=zh) · [世界地图](http://127.0.0.1:4185/?map=1&lang=zh) · [直积环中的加法周期](http://127.0.0.1:4185/?level=ring-1-1&lang=zh&mode=blocks)
+
+可以用积木、逐行代码或整块代码证明。需要帮助时点击「获取提示」。浏览器使用这款游戏专用的存档，保存所在关卡、草稿和通关记录。
+
+## 开发与验证
+
+- `npm test` 检查课程、积木、提示和存档。
+- `npm run test:wasm` 使用游戏的 Lean 内核验证 25 关及替代证明。
+- `npm run reference` 从课程定义生成[定理表](design/ring-reference.md)。
+- `npm run build` 生成可独立部署的静态网站 `dist/`。部署时保留 `_headers` 里的跨源隔离设置。
+
+部分代数结构通过坐标、代表元和题设刻画。各关的课本定理以已证引理或显式前提提供，Lean 检查从这些前提到结论的证明。
+
+## 来源
+
+本项目包含 Lean4Bricks 的编辑器、判题器及环论课程所用的适配代码，可独立构建。保留 [GPL 许可](LICENSE)、[Lean Wasm 来源和许可](runtime/NOTICE.md)及[编辑器许可](ui/vendor/EDITOR-LICENSES.txt)。编辑器构建说明见 [editor-build](editor-build/README.md)。

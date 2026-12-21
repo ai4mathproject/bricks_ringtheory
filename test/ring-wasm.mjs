@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import {checkTermSlots} from './typed-probe-wasm.mjs';
+import {ringLevels} from '../course/ring/index.js';
+import {makeProofChecker} from '../proof.js';
+import {witnessStep,witnessKind} from '../ui/witness-editor.js';
+import {haveStep} from '../ui/have-editor.js';
+import {application,ref,value,termText} from '../ui/term-bricks.js';
+import {studyHints} from '../ui/study-hints.js';
+import {makeApplicationMatchChecker} from '../ui/application-matches.js';
+import {makeRewriteMatchChecker} from '../ui/rewrite-matches.js';
+import {createNodeChecker} from '../scripts/lean-node.mjs';
+import {atLocation,rewriteScope} from '../ui/rewrite-scope.js';
+import {rewriteRules} from '../ui/rewrite-direction.js';
+import {blocksFromSource,serializeSteps} from '../ui/model.js';
+
+const runtime = await createNodeChecker();
+const check = makeProofChecker(runtime.check);
+assert.equal(ringLevels.length,25);
+let failed = 0;
+try {
+  await checkTermSlots(runtime.check);
+  for (const level of ringLevels) {
+    const body = level.fixtures.valid[0];
+    const stack = blocksFromSource(body,level.blocks);
+    assert.ok(stack.every(s=>s.kind==='brick'),level.id);
+    assert.equal(serializeSteps(stack),body);
+    const result = await check(level,body,undefined,{steps:stack.map(s=>s.text)});
+    if (!result.ok) {
+      console.error(level.id,JSON.stringify(result.diagnostics).slice(0,1200),result.message);
+      failed++;
+    } else {
+      assert.equal(result.stepGoals.length,stack.length+1);
+      const initial = level.initialGoals ?? [{target:level.statement,context:level.context}];
+      assert.equal(result.stepGoals[0].length,initial.length,level.id);
+      if (level.id==='ring-1-1') {
+        const branches = i=>result.stepGoals[i].map(s=>s.name);
+        const suggestions=makeApplicationMatchChecker(runtime.check);
+        for (const i of [7,13,16,17]) {
+          const matches=await suggestions(level,stack.slice(0,i).map(s=>s.text).join('\n'),'apply');
+          assert.ok(matches.available);
+          assert.ok(!matches.matches.some(m=>/Exists\.intro|checkEarlier/.test(m.tactic)));
+        }
+        const variant=body.replace('h (1,0)','h (-2,4)').replace('Exists.intro (0,0)','Exists.intro (7,1)').replace('Exists.intro (0,2)','Exists.intro (7,5)');
+        assert.ok((await check(level,variant)).ok,'noncanonical but valid choices');
+        for (const wrong of [
+          body.replace('Exists.intro 3','Exists.intro 2'),
+          body.replace('Exists.intro 3','Exists.intro 6').replace('[2,4]','[2,4,0,2,4]'),
+          body.replace('[2,4]','[4,2]'),
+          body.replace('[2,4]','[2]'),
+          body.replace('Exists.intro (0,2)','Exists.intro (0,0)'),
+          body.replace('Exists.intro (0,2)','Exists.intro (0,1)'),
+        ]) assert.equal((await check(level,wrong)).ok,false);
+        assert.deepEqual(branches(0),['common','period','pair']);
+        const before = result.stepGoals[4][0].context;
+        const after = result.stepGoals[5][0].context;
+        assert.equal(before.at(-1),'h1 : n • (1, 0) = (0, 0)');
+        assert.equal(after.at(-1),'h1 : n = 0');
+        assert.deepEqual(before.slice(0,-1),after.slice(0,-1));
+        assert.match(level.guide.describe('False',before.join('\n')).hint,/simp at h1/);
+        assert.match(level.guide.describe('False',after.join('\n')).hint,/rw \[h1\] at hn/);
+        const impossible = result.stepGoals[6][0];
+        assert.ok(impossible.context.includes('hn : 0 < 0'));
+        assert.match(level.guide.describe(impossible.target,impossible.context.join('\n')).hint,/contradiction/);
+        const probe = makeRewriteMatchChecker(runtime.check);
+        const page = await probe(level,stack.slice(0,5).map(s=>s.text).join('\n'),'rw [h1] at hn');
+        assert.ok(page.matches.some(m=>m.location==='hn' && m.after==='0 < 0'),JSON.stringify(page));
+        const have=level.blocks.find(b=>b.argumentKind==='have');
+        const custom=haveStep(have,'myFact','hall','2,3');
+        const checkPair=await check(level,'intro n hp hall\n'+custom.text);
+        assert.ok(checkPair.incomplete);
+        assert.ok(checkPair.goalStates[0].context.includes('myFact : n • (2, 3) = (0, 0)'));
+        const example=haveStep(have,'special','hall','(1,0)');
+        const solution=['intro n hp hall',example.text,'simp at special','rw [special] at hp','contradiction',...stack.slice(7).map(s=>s.text)];
+        assert.ok((await check(level,solution.join('\n'),undefined,{steps:solution})).ok);
+        const renamed=body.replaceAll('h1','hx');
+        const renamedCheck=await check(level,renamed,undefined,{steps:renamed.split('\n')});
+        assert.ok(renamedCheck.ok);
+        for (const i of [4,5]) {
+          const prefix=renamed.split('\n').slice(0,i).join('\n');
+          const hints=studyHints(level,prefix,{incomplete:true,goalStates:renamedCheck.stepGoals[i]},0,'zh');
+          assert.equal(hints.at(-1).text,renamed.split('\n')[i]);
+        }
+        const bare=await check(level,'intro n hn h\napply positive hn\napply firstCoord\nsimp');
+        assert.ok(bare.incomplete);
+        assert.equal(bare.goalStates[0].target,'n = 0');
+        const nonstandard=body.replace('have h1 := h (1,0)','simp at h\nhave h1 := h 1 0');
+        assert.ok((await check(level,nonstandard)).ok);
+        assert.deepEqual(branches(7),['period','pair']);
+        assert.deepEqual(branches(16),['pair']);
+        assert.deepEqual(branches(stack.length),[]);
+      }
+      for (const alternate of level.fixtures.valid.slice(1)) {
+        const steps=alternate.split('\n');
+        const run=await check(level,alternate,undefined,{steps});
+        assert.ok(run.ok,level.id+' '+JSON.stringify(run.diagnostics));
+        assert.ok(blocksFromSource(alternate,level.blocks).every(s=>s.kind==='brick'));
+        for (const [index,states] of run.stepGoals.entries()) {
+          for(const state of states) assert.ok(level.guide.describe(state.target,state.context.join('\n')),state.target);
+          if(steps[index]?.startsWith('apply Exists.intro ')) assert.ok(witnessKind(states[0].target),states[0].target);
+        }
+      }
+      if (level.id==='ring-1-2') {
+        const invalid=body.replace('a*c-b*d','a*c+b*d');
+        assert.equal((await check(level,invalid)).ok,false,'reject the wrong sign in the real coordinate');
+      }
+      if (level.id==='ring-2-3') {
+        const block=level.blocks.find(b=>b.argumentKind==='have');
+        const quotient=application(ref('iso'),['L','evalAdd','evalMul','evalOne','surj','ker'].map(ref));
+        const maximal=application(value('(criterion L).mpr'),[quotient]);
+        const step=haveStep(block,'hm',':term',termText(maximal));
+        const composed=[...stack.slice(0,2),step,...stack.slice(4)];
+        const result=await check(level,serializeSteps(composed),undefined,{steps:composed.map(s=>s.text)});
+        assert.ok(result.ok,JSON.stringify(result.diagnostics));
+      }
+      const rw=level.blocks.find(b=>b.selectLocation);
+      for (const [i,states] of result.stepGoals.entries()) {
+        if (stack[i]?.text.startsWith('rw ')) {
+          assert.ok(rw,level.id);
+          const {locations,rules}=rewriteScope(level,states[0].context,rw.args.map(a=>'rw '+a));
+          const command=stack[i].text;
+          const {location}=rewriteRules(command);
+          assert.ok(rules.includes(atLocation(command)),level.id+' rule missing for '+command);
+          if (location) assert.ok(locations.has(location),level.id+' location missing for '+command);
+        }
+        assert.ok(states,level.id+' missing trace at '+i);
+        if (stack[i]) {
+          const prefix=stack.slice(0,i).map(s=>s.text).join('\n');
+          for(const language of ['zh','en']) {
+            const hints=studyHints(level,prefix,{incomplete:true,goalStates:states},0,language);
+            assert.ok(hints[0]?.text && hints[0].kind==='text',level.id+' missing explanation '+i);
+            const action=level.blocks.find(b=>b.id===stack[i].id);
+            if (action.argumentKind==='witness' || (level.id==='ring-1-1' && action.argumentKind==='have')) {
+              assert.ok(hints.every(h=>h.kind!=='example'),'student must choose the inputs');
+              if(action.argumentKind==='witness') {
+                const kind=witnessKind(states[0].target);
+                assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
+              }
+              continue;
+            }
+            assert.equal(hints.at(-1)?.kind,'example');
+            assert.equal(hints.at(-1).text,stack[i].text,level.id+' incorrect hint '+i);
+          }
+        }
+        for (const [index,state] of states.entries()) {
+          const note = level.guide.describe(state.target,state.context.join('\n'));
+          assert.ok(note?.text,level.id+' untranslated '+state.target);
+          if (i===0) assert.equal(note.text,
+            level.guide.describe(initial[index].target,initial[index].context.join('\n')).text,level.id);
+        }
+      }
+      const prefix = stack.slice(0,-1).map(s=>s.text);
+      const open = await check(level,prefix.join('\n'),undefined,{steps:prefix});
+      assert.equal(open.ok,false,level.id);
+      assert.ok(open.goalStates?.length,level.id+' must still have a pending last goal');
+      console.log(level.id,'✓');
+    }
+  }
+} finally { await runtime.dispose(); }
+assert.equal(failed,0);

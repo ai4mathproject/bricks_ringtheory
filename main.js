@@ -1,0 +1,70 @@
+import {levels} from './course/levels.js';
+import { check, dispose } from './runtime/lean.mjs';
+import { prepareRuntime } from './runtime/preparation.mjs';
+import { makeProofChecker } from './proof.js';
+import { makeTermProbe } from './ui/term-probe.js';
+import { editHints, loadHintOverrides } from './author.js';
+import { mountGame } from './ui/game.js';
+import { configureUI, normalizeLanguage, preferredLanguage } from './i18n/ui.js';
+import { appliesCourseHint, localizeLevel } from './i18n/courses/index.js';
+
+let storage;
+try { storage = globalThis.localStorage; } catch { /* Language can still be selected by URL. */ }
+const language = preferredLanguage(location.search, storage, navigator.languages);
+configureUI(language);
+const siteId = document.querySelector('meta[name="lean4bricks-game"]')?.content;
+const stateKey = 'lean4bricks.' + siteId + '.v1';
+let initialLevel = new URLSearchParams(location.search).get('level');
+if (!initialLevel) {
+  try { initialLevel = JSON.parse(storage?.getItem(stateKey) || '{}').current; } catch { /* Fresh session. */ }
+}
+const runtime = prepareRuntime(check, dispose);
+runtime.warm(levels.find(level => level.id === initialLevel) || levels[0]);
+const app = document.getElementById('app');
+const playableLevels = levels.map(original => {
+  const level = localizeLevel(original, null, language);
+  const courseLocale = level.courseLocale || original.authoredCourse?.language || 'zh';
+  return {...level, courseLocale, gameTitle:level.courseTitle || original.gameTitle, requestedCourseLocale:language,
+    courseFallback:normalizeLanguage(courseLocale) !== language,
+    defaultHints:level.hints, hints:loadHintOverrides(level.id,language) ?? level.hints};
+});
+
+let cursorService;
+async function checkCursor(...args) {
+  cursorService ??= import('./ui/cursor-goal.js').then(module => module.makeCursorGoalChecker(runtime.check));
+  return (await cursorService)(...args);
+}
+
+let matchService;
+async function checkRewriteMatches(...args) {
+  matchService ??= import('./ui/rewrite-matches.js').then(module => module.makeRewriteMatchChecker(runtime.check))
+    .catch(error => { matchService = undefined; throw error; });
+  return (await matchService)(...args);
+}
+
+let applications, ruleFilter;
+async function checkApplicationMatches(...args) {
+  applications ??= import('./ui/application-matches.js').then(m => m.makeApplicationMatchChecker(runtime.check))
+    .catch(error => { applications = undefined; throw error; });
+  return (await applications)(...args);
+}
+async function checkApplicableRules(...args) {
+  ruleFilter ??= import('./ui/applicable-rules.js').then(m => m.makeApplicableRulesChecker(runtime.check))
+    .catch(error => { ruleFilter = undefined; throw error; });
+  return (await ruleFilter)(...args);
+}
+
+mountGame(app, {
+  levels: playableLevels,
+  siteId,
+  checkProof: makeProofChecker(runtime.check),
+  checkTerm: makeTermProbe(runtime.check),
+  checkCursor,
+  checkRewriteMatches,
+  checkApplicationMatches,
+  checkApplicableRules,
+  cancelCheck: runtime.cancel,
+  runtimePreparation: runtime,
+  editHints,
+  appliesCourseHint,
+});

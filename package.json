@@ -1,0 +1,18 @@
+{
+  "name": "bricks_ringtheory",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Standalone Ring Theory game built with Lean4Bricks",
+  "license": "GPL-3.0-only",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "runtime": "node scripts/fetch-runtime.mjs",
+    "build": "npm run runtime && node scripts/build-static.mjs",
+    "prestart": "npm run build",
+    "start": "node serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:wasm": "npm run runtime && node test/ring-wasm.mjs",
+    "reference": "node scripts/ring-reference.mjs"
+  }
+}
