@@ -87,6 +87,10 @@ export async function playLevel(t,number) {
       const input=field('.witness-fields input');
       assert.equal(input.value,'','answer leaked from previous input');
       set(input,typed??arg);
+    } else if(op==='apply' && entry.querySelector('.apply-location')) {
+      const [term,dest='⊢']=arg.split(' at ');
+      set(field('.apply-rule'),term);
+      set(field('.apply-location'),dest);
     } else if(op==='rw') {
       const [rule,dest='⊢']=command.split(' at ');
       set(field('.rewrite-rule-select'),rule);

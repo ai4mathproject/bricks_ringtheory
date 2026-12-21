@@ -46,11 +46,11 @@ contradiction
 intros
 rw [hab] at hp
 rw [normMul] at hp
-rw [normUnit]
-rw [normUnit]
-apply primeFactors
-exact hp`,primeDefinitions,{
-  intro:['a','b','hab'],apply:['Or.inl','Or.inr','zero_not_prime','one_not_prime'],simp:[''],assumption:[''],rfl:[''],symm:[''],
+apply primeFactors at hp
+rw [← normUnit] at hp
+rw [← normUnit] at hp
+assumption`,primeDefinitions,{
+  intro:['a','b','hab'],exact:['hp'],apply:['Or.inl','Or.inr','zero_not_prime','one_not_prime'],simp:[''],assumption:[''],rfl:[''],symm:[''],
 });
 // These two computations are definitional equalities. Keep the reductions
 // out of the book and the rewrite palette. The non-primality proofs are
@@ -65,8 +65,11 @@ Object.assign(norm.blocks.find(b=>b.code==='simp'),{
   code:'simp at {arg}',label:'化简',labels:{zh:'化简',en:'Simplify'},
   argumentKind:'location',args:['⊢'],simpExpressions:['N 0','N 1'],
 });
-norm.blocks.find(b=>b.argumentKind==='have').bookFacts=['zero_not_prime','one_not_prime'];
-norm.tacticNotes={have:[
+norm.blocks.find(b=>b.argumentKind==='have').bookFacts=['zero_not_prime','one_not_prime','primeFactors'];
+norm.tacticNotes={apply:[
+  '选「目标」时，apply 把结论拆成要证明的前提。选假设时，apply f at h 用 f h 的结论替换原来的 h，目标保持不变。',
+  'At the goal, apply works backwards to the premises. At a hypothesis, apply f at h replaces h with the result of f h and leaves the goal unchanged.',
+],have:[
   '先给新结论取一个名字，再选择当前假设或定理作为依据。没有参数的定理可以直接引用。',
   'Name a new fact and choose a local assumption or a book theorem. A theorem with no parameters needs no additional input.',
 ],contradiction:[
@@ -77,10 +80,13 @@ norm.tacticNotes={have:[
   'Select an underlined expression, then Simplify to compute just that occurrence. You may also simplify a whole goal or assumption. A contradictory assumption closes the branch.',
 ]};
 const explicitContradictions=norm.fixtures.valid[0];
+const backwards=explicitContradictions.replace('apply primeFactors at hp\nrw [← normUnit] at hp\nrw [← normUnit] at hp\nassumption',
+  'rw [normUnit]\nrw [normUnit]\napply primeFactors\nexact hp');
 const withZero='have h0 := zero_not_prime\ncontradiction';
 const withOne='have h1 := one_not_prime\ncontradiction';
 norm.fixtures.valid.push(
-  explicitContradictions.replace(withZero,'apply zero_not_prime\nassumption')
+  backwards,
+  backwards.replace(withZero,'apply zero_not_prime\nassumption')
     .replace(withOne,'apply one_not_prime\nassumption')
     .replace('intros','intro a\nintro b\nintro hab')
     .replace('rw [hab] at hp\nrw [normMul] at hp','rw [hab,normMul] at hp')
@@ -109,6 +115,8 @@ function read(goal,facts) {
     const intro=find(/^z=0$/u);
     const unit=find(/^unitz$/u);
     const normOne=find(/^Nz=1$/u);
+    if (hp==='False') return move(label,'局部条件 hp 已经给出矛盾。',
+      '当前目标是 False，hp 也正是 False。用自动匹配假设即可。','The hypothesis hp now proves False. Use assumption.','assumption');
     if (hp==='prime0'||hp==='prime1') {
       const n=hp.at(-1);
       const rule=n==='0'?'zero_not_prime':'one_not_prime';
@@ -159,8 +167,23 @@ function read(goal,facts) {
     const text=left.startsWith('unit ') && right.startsWith('unit ')
       ? '证明 '+left.slice(5)+' 和 '+right.slice(5)+' 中至少有一个可逆。'
       : '证明 '+meaning(left)+'，或 '+meaning(right)+'。';
+    const known=[...facts].find(([,p])=>p===goal)?.[0];
+    if(known) return move(factor,text,'现有条件 '+known+' 与目标相同。可以直接引用它。','A local fact now matches the goal.','assumption');
     if (eq && hp==='prime(Nz)') return move(factor,text,'用分解等式改写 z 的范数。','Substitute the factorization in hp.','rw ['+eq+'] at hp');
     if (hp.startsWith('prime(N(')) return move(factor,text,'乘积的范数能写成哪两个自然数的积？','Rewrite the norm of a product in hp.','rw [normMul] at hp');
+    if(hp.includes('∨') && hp.includes('=1') && !goal.includes('N ')){
+      return {...move(factor,text,'范数为 1 对应什么性质？把 hp 中的一个等式改写成因子可逆。',
+        'Convert a norm-one equality in hp to a unit condition.','rw [← normUnit] at hp'),
+        details:[['选「改写」中的反向单位判据，作用于 hp。析取的两边要分别改写。','Choose the reverse norm criterion at hp. Rewrite each side of the disjunction.']]};
+    }
+    if(hp.startsWith('prime(N') && hp.includes('*N') && !goal.includes('N ')){
+      return {...move(factor,text,'已知两个自然数的乘积是素数，能推出哪一个关于因子的结论？',
+        'What follows when a product of two natural numbers is prime?','apply primeFactors at hp'),
+        details:[
+          ['在「应用定理」中选「素数的乘积分解」，把「作用于」从目标改为 hp。','Select primeFactors and change Apply to from Goal to hp.'],
+          ['这一步保留目标，把 hp 替换为两个范数至少有一个等于 1 的结论。这里是“或”，并不要求两个都等于 1。','This replaces hp with a disjunction. At least one norm is one. The goal stays the same.'],
+        ],alternatives:[['也可以先改写目标中的两处可逆性，再对目标应用素数的乘积分解。若要保留原条件，可用 have 另取名字。','Alternatively rewrite the goal twice before applying primeFactors. Use have to retain the original fact.']]};
+    }
     if(goal.includes('unit ')) return move(factor,text,'把一个因子的可逆性改写成它的范数为 1。等价式可以用在目标上。','Rewrite a unit condition in the goal using the norm criterion.','rw [normUnit]');
     return move(factor,text,'利用素数在自然数中的分解性质。','Use the factorization property of primes.','apply primeFactors');
   }
@@ -180,12 +203,18 @@ prepare(norm,{
   explain(row){
     const [name,type]=row.split(' : ');
     if(type==='ℤ[ⅈ]') return name==='z'?'待证不可约的高斯整数':'任取的高斯整数因子';
+    if(type==='False') return '矛盾已经成立';
     if(type==='prime (N z)') return 'z 的范数是素数';
     if(type==='prime (N 0)') return '零的范数是素数';
     if(type==='z = 0') return '假设 z 是零元';
     if(type==='unit z') return '假设 z 可逆';
     if(type==='N z = 1') return 'z 的范数为 1';
     if(type?.startsWith('z = ')) return '给定 z 的一个分解';
+    if(type?.includes(' ∨ ')) {
+      if(!type.includes('unit ')) return '两个因子中至少有一个的范数等于 1';
+      if(!type.includes('N ')) return '两个因子中至少有一个可逆';
+      return '一个因子可逆，或另一个因子的范数为 1';
+    }
     if(type?.startsWith('prime (N (')) return '乘积的范数是素数';
     if(type?.startsWith('prime (N ')) return '两个因子的范数之积是素数';
     const number=/^(¬?)prime ([01])$/u.exec(type);

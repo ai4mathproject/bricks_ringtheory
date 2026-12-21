@@ -8,7 +8,12 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   assert.equal(p.target(),'subring ℤ[ⅈ]');
   await p.play('apply subringTest');
   assert.deepEqual(p.labels(),['零元','单位元','差的坐标','积的坐标']);
-  await p.sequence(['use 0','use 0','exact coordZero','use 1','use 0','exact coordOne']);
+  await p.sequence(['use 0','use 0','have myZero := coordZero']);
+  const zeroGoal=p.target();
+  await p.play('apply Eq.symm at myZero');
+  assert.equal(p.target(),zeroGoal);
+  assert.match(p.facts(),/myZero : 0 \+ 0 ⅈ = 0/u);
+  await p.sequence(['symm','exact myZero','use 1','use 0','exact coordOne']);
   const coords=['intros'];
   await p.sequence(coords);
   assert.match(p.facts(),/a b c d : ℤ/);
@@ -32,7 +37,7 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   await p.play('use (b*c+a*d)',{typed:'b·c+a·d'});
   await p.play('rw [Int.add_comm]');
   await p.play('rw [coordMul]');
-  p.done(16);
+  p.done(19);
 });
 
 test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle both factors',{timeout:120000},async t=>{
@@ -70,7 +75,20 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
   assert.ok(!p.palette('intros').querySelector('button').disabled);
   await p.play('intros');
   assert.match(p.facts(),/hab : z = a \* b/);
-  await p.sequence(['rw [hab] at hp','rw [normMul] at hp','rw [normUnit]','rw [normUnit]','apply primeFactors','assumption']);
+  await p.sequence(['rw [hab] at hp','rw [normMul] at hp']);
+  assert.match(p.facts(),/hp : prime \(N a \* N b\)/);
+  const goal=p.target();
+  await p.play('apply primeFactors at hab',{expectError:true});
+  await p.undo();
+  assert.match(p.hint(),/自然数/);
+  assert.match(p.hint(),/作用于/);
+  assert.match(p.hint(),/至少有一个/);
+  assert.match(p.hint(),/apply primeFactors at hp/);
+  await p.play('apply primeFactors at hp');
+  assert.equal(p.target(),goal);
+  assert.match(p.facts(),/hp : N a = 1 ∨ N b = 1/);
+  assert.doesNotMatch(p.facts(),/hp✝|prime \(N a/);
+  await p.sequence(['rw [← normUnit] at hp','rw [← normUnit] at hp','assumption']);
   p.done(17);
 });
 

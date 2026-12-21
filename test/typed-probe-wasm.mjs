@@ -31,6 +31,13 @@ export async function checkTermSlots(compile) {
   const partial=application(ref('f'),[value('5'),null]);
   const dependent=await query(example,'','have',partial);
   assert.equal(dependent.expected.get('brickSlot0'),'Fin 5');
+  const norm=lesson('1-3');
+  const forward='apply primeFactors at hp';
+  const preForward=norm.fixtures.valid[0].split(forward)[0].trimEnd();
+  const transformed=await query(norm,preForward,'apply',ref('primeFactors'),forward);
+  assert.ok(transformed.ok);
+  assert.equal(transformed.goals[0].target,'unit a ∨ unit b');
+  assert.ok(transformed.goals[0].context.includes('hp : N a = 1 ∨ N b = 1'));
   const product=lesson('1-1');
   const pre=i=>product.fixtures.valid[0].split('\n').slice(0,i).join('\n');
   const rw=await query(product,pre(5),'rw',ref('h1'),'rw [h1] at hn');

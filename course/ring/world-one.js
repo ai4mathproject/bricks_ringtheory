@@ -22,6 +22,7 @@ export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclu
   const block=op=>level.blocks.find(b=>b.code===op+' {arg}');
   // No arguments from a specific proof branch should be offered elsewhere.
   block('have').args=[];
+  block('apply').args=[...new Set(block('apply').args.map(s=>s.split(' at ')[0]))];
   block('exact').args=block('exact').args.filter(n=>book.includes(n));
   block('exact').liveFacts=true;
   block('rw').args=Object.keys(rewrites).map(key=>'['+key+']');

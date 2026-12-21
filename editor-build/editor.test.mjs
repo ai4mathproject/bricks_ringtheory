@@ -204,6 +204,7 @@ test('term drawers commit exact, partial apply, scoped rewrites and blank existe
     for(const [levelId,code,expected] of [
       ['0-3','exact {arg}','exact addMem hs ht'],
       ['0-3','apply {arg}','apply addMem'],
+      ['1-3','apply {arg}','apply primeFactors at hp'],
       ['1-1','rw {arg}','rw [← eq] at hp'],
       ['1-1','use {arg}','use (8,5)'],
     ]) {
@@ -218,7 +219,7 @@ test('term drawers commit exact, partial apply, scoped rewrites and blank existe
       const fact=key=>{add('ref');select('.term-selected select',key);};
       editor.update({ready:true,prefix:'',target:'I (s + t)',context:[
         'addMem : ∀ {a b : R}, I a → I b → I (a + b)','hs : I s','ht : I t',
-        'eq : n = 0','hp : 0 < n',
+        'eq : n = 0',levelId==='1-3'?'hp : prime (N a * N b)':'hp : 0 < n',
       ]});
       editor.node.open=true;
       fire(editor.node,'toggle');
@@ -227,6 +228,9 @@ test('term drawers commit exact, partial apply, scoped rewrites and blank existe
         fact('eq');
         fire(find('.compose-rule .compose-actions button'),'click');
         select('.rewrite-location','hp');
+      } else if(block.applyAt) {
+        fact('primeFactors');
+        select('.compose-actions select.rewrite-location','hp');
       } else if(block.argumentKind==='witness') {
         add('value');
         const input=find('.have-argument');

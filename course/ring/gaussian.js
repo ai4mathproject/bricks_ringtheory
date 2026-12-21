@@ -50,7 +50,7 @@ intros
 use (a*c-b*d)
 use (a*d+b*c)
 apply coordMul`,gaussDefinitions,{
-  rfl:[''],symm:[''],apply:['coordZero','coordOne','coordAdd','coordNeg'],rw:['coordSub','coordMul','coordZero','coordOne'],
+  rfl:[''],symm:[''],apply:['coordZero','coordOne','coordAdd','coordNeg','Eq.symm'],rw:['coordSub','coordMul','coordZero','coordOne'],
   have:['fact := coordZero'],intro:['a','b','c','d'],
 });
 gaussian.fixtures.valid.push(gaussian.fixtures.valid[0]
@@ -68,6 +68,7 @@ function read(goal) {
   const eq=exists?.[2] ?? body;
   const [lhs,rhs]=eq.split(' = ');
   if (!rhs) return null;
+  if (/^[01]$/u.test(rhs) && lhs.includes('ⅈ')) return move('常数的坐标','验证这个数对表示 '+rhs+'。','查找与目标方向一致的等式。','Look for an equality in this direction.');
   const constant=/^[01]$/u.test(lhs);
   const xy=/^\((\S+) \+ (\S+) ⅈ\) ([-+*]) \((\S+) \+ (\S+) ⅈ\)$/u.exec(lhs);
   const negative=/^-\(\S+ \+ \S+ ⅈ\)$/u.test(lhs);
@@ -105,8 +106,8 @@ function read(goal) {
     'Check the chosen pair using the corresponding coordinate rule.',example);
 }
 
-const rules={subringTest:'子环判据',coordZero:'零的坐标',coordOne:'单位元的坐标',coordAdd:'加法的坐标公式',coordNeg:'相反数的坐标公式',coordSub:'减法的坐标公式',coordMul:'乘法的坐标公式'};
-const {subringTest,...rewrites}=rules;
+const rules={'Eq.symm':'等式的对称性',subringTest:'子环判据',coordZero:'零的坐标',coordOne:'单位元的坐标',coordAdd:'加法的坐标公式',coordNeg:'相反数的坐标公式',coordSub:'减法的坐标公式',coordMul:'乘法的坐标公式'};
+const {subringTest,'Eq.symm':symmetry,...rewrites}=rules;
 rewrites['Int.add_comm']='整数加法交换律';
 rewrites['Int.mul_comm']='整数乘法交换律';
 gaussian.priorTheorems.push(...[
@@ -126,6 +127,10 @@ prepare(gaussian,{
     'The difference has coordinates (a−c,b−d) and the product has coordinates (ac−bd,ad+bc). Subtraction gives inverses and sums. The ring laws are inherited from ℂ.'],
 });
 tests.attach(gaussian);
+gaussian.priorTheorems.push({name:'Eq.symm',signature:'Eq.symm : x = y → y = x',
+  declaration:'Eq.symm : x = y → y = x',description:'交换一个等式的两端。也可以把它用在已经得到的等式上。',descriptionLang:'zh'});
+gaussian.fixtures.valid.push(gaussian.fixtures.valid[0].replace('exact coordZero',
+  'have zeroEq := coordZero\napply Eq.symm at zeroEq\nsymm\nexact zeroEq'));
 const coords=(x,y,rule)=>['intros','use ('+x+')','use ('+y+')','apply '+rule].join('\n');
 const zero='use 0\nuse 0\nexact coordZero', one='use 1\nuse 0\nexact coordOne';
 const sum=coords('a+c','b+d','coordAdd'),neg=coords('-a','-b','coordNeg');

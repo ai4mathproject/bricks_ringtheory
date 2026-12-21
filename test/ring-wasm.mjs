@@ -128,6 +128,13 @@ try {
         assert.equal(states[4].length,3);
         assert.ok(states[4][0].context.some(row=>/^h0 : ¬prime 0$/u.test(row)));
         assert.equal(states[5].length,2);
+        const i=stack.findIndex(s=>s.text==='apply primeFactors at hp');
+        assert.ok(i>0);
+        const beforeApply=states[i][0],afterApply=states[i+1][0];
+        assert.equal(beforeApply.target,afterApply.target);
+        assert.equal(afterApply.context.filter(row=>row.startsWith('hp')).length,1);
+        assert.ok(afterApply.context.includes('hp : N a = 1 ∨ N b = 1'));
+        assert.ok(afterApply.context.includes('hab : z = a * b'));
         const premature=await check(level,stack.slice(0,3).map(s=>s.text).join('\n')+'\ncontradiction');
         assert.ok(!premature.ok && !premature.incomplete);
         const repeated={...level,theoremHeader:'theorem brickChallenge (h : N 0 = N 0) : N 0 = N 0 := by'};
