@@ -27,6 +27,7 @@ const logic = [
 
 export function lesson(id, title, english, intro, en, hint, hintEn, variables, book, goal, proof, prelude='', options={}) {
   const [world, number] = id.split('-').map(Number);
+  const {definesUse=false,...paletteOptions}=options;
   const [zhWorld,enWorld,...description] = chapters[world];
   const rules = book.trim().split('\n').filter(Boolean).map(line => {
     const [declaration, description] = line.trim().split(' # ');
@@ -45,7 +46,7 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
     id:'ring-'+world, title:[world+' · '+zhWorld, world+' · '+enWorld], description,
     lessons:[{number, title:[title,english], intro:[intro,en], hint:[hint,hintEn],
       takeaway:['已完成「'+title+'」。试着合上提示，复述关键推理。','Proof complete. Explain the key step without hints.'],
-      binders, prelude, goal, steps, options}],
+      binders, prelude, goal, steps, options:paletteOptions}],
   });
   if (world===1) {
     enableIntros(level);
@@ -59,7 +60,7 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
     if (op==='use') {
       // A witness is always entered by the player. Never seed a menu or a
       // hint from the solution. Keep the input format specific to the lesson.
-      level.prelude = useTactic+'\n\n'+level.prelude;
+      if(!definesUse) level.prelude = useTactic+'\n\n'+level.prelude;
       Object.assign(block,{argumentKind:'witness',args:[],label:'给出',labels:{zh:'给出',en:'Supply'}});
       if (id==='1-1') Object.assign(block,{id:'ring-product-witness',pairInput:true});
       if (id==='1-2') Object.assign(block,{id:'ring-gaussian-coordinate',coordinate:true});

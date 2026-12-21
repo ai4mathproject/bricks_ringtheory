@@ -47,7 +47,7 @@ test('rewrites and optional help follow user names even away from a sample prefi
 test('converted earlier drafts stop before unfinished choices',()=>{
   const restore=(level,source)=>restoreDraft({source},level).source;
   const old='apply subringTest\nuse 0\nuse 0\nexact coordZero\nuse 1\nuse 0\nexact coordOne\nintro x y hx hy\nobtain ⟨a,b,ha⟩ := hx';
-  assert.ok(restore(gaussian,old).endsWith('exact coordOne\nintros'));
+  assert.ok(restore(gaussian,old).endsWith('decide\nintros'));
   assert.equal(restore(norm,'apply And.intro\nintro h\napply notZero hp'),'intro h');
   const subring='apply And.intro\napply test\nexact ⟨1,0,oneD⟩';
   assert.equal(restore(dyadic,subring),'apply subringSubMul\nuse 1\nuse 0\nrw [oneD]\ndecide');
@@ -135,8 +135,8 @@ test('1-2 gives every book choice a localized mathematical statement, independen
   for (const lang of ['zh','en']) {
     const page=gaussian.courseText[lang];
     const entries=page.priorTheorems;
-    assert.equal(entries.length,14);
-    assert.equal(new Set(entries.map(t=>t.label)).size,14);
+    assert.equal(entries.length,12);
+    assert.equal(new Set(entries.map(t=>t.label)).size,12);
     for(const [i,rule] of entries.entries()){
       const {name,label,description,group,given,conclusion,signature}=rule;
       assert.ok(label && label!==name && group && description && given && conclusion,name);
@@ -160,9 +160,16 @@ test('1-2 explains whose identity 1 is, then why membership needs a proof, befor
   assert.match(gaussian.guide.describe(target).text,/复数环的乘法单位元 1/);
   assert.equal(hints.length,4);
   assert.match(hints[0].text,/2ℤ.*不含 1/);
-  assert.match(hints[1].text,/1 = a \+ bⅈ/u);
-  assert.match(hints[2].text,/实轴/);
-  assert.match(hints[3].text,/实部, 虚部/);
+  assert.match(hints[1].text,/1 = r \+ sⅈ/u);
+  assert.match(hints[2].text,/展开集合定义/);
+  assert.equal(hints[3].text,'unfold Gaussian');
   assert.doesNotMatch(hints.map(h=>h.text).join(' '),/1, ?0|coordOne|rfl/u);
-  assert.match(gaussian.stepHelp({target:'1 = 1 + 0 ⅈ',context:[]},'zh').reason,/定义/);
+  const opened=gaussian.stepHelp({target:'∃ r s, 1 = r + s ⅈ',context:[]},'zh');
+  assert.match(opened.reason,/实轴/);
+  assert.match(opened.details[0],/存在.*use/);
+  assert.match(opened.details[1],/实部, 虚部/);
+  assert.equal(gaussian.stepHelp({target:'(1, 0) = (1, 0)',context:[]},'zh').example,'decide');
+  assert.doesNotMatch(JSON.stringify([gaussian.blocks,gaussian.priorTheorems,gaussian.prelude]),/coordOne|coordZero/);
+  assert.match(gaussian.guide.definitions[0].signature,/⊆ ℂ.*实部和虚部都是整数/);
+  assert.match(gaussian.guide.definitions[1].signature,/∈.*⇔.*存在整数/);
 });

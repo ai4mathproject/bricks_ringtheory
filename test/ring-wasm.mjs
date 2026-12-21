@@ -147,15 +147,20 @@ try {
         assert.equal((await check(level,'intro hz\nrw [hz] at hp\nrw [normZero] at hp')).incomplete,false);
       }
       if (level.id==='ring-1-2') {
-        assert.equal(result.stepGoals[2][0].target,'0 = 0 + 0 ⅈ');
-        assert.equal(result.stepGoals[4][0].target,'1 = 1 + 0 ⅈ');
+        assert.equal(result.stepGoals[1][0].target,'1 ∈ ℤ[ⅈ]');
+        assert.equal(result.stepGoals[2][0].target,'∃ r s, 1 = r + s ⅈ');
+        assert.equal(result.stepGoals[3][0].target,'(1, 0) = (1, 0)');
         assert.ok(result.stepGoals[1][0].context.every(row=>!/^coord(?:Zero|One) :/u.test(row)));
-        const reversed=await check(level,'apply subringSubMul\nuse 0, 1\nrfl');
+        const reversed=await check(level,'apply subringSubMul\nunfold Gaussian\nuse 0, 1\ndecide');
         assert.ok(!reversed.ok && !reversed.incomplete,'the imaginary unit is not 1');
-        const i=stack.findIndex(s=>s.text==='apply mem_of_coords at hd');
+        const forward=level.fixtures.valid.find(proof=>proof.includes('apply mem_of_coords at hd'));
+        const steps=forward.split('\n');
+        const trace=await check(level,forward,undefined,{steps});
+        assert.ok(trace.ok);
+        const i=steps.indexOf('apply mem_of_coords at hd');
         assert.ok(i>0);
-        const from=result.stepGoals[i][0];
-        const to=result.stepGoals[i+1][0];
+        const from=trace.stepGoals[i][0];
+        const to=trace.stepGoals[i+1][0];
         assert.equal(to.target,from.target);
         assert.ok(from.context.some(row=>row.startsWith('hd : ') && row.includes(' = ')));
         assert.equal(to.context.filter(row=>row.startsWith('hd')).length,1);
