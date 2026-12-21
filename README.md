@@ -1,6 +1,10 @@
 # Ring Theory
 
-用 Lean4Bricks 练习环论证明。World 0「ITP introduction」用五关介绍基础策略。World 1–5 各四关，涵盖环与整环、理想与商环、同态与模、多项式与有限域、域扩张与自同构。
+[进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
+
+用 Lean4Bricks 练习环论证明。游戏从 1-1 开始，World 1–5 各四关，共 20 题，涵盖环与整环、理想与商环、同态与模、多项式与有限域、域扩张与自同构。
+
+World 0 的五个基础练习暂时隐藏，原存档保留。将 `course/ring/graph.js` 中的 `showIntro` 设为 `true` 可恢复入口和地图节点。
 
 ## 本地运行
 
@@ -35,6 +39,8 @@
 
 World 1 的「应用定理」积木可以分别选择定理和作用位置。选目标时从结论倒推前提。选局部假设时，用定理作用于假设，将得到的结论保留在同一个名字下。
 
+在 1-2 中，可以用 `use` 分别构造实部和虚部，也可以从坐标公式正向推理。例如用 `have hd := coordSub a b c d` 得到差的坐标等式，接着用 `apply mem_of_coords at hd` 把它转为差属于 ℤ[ⅈ] 的证明，最后用 `assumption`。同一份证明可以混用两种方法。
+
 在 1-3 中，若 `hp : prime (N a * N b)`，选择「素数的乘积分解」，把「作用于」设为 `hp`。执行 `apply primeFactors at hp` 后，目标仍然是 `unit a ∨ unit b`，而 `hp` 变成 `N a = 1 ∨ N b = 1`。若仍需要原条件，可以使用 `have h := primeFactors hp`。
 
 游戏支持 [Mathlib.Tactic.ApplyAt](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/ApplyAt.html) 的常用单前提写法。游戏直接用 Lean 核心的 `replace hp := primeFactors hp` 实现这一步。这里 `primeFactors` 是本关证明的定理。若有多个显式参数，先填入前面的参数，再选择假设。
@@ -43,11 +49,15 @@ World 1 的「应用定理」积木可以分别选择定理和作用位置。选
 
 - `npm test` 检查课程、积木、提示和存档。
 - 初次运行积木试玩测试前，执行 `npm ci --prefix editor-build` 安装测试依赖。运行 `npm run test:play`，会从空白存档逐关完成 World 1，每一步都由 Lean Wasm 判题。见[逐关试玩记录与设计清单](design/world-one-playtest.md)。
-- `npm run test:wasm` 使用游戏的 Lean 内核验证 25 关及替代证明。
+- `npm run test:wasm` 使用游戏的 Lean 内核验证 20 个公开关卡、5 个已隐藏练习及对应替代证明。
 - `npm run reference` 从课程定义生成[定理表](design/ring-reference.md)。
 - `npm run build` 生成可独立部署的静态网站 `dist/`。部署时保留 `_headers` 里的跨源隔离设置。
 
 部分代数结构通过坐标、代表元和题设刻画。各关的课本定理以已证引理或显式前提提供，Lean 检查从这些前提到结论的证明。
+
+## 发布
+
+推送到 `main` 后，GitHub Actions 运行课程测试、界面测试、Lean 证明验证和 World 1 试玩。全部通过后，只将 `dist/` 发布到 GitHub Pages。首次打开时，站点可能自动刷新一次以完成 Lean Wasm 所需的跨源隔离。
 
 ## 和 Lean4Bricks 同步开发
 
