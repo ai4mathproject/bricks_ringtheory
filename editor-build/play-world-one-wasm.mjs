@@ -39,6 +39,8 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
   const p=await playLevel(t,'1-3');
   assert.deepEqual(p.labels(),['① 非零','② 非单位','③ 任意分解']);
   assert.ok(p.palette('intros').querySelector('button').disabled);
+  assert.equal(p.palette('assumption').querySelector('.piece-caption').textContent,'自动匹配假设');
+  assert.equal(p.palette('assumption').querySelector('select'),null);
   await p.play('intro zeroEq');
   await p.play('rw [zeroEq]',{expectError:true});
   await p.undo();
@@ -54,7 +56,7 @@ test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle b
   assert.ok(!p.palette('intros').querySelector('button').disabled);
   await p.play('intros');
   assert.match(p.facts(),/hab : z = a \* b/);
-  await p.sequence(['rw [hab] at hp','rw [normMul] at hp','rw [normUnit]','rw [normUnit]','apply primeFactors','exact hp']);
+  await p.sequence(['rw [hab] at hp','rw [normMul] at hp','rw [normUnit]','rw [normUnit]','apply primeFactors','assumption']);
   p.done(15);
 });
 

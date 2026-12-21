@@ -26,8 +26,11 @@ export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclu
   block('exact').liveFacts=true;
   block('rw').args=Object.keys(rewrites).map(key=>'['+key+']');
   for(const b of level.blocks) {
-    const label={assumption:'引用相同条件',contradiction:'推出矛盾',exact:'直接引用'}[b.code.split(' ')[0]];
-    if(typeof label==='string') b.label=label;
+    const label={assumption:'自动匹配假设',contradiction:'推出矛盾',exact:'指定依据'}[b.code.split(' ')[0]];
+    if(typeof label==='string') {
+      b.label=label;
+      b.labels={zh:label,en:{assumption:'Match assumption',contradiction:'Contradiction',exact:'Specify proof'}[b.code.split(' ')[0]]};
+    }
   }
   const original=level.guide.explainBinding;
   level.guide.explainBinding=row=>explain(row) || original(row);
