@@ -112,3 +112,21 @@ test('the old dyadic proof keeps its chosen representation when subring choices 
   assert.equal(now.source,'apply subringSubMul\n'+old.replace('decide\n','decide\nintros\n'));
   assert.ok(now.steps.every(s=>s.kind==='brick'));
 });
+
+test('all Gaussian proof routes are selectable without typing a hidden rule',()=>{
+  const apply=gaussian.blocks.find(b=>b.code==='apply {arg}');
+  assert.ok(apply.applyAt);
+  const proofs=gaussian.fixtures.valid;
+  for (const line of proofs.flatMap(body=>body.split('\n'))) {
+    if (!line.startsWith('apply ')) continue;
+    const term=line.slice(6).split(' at ')[0];
+    assert.ok(apply.args.includes(term),'missing theorem in menu: '+term);
+  }
+  assert.ok(proofs.some(p=>p.includes('apply mem_of_coords at hd')));
+  assert.ok(proofs.some(p=>p.includes('use (a-c)') && p.includes('use (a*c-b*d)')));
+  const lhs='(r + s ⅈ) * (u + v ⅈ)';
+  const target=lhs+' ∈ ℤ[ⅈ]';
+  const before=['myEq : '+lhs+' = (r * u - s * v) + (r * v + s * u) ⅈ'];
+  assert.equal(gaussian.stepHelp({target,context:before},'zh').example,'apply mem_of_coords at myEq');
+  assert.equal(gaussian.stepHelp({target,context:['myEq : '+target]},'zh').example,'assumption');
+});

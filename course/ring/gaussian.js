@@ -55,7 +55,7 @@ intros
 use (a*c-b*d)
 use (a*d+b*c)
 apply coordMul`,gaussDefinitions,{
-  rfl:[''],symm:[''],apply:['coordZero','coordOne','coordAdd','coordNeg','Eq.symm'],rw:['coordSub','coordMul','coordZero','coordOne'],
+  rfl:[''],symm:[''],apply:['coordZero','coordOne','coordAdd','coordSub','coordMul','coordNeg','Eq.symm'],rw:['coordSub','coordMul','coordZero','coordOne'],
   have:['fact := coordZero'],intro:['a','b','c','d'],
 });
 const mixed=gaussian.fixtures.valid[0];
