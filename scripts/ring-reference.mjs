@@ -14,7 +14,8 @@ for(const level of ringLevels){
     const source = rule.origin ? rule.origin.slice(5)+' 前提' :
       level.theoremHeader.includes('('+rule.declaration+')') ? '前提' : '证明规则';
     const signature = rule.signature.slice(rule.name.length+3);
-    lines.push('| '+source+' | `'+rule.name+'` | '+rule.description+' | `'+signature+'` |');
+    const title=rule.label ? rule.label+' · ' : '';
+    lines.push('| '+source+' | '+title+'`'+rule.name+'` | '+rule.description+' | `'+signature+'` |');
   }
   lines.push('');
 }

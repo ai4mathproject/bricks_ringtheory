@@ -103,15 +103,17 @@ export async function showLevelReference({level, levels, goal, opener, follow}) 
       const input=el('input'), list=el('div');input.type='search';input.placeholder=labels[7];input.setAttribute('aria-label',labels[7]);
       body.append(input,list);
       const rows=model.theorems.map(fact=>{
-        const row=el('article');row.append(el('h3',fact.name),el('pre',fact.declaration || fact.signature));
+        const row=el('article');row.append(el('h3',fact.label || fact.name),el('pre',fact.declaration || fact.signature));
         if (fact.description) {
           const explanation = el('p',fact.description);
           if (fact.descriptionLang) explanation.lang = fact.descriptionLang;
           row.append(explanation);
         }
+        if(fact.given) row.append(el('p',(zh?'已知　':'Given  ')+fact.given));
+        if(fact.conclusion) row.append(el('p',(zh?'推出　':'Conclusion  ')+fact.conclusion));
         origin(row,fact.origin,'theorems',fact.name);documentFor(row,'theorems',fact.name);list.append(row);return row;
       });
-      input.addEventListener('input',()=>rows.forEach((row,i)=>{row.hidden=!model.theorems[i].signature.toLowerCase().includes(input.value.trim().toLowerCase());}));
+      input.addEventListener('input',()=>rows.forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(input.value.trim().toLowerCase());}));
     } else if (active==='definitions') {
       for (const def of model.definitions) {
         const row=el('article'), explanation=el('p',def.description);

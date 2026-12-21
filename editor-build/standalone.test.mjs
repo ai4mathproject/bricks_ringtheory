@@ -59,3 +59,45 @@ test('the interval control follows a renamed variable and distinguishes the resu
   assert.ok(inactive.querySelector('.palette-piece').disabled);
   assert.equal(inactive.querySelector('.palette-code').textContent,'interval_cases');
 });
+
+test('all 14 cards can be read from the four 1-2 palette menus before making a move',t=>{
+  const root=setup(t,'?level=ring-1-2&lang=zh&mode=blocks');
+  mountGame(root,{levels,siteId:site.id,appliesCourseHint});
+  const level=levels.find(l=>l.id==='ring-1-2');
+  const $=s=>root.querySelector(s);
+  const book=new Map(level.priorTheorems.map(t=>[t.name,t]));
+  const seen=new Set();
+  assert.match($('[data-intro]').textContent,/共用乘法单位元/);
+  for(const selector of ['select.apply-rule','select[data-theorem=exact]','select.rewrite-rule-select','.have-quick select.have-source']){
+    const field=$('[data-palette] '+selector);
+    const before=field.value;
+    const trigger=field.nextElementSibling;
+    const entry=field.closest('.palette-entry');
+    const command=entry.querySelector('.palette-code').textContent;
+    assert.ok(trigger.matches('button.theorem-trigger:enabled') && !trigger.hidden);
+    trigger.click();
+    const popup=$('.theorem-picker');
+    assert.ok(popup);
+    const options=[...popup.querySelectorAll('.theorem-option')];
+    let count=0;
+    for(const option of options) {
+      const name=option.dataset.value.replace(/^rw \[←?\s*|\]$/gu,'');
+      const card=book.get(name);
+      if(!card) continue;
+      option.dispatchEvent(new window.MouseEvent('pointerenter'));
+      assert.ok(option.textContent.includes(card.label),name);
+      const preview=popup.querySelector('.theorem-preview').textContent;
+      for(const text of [card.description,card.given,card.conclusion,card.signature]) assert.ok(preview.includes(text),text);
+      assert.equal(field.value,before);
+      assert.equal(entry.querySelector('.palette-code').textContent,command);
+      count++;
+      seen.add(name);
+    }
+    assert.ok(count>0);
+    popup.querySelector('.theorem-close').click();
+    assert.equal($('[data-steps] .step-row'),null);
+  }
+  assert.equal(seen.size,14);
+  assert.equal($('.apply-location.theorem-native,.rewrite-location.theorem-native,.name-choice.theorem-native'),null);
+  assert.match($('[data-inventory-item=coordMul]').textContent,/复数乘法公式.*ac − bd/u);
+});

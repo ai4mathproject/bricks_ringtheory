@@ -79,10 +79,12 @@ export function renderInventory(host, level, levels, resources, tooltips, catego
       explanation.append(create('p', authored));
       explanation.lang = entry.descriptionLang || (lang === 'zh' ? 'zh' : 'en');
     }
+    if(entry.given) explanation.append(create('p',(lang==='zh'?'已知　':'Given  ')+entry.given));
+    if(entry.conclusion) explanation.append(create('p',(lang==='zh'?'推出　':'Conclusion  ')+entry.conclusion));
     body.append(explanation);
     tooltips?.bind(summary, () => row.open ? null : ({
       label,
-      parts:[{description:explanation.textContent, lang:explanation.lang, code:entry.signature, pairs:[]}],
+      parts:[{description:[...explanation.childNodes].map(n=>n.textContent).join(' '), lang:explanation.lang, code:entry.signature, pairs:[]}],
     }));
     row.addEventListener('toggle', () => { if (row.open) tooltips?.hideWithin(row); });
     body.append(create('pre', declarationSource(level.prelude || '', entry.source) || declaration));
