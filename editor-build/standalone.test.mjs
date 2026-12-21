@@ -41,7 +41,7 @@ test('the interval control follows a renamed variable and distinguishes the resu
   const entry=interval.closest('.palette-entry');
   assert.equal(entry.hidden,false);
   assert.equal(entry.querySelector('.palette-code').textContent,'interval_cases t');
-  entry.querySelector('.palette-piece').dispatchEvent(new Event('click',{bubbles:true}));
+  entry.querySelector('.simp-piece').click();
   const branches=root.querySelector('[data-branch]');
   await waitFor(()=>branches.options[0]?.textContent==='② 第 1 步');
   assert.equal(calls.at(-1),source+'\ninterval_cases t');

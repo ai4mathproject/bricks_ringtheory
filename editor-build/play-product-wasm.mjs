@@ -61,7 +61,18 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
     const trigger=entry.querySelector('.palette-piece');
     assert.ok(!trigger.closest('[hidden]') && !trigger.disabled,'unavailable '+label);
     const n=outcomes.length;
-    trigger.click();
+    // Click the exposed frame or gap instead of the caption/button.
+    const face=entry.querySelector('.name-piece, .rewrite-palette-title') ?? entry.querySelector('.tactic-trigger');
+    assert.ok(face && face.contains(trigger),label);
+    const saved=()=>JSON.parse(localStorage.getItem(key)).drafts['ring-1-1']?.source ?? '';
+    const before=saved();
+    for (const control of face.querySelectorAll('label, input, select')) {
+      if (control.disabled || control.closest('[hidden]')) continue;
+      control.click();
+      assert.equal(saved(),before,'editing a field added '+label);
+    }
+    face.click();
+    assert.equal(saved(),[before,expected].filter(Boolean).join('\n'),'one click should add exactly one brick');
     for(let i=0;i<1500 && outcomes.length===n;i++) await delay(10);
     assert.ok(outcomes.length>n,'no Lean result for '+label+' '+$('[data-feedback]').textContent);
     const {source,result}=outcomes.at(-1);
