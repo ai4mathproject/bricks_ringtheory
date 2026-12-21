@@ -75,7 +75,13 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
     const state=interval.hidden?'hidden':interval.querySelector('button').disabled?'disabled':'enabled';
     t.diagnostic(line+' → '+$('[data-goal-meaning]').textContent+' ['+state+']');
   }
-  const intro=async name=>{choose('select.name-choice',name);await play('引入','intro '+name);};
+  // Do not reselect the name between consecutive intro actions.
+  const intro=async name=>{
+    const menu=$('.palette-entry select.name-choice');
+    assert.equal(menu.value,name);
+    assert.equal(menu.selectedOptions[0].disabled,false);
+    await play('引入','intro '+name);
+  };
   const supply=async value=>{
     assert.equal($('.palette-entry .witness-fields input').value,'');
     choose('.witness-fields input',value);
@@ -98,6 +104,13 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   choose('.rewrite-controls .rewrite-location','hn');
   await play('改写','rw [eq] at hn');
   await play('推出矛盾','contradiction');
+  await supply('6');
+  assert.match($('[data-goal-meaning]').textContent,/此前也回到过零/);
+  assert.doesNotMatch($('[data-goal-meaning]').textContent,/第 3 步|周期是 3/);
+  const beforeUndo=outcomes.length;
+  $('[data-undo]').click();
+  for(let n=0;n<1500 && outcomes.length===beforeUndo;n++) await delay(10);
+  assert.equal(outcomes.at(-1).source.split('\n').at(-1),'contradiction');
   await supply('3');
   await split();
   await decide();
@@ -106,6 +119,7 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   expectInterval(false,/上下界/);
   await intro('j');
   expectInterval(false,/上下界/);
+  assert.ok($('.palette-entry .name-choice option[value="j"]').disabled);
   await intro('hj');
   expectInterval(false,/j.*上界/);
   await intro('hjk');
@@ -128,5 +142,6 @@ test('play Ring 1-1 from a blank stack through all three tasks', {timeout:120000
   assert.equal($('[data-next]').hidden,false);
   const draft=JSON.parse(localStorage.getItem(key)).drafts['ring-1-1'];
   assert.ok(draft.passed);
-  assert.ok(draft.steps.length<=25 && draft.steps.every(step=>step.kind==='brick'));
+  assert.equal(draft.steps.length,23);
+  assert.ok(draft.steps.every(step=>step.kind==='brick'));
 });
