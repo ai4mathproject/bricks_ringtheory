@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "faff445faa737f3404b43664ce9d61b1bac9f8ab",
+  "revision": "4fea115f6a48b899e149dfc5bf1066afd99185d2",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -15,7 +15,7 @@
     "runtime/LICENSE-coi-serviceworker": "3ee2c88cec9f3036fd4b0cba94e94485bb8b4673be7b8e0f3b1496c5baff75cb",
     "runtime/LICENSES-bundled": "00cce2ac071f63d470a287438a7c6bbc4334706be244384e9af4fc9ead11cdce",
     "runtime/NOTICE.md": "cb3aed6ad5aa43da4c5c98610e39464beca50951e16849116ae1092ba8a84e81",
-    "runtime/apply-at.js": "e363055f7f1063ee000fd43c16ac01816fe5165de72cffcff069efa5cf108a46",
+    "runtime/apply-at.js": "4a6babd82620da1fd99616b41e4adbfdd25772bbf5b59b8ee144198c6685d68f",
     "runtime/asset-cache.mjs": "9d58ba6a9a63fb4983fa23b83438a86a14a2fb9fdd00abe91d9f2b5ae90c91b6",
     "runtime/asset-manifest.mjs": "f5ee460dd3004cfd5d4a4c9867825afb005062d26508a36562a8c9b4c28b172c",
     "runtime/course-packs.mjs": "7522b0bb0e3673206838a2fbeb096aac3c0053c711161e245c7cc694517e0fa0",
