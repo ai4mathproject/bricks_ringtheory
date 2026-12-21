@@ -1,3 +1,4 @@
+import {groupEnd} from '../../ui/lean-words.js';
 import {asArgument} from '../../ui/term-bricks.js';
 import {msg} from '../../i18n/ui.js';
 import {builtInStep} from '../../ui/model.js';
@@ -20,8 +21,11 @@ export function witnessStep(block,kind,text) {
   if (block.coordinate && (kind==='real' || kind==='imag')) {
     // Accept textbook products such as ab and a·b as well as Lean syntax.
     input=input.replaceAll('×','*').replaceAll('·','*').replace(/\b([abcd])([abcd])\b/gu,'$1*$2');
-    if (!input || !/^[\p{L}\p{N}_'₀-₉ +*()\-]+$/u.test(input)) return null;
-    return builtInStep(block,asArgument(input),true);
+    if (input.includes(',') && input.startsWith('(') && groupEnd(input,0)===input.length) input=input.slice(1,-1);
+    const parts=input.split(',').map(x=>x.trim());
+    if (parts.length>(kind==='real'?2:1) ||
+        parts.some(x=>!x || x==='_' || !/^[\p{L}\p{N}_'₀-₉ +*()\-]+$/u.test(x))) return null;
+    return builtInStep(block,parts.map(asArgument).join(', '),true);
   }
   if (kind==='term') {
     if (block.dyadic) {
@@ -65,7 +69,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
   const fallback=block.coordinate ? 'coordinate'
     : block.pairInput ? (/^\d+$/u.test(initial?.argument) ? 'period' : 'pair') : 'term';
   const captions={
-    real:msg('实部','Real part'), imag:msg('虚部','Imaginary part'),
+    real:msg('坐标','Coordinates'), imag:msg('虚部','Imaginary part'),
     coordinate:msg('坐标','Coordinate'), period:msg('周期 k','Period k'),
     pair:msg('元素','Element'), x:msg('元素 x','Element x'), y:msg('元素 y','Element y'),
   };
@@ -75,6 +79,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     error.hidden=!field.value.trim() || !!next;
     error.textContent=error.hidden ? ''
       : kind==='term' ? msg('请填写一个元素或表达式。','Enter one element or expression.')
+      : kind==='real' ? msg('可填实部，或用逗号分隔实部和虚部。','Give the real part, or both parts separated by a comma.')
       : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.')
       : kind==='period' ? msg('请输入自然数。','Enter a natural number.')
       : msg('请填两个整数，中间用逗号隔开。','Enter two integers separated by a comma.');
@@ -95,6 +100,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     const binder=/^∃\s*([^,:\s]+)/u.exec(target ?? '')?.[1];
     caption.textContent=kind==='term' ? msg('元素','Element')+(binder?' '+binder:'') : captions[kind] ?? '';
     field.placeholder=kind==='term' ? msg('变量或表达式','Variable or expression')
+      : kind==='real' ? msg('实部, 虚部（可分两次填）','Real, imaginary (or one at a time)')
       : block.coordinate ? msg('整数或表达式','Integer or term')
       : kind==='period' ? msg('正整数','Positive integer') : '(a,b)';
     if (block.dyadic && binder && /[mnkl]/u.test(binder)) {

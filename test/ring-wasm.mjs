@@ -147,6 +147,11 @@ try {
         assert.equal((await check(level,'intro hz\nrw [hz] at hp\nrw [normZero] at hp')).incomplete,false);
       }
       if (level.id==='ring-1-2') {
+        assert.equal(result.stepGoals[2][0].target,'0 = 0 + 0 ⅈ');
+        assert.equal(result.stepGoals[4][0].target,'1 = 1 + 0 ⅈ');
+        assert.ok(result.stepGoals[1][0].context.every(row=>!/^coord(?:Zero|One) :/u.test(row)));
+        const reversed=await check(level,'apply subringSubMul\nuse 0, 1\nrfl');
+        assert.ok(!reversed.ok && !reversed.incomplete,'the imaginary unit is not 1');
         const i=stack.findIndex(s=>s.text==='apply mem_of_coords at hd');
         assert.ok(i>0);
         const from=result.stepGoals[i][0];

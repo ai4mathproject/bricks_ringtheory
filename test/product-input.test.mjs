@@ -98,6 +98,14 @@ test('Gaussian coordinates have no preset answers and both subring proofs accept
   assert.equal(witnessKind('∃ r s, (a + b ⅈ) * (c + d ⅈ) = r + s ⅈ',field),'real');
   assert.equal(witnessKind('∃ r s, 0 = r + s ⅈ',field),'real');
   assert.equal(witnessKind('∃ s, 1 = 1 + s ⅈ',field),'imag');
+  assert.equal(witnessStep(field,'real','1，0').text,'use 1, 0');
+  assert.equal(witnessStep(field,'real','（1,0）').text,'use 1, 0');
+  assert.equal(witnessStep(field,'real','ac−bd, ad+bc').text,'use (a*c-b*d), (a*d+b*c)');
+  for(const bad of ['1,','1,0,2',',1','_']) assert.equal(witnessStep(field,'real',bad),null);
+  assert.equal(witnessStep(field,'imag','0,0'),null);
+  assert.doesNotMatch(l.theoremHeader,/coordZero|coordOne/u);
+  assert.match(l.guide.describe('1 ∈ ℤ[ⅈ]').text,/1 = a \+ bⅈ/u);
+  assert.equal(l.stepHelp({target:'1 = 1 + 0 ⅈ',context:[]},'zh').example,'rfl');
   assert.equal(witnessStep(field,'real','ac−bd').text,'use (a*c-b*d)');
   assert.equal(witnessStep(field,'imag','a·d + b·c').text,'use (a*d + b*c)');
 });

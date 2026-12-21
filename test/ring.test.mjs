@@ -314,7 +314,9 @@ test('every witness brick uses use with no preset or suggested solution',()=>{
       assert.equal(refs.tactics.find(t=>t.name==='use').example,'use w');
       assert.ok(!level.courseText[lang].hints.some(h=>/^use /u.test(h.text)));
     }
-    const body=level.fixtures.valid[0];
+    // Legacy drafts could supply only one witness per line. Preserve pairs
+    // such as (0,2) as single terms and expand new successive integer inputs.
+    const body=level.fixtures.valid[0].replace(/^use (\d+), (\d+)$/gmu,'use $1\nuse $2');
     const old=body.replace(/^use /gmu,'apply Exists.intro ');
     const restored=restoreDraft({source:old,passed:true,savedProofs:[old]},level);
     assert.equal(restored.source,body);

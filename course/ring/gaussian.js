@@ -12,42 +12,50 @@ const tests=criteria({
 });
 const gaussDefinitions = `${subringLaws}
 
-def ofPair {C : Type} (embed : Int × Int → C) (p : Int × Int) : C := embed p
-def Gaussian {C : Type} (embed : Int × Int → C) (z : C) : Prop :=
-  ∃ r s, z = ofPair embed (r,s)
+class IntegerCoordinates (C : Type) where
+  embed : Int × Int → C
 
-variable {C : Type} [Sub C] [Mul C] [OfNat C 0] [OfNat C 1] {embed : Int × Int → C}
+def ofPair {C : Type} (plane : IntegerCoordinates C) (p : Int × Int) : C :=
+  plane.embed p
+def Gaussian {C : Type} (plane : IntegerCoordinates C) (z : C) : Prop :=
+  ∃ r s, z = ofPair plane (r,s)
+
+variable {C : Type} [plane : IntegerCoordinates C]
+local instance : OfNat C 0 := ⟨ofPair plane (0,0)⟩
+local instance : OfNat C 1 := ⟨ofPair plane (1,0)⟩
+
 local notation "ℤ" => Int
-local notation "ℤ[ⅈ]" => Gaussian embed
-local notation:64 a:66 " + " b:71 " ⅈ" => ofPair embed (a,b)
+local notation "ℤ[ⅈ]" => Gaussian plane
+local notation:64 a:66 " + " b:71 " ⅈ" => ofPair plane (a,b)
+local notation:50 z:51 " ∈ " "ℤ[ⅈ]" => Gaussian plane z
 
-local notation:50 z:51 " ∈ " "ℤ[ⅈ]" => Gaussian embed z
+theorem zeroCoordinates : (0:C) = 0 + 0 ⅈ := rfl
+theorem oneCoordinates : (1:C) = 1 + 0 ⅈ := rfl
+
+local notation "coordZero" => zeroCoordinates (C := C)
+local notation "coordOne" => oneCoordinates (C := C)
 
 theorem mem_of_coords {z : C} {a b : ℤ} (h : z = a + b ⅈ) : z ∈ ℤ[ⅈ] :=
   ⟨a,b,h⟩
 
-variable [Add C] [Neg C] [SubtractionLaws C]
+variable [Sub C] [Mul C] [Add C] [Neg C] [SubtractionLaws C]
 ${tests.source}`;
 
 const gaussian = lesson('1-2','高斯整数成环','Gaussian integers',
-'证明 ℤ[ⅈ] 在通常的复数加法和乘法下构成环。任选一种子环判据，逐项证明常数或运算结果属于 ℤ[ⅈ]。可以自己给出整数坐标，也可以从已有的坐标等式推出归属。',
-'Prove that ℤ[ⅈ] is a ring under complex addition and multiplication. Choose any subring test. Prove membership for its constants and operations, choosing a method for each part.',
+'证明 ℤ[ⅈ] 在通常的复数加法和乘法下构成环。任选一种子环判据，逐项证明常数或运算结果属于 ℤ[ⅈ]。按定义，证明 z ∈ ℤ[ⅈ] 就是找出整数 a、b，使 z = a + bⅈ。实数在实轴上，虚部为零。',
+'Prove that ℤ[ⅈ] is a ring under complex addition and multiplication. Choose any subring test. For each z, membership means finding integers a and b such that z = a + bⅈ. Real numbers lie on the real axis, with imaginary part zero.',
 '复数的运算律可以继承。用子环判据确定要验证的条件。','Use the subring test to see which closure conditions remain.',
 '',
-`coordZero : (0:C) = 0 + 0 ⅈ # 零的坐标
-coordOne : (1:C) = 1 + 0 ⅈ # 单位元的坐标
-coordAdd : ∀ a b c d, (a + b ⅈ) + (c + d ⅈ) = (a+c) + (b+d) ⅈ # 复数加法的坐标公式
+`coordAdd : ∀ a b c d, (a + b ⅈ) + (c + d ⅈ) = (a+c) + (b+d) ⅈ # 复数加法的坐标公式
 coordNeg : ∀ a b, -(a + b ⅈ) = (-a) + (-b) ⅈ # 相反数的坐标公式
 coordSub : ∀ a b c d, (a + b ⅈ) - (c + d ⅈ) = (a-c) + (b-d) ⅈ # 复数减法的坐标公式
 coordMul : ∀ a b c d, (a + b ⅈ) * (c + d ⅈ) = (a*c-b*d) + (a*d+b*c) ⅈ # 复数乘法的坐标公式`,
 'subring ℤ[ⅈ]',
 `apply subringTest
-use 0
-use 0
-exact coordZero
-use 1
-use 0
-exact coordOne
+use 0, 0
+rfl
+use 1, 0
+rfl
 intros
 have hd := coordSub a b c d
 apply mem_of_coords at hd
@@ -56,10 +64,14 @@ intros
 use (a*c-b*d)
 use (a*d+b*c)
 apply coordMul`,gaussDefinitions,{
-  rfl:[''],symm:[''],apply:['coordZero','coordOne','coordAdd','coordSub','coordMul','coordNeg','Eq.symm'],rw:['coordSub','coordMul','coordZero','coordOne'],
+  exact:['coordZero','coordOne'],symm:[''],apply:['coordZero','coordOne','coordAdd','coordSub','coordMul','coordNeg','Eq.symm'],rw:['coordSub','coordMul','coordZero','coordOne'],
   have:['fact := coordZero'],intro:['a','b','c','d'],
 });
-const mixed=gaussian.fixtures.valid[0];
+// Keep older two-step inputs and references playable along with the short proof.
+const mixed=gaussian.fixtures.valid[0]
+  .replace('use 0, 0\nrfl','use 0\nuse 0\nexact coordZero')
+  .replace('use 1, 0\nrfl','use 1\nuse 0\nexact coordOne');
+gaussian.fixtures.valid.push(mixed);
 const direct=mixed.replace('have hd := coordSub a b c d\napply mem_of_coords at hd\nassumption',
   'use (a-c)\nuse (b-d)\napply coordSub');
 gaussian.fixtures.valid.push(direct,direct
@@ -96,7 +108,7 @@ function read(goal,facts) {
   }
   const symbol=lhs.replaceAll(' * ',' · ').replaceAll(' - ',' − ');
   if (member) {
-    const result='证明 '+symbol+' 属于 ℤ[ⅈ]。';
+    const result=constant?'找两个整数 a、b，使 '+lhs+' = a + bⅈ。':'证明 '+symbol+' 属于 ℤ[ⅈ]。';
     const local=[...facts].filter(([name])=>!gaussian.referenceBindings.includes(name));
     const done=local.find(([,type])=>type===goal)?.[0];
     if (done) return {...move(label,result,'条件 '+done+' 已经与目标完全相同。','The local fact '+done+' matches the goal.','assumption'),
@@ -119,15 +131,15 @@ function read(goal,facts) {
     const args=names.join(' ');
     let name='hd';
     while(facts.has(name)) name+="'";
-    const forward='在「建立中间结论」中给等式取名，依据选 '+rule+(args?'，依次代入 '+args:'')+'。';
-    const reverse='也可以连续使用两次「给出」，先填实部，再填虚部，最后核对坐标。';
+    const forward='在「建立中间结论」中给等式取名，依据选「'+rules[rule]+'」'+(args?'，依次代入 '+args:'')+'。';
+    const reverse='也可以在「给出」中填入实部和虚部，用逗号分隔，再核对坐标。';
     const directMethod=constant?'它在复平面上的两个整数坐标是什么？':multiply?'展开乘积，区分实部和虚部。注意 ⅈ² = −1。':
       negative?'与原数相加后，两个坐标都应为零。':'同一坐标位置的两个整数怎样运算？';
     const byFact=xy?.[3]==='-';
     return {...move(label,result,byFact?'想一想，复数的减法公式能否直接提供一对整数坐标？':directMethod,
       'You can give two integer coordinates or start from an equality for this operation.',
       byFact?'have '+name+' := '+rule+' '+args:undefined),
-      details:[[byFact?forward:'连续使用两次「给出」，先填实部，再填虚部。',byFact?'Name the result of '+rule+' '+args+' using have.':'Use one witness for each coordinate.']],
+      details:[[byFact?forward:'在「给出」中按「实部, 虚部」的顺序填写，也可以分两次填。',byFact?'Name the result of '+rule+' '+args+' using have.':'Enter real and imaginary parts separated by a comma, or give one at a time.']],
       alternatives:[[byFact?reverse:forward+'再将整数坐标判据用于这条等式。',
         byFact?'Alternatively, give both coordinates with use.':'Alternatively, use have with '+rule+' and apply mem_of_coords to the result.']]};
   }
@@ -147,20 +159,25 @@ function read(goal,facts) {
     return move(label,'写出 '+symbol+' 的'+what+'，它应当是整数。',question,
       constant?'Write the constant in real and imaginary parts.':multiply?'Group terms using ⅈ² = −1.':negative?'Both coordinates should cancel.':sum?'Add corresponding coordinates.':'Subtract corresponding coordinates.');
   }
-  const rule=constant?(lhs==='0'?'coordZero':'coordOne'):negative?'coordNeg':sum?'coordAdd':multiply?'coordMul':'coordSub';
-  const example=(constant?'exact ':'apply ')+rule;
-  return move(label,'验证所填的两个整数确实表示 '+symbol+'。','将自己算出的坐标与'+(constant?'常数的表示':item+'的坐标公式')+'核对。',
+  if(constant) return move(label,'核对等号两边是否表示同一个复数。',
+    '本关把复数常数按坐标定义。展开定义后，两边的实部和虚部各自相同，就可用自反性证明。',
+    'Constants are defined by their coordinates. When both coordinates agree, the expressions are equal by definition.','rfl');
+  const rule=negative?'coordNeg':sum?'coordAdd':multiply?'coordMul':'coordSub';
+  const example='apply '+rule;
+  return move(label,'验证所填的两个整数确实表示 '+symbol+'。','将自己算出的坐标与'+item+'的坐标公式核对。',
     'Check the chosen pair using the corresponding coordinate rule.',example);
 }
 
 gaussian.priorTheorems.push(...[
+  ['coordZero','(0:C) = 0 + 0 ⅈ','零的坐标'],
+  ['coordOne','(1:C) = 1 + 0 ⅈ','单位元的坐标'],
   ['mem_of_coords','∀ {z : C} {a b : ℤ}, z = a + b ⅈ → z ∈ ℤ[ⅈ]','一个数能写成 a + b ⅈ，且 a、b 都是整数，就属于高斯整数环。'],
   ['Int.add_comm','∀ a b : Int, a+b = b+a','整数加法交换律'],
   ['Int.mul_comm','∀ a b : Int, a*b = b*a','整数乘法交换律'],
 ].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
 gaussian.fixtures.valid.push(gaussian.fixtures.valid[0].replace('use (a*d+b*c)','use (b*c+a*d)\nrw [Int.add_comm]'));
 prepare(gaussian,{
-  setup:['C','embed','Sub C','Mul C','OfNat C 0','OfNat C 1'],goals:[['subring',gaussian.statement]],read,rules,rewrites,
+  setup:['C','plane','Sub C','Mul C','OfNat C 0','OfNat C 1'],goals:[['subring',gaussian.statement]],read,rules,rewrites,
   explain:row=>/ : (?:Int|ℤ)$/u.test(row)?'任取的整数坐标':
     row.endsWith(memberSuffix)?'这个数属于高斯整数环':
     row.includes(' = ') && row.includes('ⅈ')?'已知的整数坐标等式':'',
@@ -173,6 +190,9 @@ prepare(gaussian,{
     'The difference has coordinates (a−c,b−d) and the product has coordinates (ac−bd,ad+bc). Subtraction gives inverses and sums. The ring laws are inherited from ℂ.'],
 });
 tests.attach(gaussian);
+const reflexivity=gaussian.blocks.find(b=>b.code==='rfl');
+reflexivity.label='按定义相等';
+reflexivity.labels={zh:reflexivity.label,en:'Equal by definition'};
 gaussian.blocks.find(b=>b.argumentKind==='have').bookFacts=['coordZero','coordOne','coordAdd','coordNeg','coordSub','coordMul'];
 gaussian.fixtures.valid.push(mixed.replace('use (a*c-b*d)\nuse (a*d+b*c)\napply coordMul',
   'have productEq := coordMul a b c d\napply mem_of_coords at productEq\nexact productEq'));

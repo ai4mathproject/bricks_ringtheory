@@ -10,6 +10,7 @@ function card(name,group,chinese,english) {
 
 const test=['子环判据','Subring criteria'];
 const membership=['高斯整数','Gaussian integers'];
+const constants=['常数的定义','Definitions of constants'];
 const coords=['复数的坐标公式','Complex coordinates'];
 const identities=['等式与整数运算','Equality and integer arithmetic'];
 const subring='S 是 ℂ 的含幺子环，与 ℂ 共用单位元 1。';
@@ -63,15 +64,15 @@ card('mem_of_coords',membership,[
   'A complex number with integer real and imaginary parts is a Gaussian integer.',
   'a,b ∈ ℤ and z = a + bⅈ.','z ∈ ℤ[ⅈ].',
 ]);
-card('coordZero',coords,[
-  '复数 0 的实部与虚部','复平面的原点对应加法单位元。','z 是复数的加法单位元 0。','0 = 0 + 0ⅈ，坐标为 (0,0)。',
+card('coordZero',constants,[
+  '零元 0 的坐标','按定义，复数 0 对应复平面的原点。','把复数写成实部和虚部组成的数对。','0 = 0 + 0ⅈ，坐标为 (0,0)。',
 ],[
-  'Coordinates of zero','The additive identity is the origin.','z is the complex number 0.','0 = 0 + 0ⅈ, with coordinates (0,0).',
+  'Coordinates of zero','The additive identity is the origin.','Use real and imaginary coordinates.','0 = 0 + 0ⅈ, with coordinates (0,0).',
 ]);
-card('coordOne',coords,[
-  '复数 1 的实部与虚部','乘法单位元位于实轴上。','z 是复数的乘法单位元 1。','1 = 1 + 0ⅈ，坐标为 (1,0)。',
+card('coordOne',constants,[
+  '单位元 1 的坐标','按定义，复数 1 位于实轴上，实部为 1。','把复数写成实部和虚部组成的数对。','1 = 1 + 0ⅈ，坐标为 (1,0)。',
 ],[
-  'Coordinates of one','The multiplicative identity lies on the real axis.','z is the complex number 1.','1 = 1 + 0ⅈ, with coordinates (1,0).',
+  'Coordinates of one','The multiplicative identity lies on the real axis.','Use real and imaginary coordinates.','1 = 1 + 0ⅈ, with coordinates (1,0).',
 ]);
 card('coordAdd',coords,[
   '复数加法公式','实部与实部相加，虚部与虚部相加。',complex,'z + w = (a + c) + (b + d)ⅈ。',
