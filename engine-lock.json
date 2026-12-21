@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "66e8bab458f0120c24175c970c64ab4b4c9657f8",
+  "revision": "e5f47606d60bf01ee56e7e56df7bc7c6e7aa9a95",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -28,7 +28,7 @@
     "runtime/status.mjs": "9533a1314530c1e82d17a8bf18e3ce4dea6cbcef1449d06078d1fb683cc31b8c",
     "runtime/trace-import.mjs": "5e2aeedebd0eaa420080c3da8fcdf964062978d03bb52a4a9b54d3d24a7eccbd",
     "runtime/trace-module.mjs": "171a1c59da6a69dd2b9850e261c37384df6f74a61ca2f43cee8678d7ce4bbdf6",
-    "runtime/use.js": "d67fdb8a13f6f809b5875a384b6ae4acce69cf39047673c5404d7198342e26ec",
+    "runtime/use.js": "beb1bbde7dd73f67e61233c6be5447684bcf65264b6b80ef2dbbab2bc71d34e4",
     "runtime/worker.js": "5a12965b0f3a4090369bd7726671a61306b0a9dd57129f02fd3bf9516b6160c6",
     "scripts/fetch-runtime.mjs": "b78e23b7cea9d0dfc1589a14df42dafa6d162cae4f965eaecafedb11c4e34e8a",
     "scripts/lean-node-worker.mjs": "4ab0bf632263405a7d5da35f0b77d3e2343ad113d605471bb268409bc3b7fffd",
