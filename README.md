@@ -31,6 +31,14 @@
 - 1-3 中，点选证明状态里带下划线的范数，再点「化简」，可以只计算那一处。再点一次已选位置可取消选择，或在「作用于」中切换到整个目标或一条假设。
 - 「建立中间结论」允许给定理取一个本地名字。用 `assumption` 自动寻找匹配的局部假设，用 `exact` 自己指定依据。点击「获取提示」可以逐层查看思路、操作和替代路线。
 
+## 把定理应用到假设
+
+World 1 的「应用定理」积木可以分别选择定理和作用位置。选目标时从结论倒推前提。选局部假设时，用定理作用于假设，将得到的结论保留在同一个名字下。
+
+在 1-3 中，若 `hp : prime (N a * N b)`，选择「素数的乘积分解」，把「作用于」设为 `hp`。执行 `apply primeFactors at hp` 后，目标仍然是 `unit a ∨ unit b`，而 `hp` 变成 `N a = 1 ∨ N b = 1`。若仍需要原条件，可以使用 `have h := primeFactors hp`。
+
+游戏支持 [Mathlib.Tactic.ApplyAt](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/ApplyAt.html) 的常用单前提写法。游戏直接用 Lean 核心的 `replace hp := primeFactors hp` 实现这一步。这里 `primeFactors` 是本关证明的定理。若有多个显式参数，先填入前面的参数，再选择假设。
+
 ## 开发与验证
 
 - `npm test` 检查课程、积木、提示和存档。
