@@ -24,7 +24,6 @@ import { createRewriteLookup } from './rewrite-choices.js';
 import { createRewriteEditor } from './rewrite-editor.js';
 import {createSimpLocation} from './simp-location.js';
 import {createIntervalVariable} from './interval-variable.js';
-import {createWitnessEditor} from './witness-editor.js';
 import {createHaveEditor,parseHave} from './have-editor.js';
 import {compositionMode,createComposedStep} from './composed-step.js';
 import { createRuleFilter } from './rule-filter.js';
@@ -32,12 +31,12 @@ import { applicationArgument, applicationOperation, applicationTemplate, createA
 import { activeLocale, languageNames, msg, selectLanguage, uiText } from '../i18n/ui.js';
 import { restoreDifficulties, normalizeDifficulty } from './matching-preference.js';
 
-
 const contextFields = new Map([['location',createSimpLocation],['interval',createIntervalVariable]]);
+const STORAGE_KEY = 'lean4game.natural-number-bricks.v1';
 
-export function mountGame(root, { levels, siteId, resources, checkProof, checkTerm, checkCursor, checkRewriteMatches, checkApplicableRules, checkApplicationMatches, cancelCheck, runtimePreparation, editHints, appliesCourseHint }) {
+export function mountGame(root, { levels, siteId, resources, checkProof, checkTerm, checkCursor, checkRewriteMatches, checkApplicableRules, checkApplicationMatches, cancelCheck, runtimePreparation, editHints, showSourceNotes, appliesCourseHint }) {
   if (!levels?.length) throw new Error('至少需要一关。');
-  const storageKey = 'lean4bricks.' + siteId + '.v1';
+  const storageKey = siteId ? "lean4bricks." + siteId + ".v1" : STORAGE_KEY;
   const $ = shell(root);
   const tooltips = createTacticTooltips(root);
   const layout = arrangeStudio(root);
@@ -407,6 +406,13 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       node.value = String(value);
       return node;
     };
+    const courseMenu = $('[data-game]');
+    if (courseMenu) {
+      const label=courseMenu.closest('label');
+      if (label) label.hidden = catalog.size === 1;
+      courseMenu.replaceChildren(...Array.from(catalog.values(), c => option(c.id, uiText(c.title))));
+      courseMenu.value = game.id;
+    }
     $('[data-world-select]').replaceChildren(...Array.from(game.worlds, ([name, indexes]) => option(name, levels[indexes[0]].worldTitle || name.split(' · ').at(-1))));
     $('[data-world-select]').value = level.world;
     $('[data-level]').replaceChildren(...here.map((i, n) => {
@@ -438,9 +444,9 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       if (guide) concepts.append(element('p','concept-example',guide.example));
     }
     const task = $('[data-intro]');
-    task.classList.toggle('lesson-task', !!level.ringPractice);
+    task.classList.toggle('lesson-task', !!level.guidedPractice);
     task.textContent = level.intro || '';
-    if (level.ringPractice) task.prepend(element('strong','',msg('本关挑战','Challenge')+'  '));
+    if (level.guidedPractice) task.prepend(element('strong','',msg('本关挑战','Challenge')+'  '));
     $('[data-intro]').hidden = !level.intro || $('[data-lesson-reading]').hasChildNodes();
     const note = $('[data-course-language]');
     const fallback = level.courseFallbackFields || [];
@@ -451,7 +457,10 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       : mixed ? msg('部分内容为英文', 'Some text is in English') : '';
     $('[data-title]').lang = fallback.includes('title') ? 'en' : level.courseLocale || activeLocale();
     $('[data-intro]').lang = fallback.includes('intro') ? 'en' : level.courseLocale || activeLocale();
+    if ($('[data-original]')) $('[data-original]').hidden = !level.originalUrl;
+    if (level.originalUrl && $('[data-original]')) $('[data-original]').href = level.originalUrl;
     $('[data-edit-hints]').hidden = !editHints;
+    if ($('[data-source-notes]')) $('[data-source-notes]').hidden = !level.originalLesson || !showSourceNotes;
   }
 
   function goTo(i) {
@@ -471,7 +480,7 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
     root.dataset.difficulty = difficulties.get(level.id);
     root.dataset.matchOnly = String(matchFilters.get(level.id) ?? level.matchOnly ?? false);
     draft = drafts.get(level.id);
-    if (level.ringPractice) draft.helpCount = 0;
+    if (level.guidedPractice) draft.helpCount = 0;
     updateAddress();
     history = histories.get(level.id);
     codeEditGroup = false;
@@ -668,7 +677,7 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       const useSaved = !app || mode === 'auto' || (mode === 'hard'
         ? savedArg?.appManual : savedArg?.verifiedAt === draft.source);
       const have = item.argumentKind==='have';
-      const witness = item.argumentKind==='witness';
+      const witness = item.argumentKind==='witness' && !!level.createWitnessEditor;
       const first = have || witness || (app && mode !== 'auto') ? undefined : args[0];
       const {argument, free} = (useSaved && savedArg) || {argument:first?.value ?? '', free:!!first?.free};
       const label = blockLabel(item);
@@ -705,7 +714,7 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       }], level)}));
       entry.append(trigger);
       if (witness) {
-        const field=createWitnessEditor(root.ownerDocument,{block:item,onPreview:step=>{
+        const field=level.createWitnessEditor(root.ownerDocument,{block:item,onPreview:step=>{
           payload.argument=step?.argument ?? '';
           payload.free=true;
           update();
@@ -818,7 +827,7 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       }
       update();
       entry.append(code);
-      if (compositionMode(item)) {
+      if (level.composable && compositionMode(item)) {
         const panel=createComposedStep(root.ownerDocument,{
           level,block:item,probe:checkTerm,schema:checkApplicationMatches,onCommit:step=>addStep(step),
         });
@@ -871,8 +880,8 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
     const body = element('div', 'step-block ' + (step.kind === 'custom' ? 'step-custom' : ''));
     if (step.occurrence && !occurrenceOf(def?.code) && /^rewrite \(occs/u.test(step.text)) label = uiText('改写指定位置');
     title.append(element('strong', '', label));
-    if (def?.argumentKind==='witness') {
-      const field=createWitnessEditor(root.ownerDocument,{block:def,initial:step,onCommit:next=>{
+    if (def?.argumentKind==='witness' && level.createWitnessEditor) {
+      const field=level.createWitnessEditor(root.ownerDocument,{block:def,initial:step,onCommit:next=>{
         const changed=draft.steps.slice();
         changed[i]=next;
         editSteps(changed);
@@ -973,7 +982,7 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       rowMatches.push({destroy:editor.destroy,refresh});
       title.append(editor.header);body.append(editor.below);refresh();
     }
-    if (step.kind==='brick' && compositionMode(def) && !step.occurrence) {
+    if (level.composable && step.kind==='brick' && compositionMode(def) && !step.occurrence) {
       const panel=createComposedStep(root.ownerDocument,{
         level,block:def,initial:step,probe:checkTerm,schema:checkApplicationMatches,
         onCommit:next=>{
@@ -1146,10 +1155,10 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
     const next = levels[index + 1];
     $('[data-next]').hidden = !liveOutcome?.ok || !next || courseId(next) !== courseId(level);
     $('[data-next]').textContent = uiText(next?.world !== level.world ? '下一世界 →' : '下一关 →');
-    const automaticHint = !level.ringPractice && goalHint(level, observedGoal(displayed, selectedBranch));
+    const automaticHint = !level.guidedPractice && goalHint(level, observedGoal(displayed, selectedBranch));
     const visible = help.slice(0, draft.helpCount);
     if (automaticHint) visible.unshift(automaticHint);
-    if (!level.ringPractice && errorNotice && problem && !stepCursor) visible.unshift(errorNotice);
+    if (!level.guidedPractice && errorNotice && problem && !stepCursor) visible.unshift(errorNotice);
     displayHints(displayed?.ok ? [] : visible);
   }
 
@@ -1365,6 +1374,7 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
   $('[data-map]').addEventListener('click', () => showWorldMap({
     catalog, levels, drafts, lastVisits, index, onSelect: goTo, counter: $('[data-count]'),
   }));
+  $('[data-source-notes]')?.addEventListener('click', () => showSourceNotes?.(level, $('[data-lesson-more]')));
   $('[data-reference]').addEventListener('click', async () => {
     const opener = $('[data-lesson-more]');
     const {showLevelReference} = await import('./reference/index.js');
@@ -1372,6 +1382,10 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
   });
   $('[data-language]').addEventListener('change', event => selectLanguage(event.target.value, persist()));
   displaySelect.addEventListener('change', () => { root.dataset.brickDisplay = displaySelect.value; persist(); });
+  $('[data-game]')?.addEventListener('change', event => {
+    const game = catalog.get(event.target.value);
+    if (game) goTo(resumeIndex(game.indexes, levels, drafts, lastVisits.get(game.id)));
+  });
   $('[data-world-select]').addEventListener('change', event => {
     const id = courseId(level);
     const world = event.target.value;

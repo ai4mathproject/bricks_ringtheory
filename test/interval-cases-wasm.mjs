@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {intervalCases} from '../course/ring/interval-cases.js';
+import {intervalCases} from '../runtime/interval-cases.js';
 
 // Reuse the course runtime so the macro is checked against the same Init
 // as a player's proof. An arbitrary predicate rules out computing the answers.

@@ -2,6 +2,7 @@ import {entryMeaning} from './course-library.js';
 
 // Practical summaries for the adapted tool box. Upstream TacticDoc is available separately.
 const descriptions = {
+  interval_cases:['按已有的严格上下界逐一枚举自然数，每个取值生成一个待证目标。','Use strict bounds to split a natural number into one goal per possible value.','interval_cases j'],
   clear:['移除不再使用的假设，避免归纳时它随变量一起被推广。','Remove a spent hypothesis before induction.','clear h'],
   change:['用按定义等价的表达式重写目标，可以借此展开核或陪集的成员条件。','Restate the goal by unfolding a definition, such as membership in a kernel or a coset.','change f x = 1'],
   funext:['把函数相等的目标化为对每个输入证明输出相等。','Reduce equality of functions to equality of their values at each input.','funext x'],

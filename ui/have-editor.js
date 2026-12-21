@@ -35,7 +35,7 @@ export function haveStep(block, name, source, value) {
     declaration=name+(value.startsWith(':')?' ':' := ')+value;
   } else {
     if (!identifier.test(source)) return null;
-    // In the product ring, accept two coordinates with or without parentheses.
+    // Accept pairs of coordinates with or without parentheses.
     if (block.pairInput && /^-?\d+\s*[,，]\s*\d+$/u.test(value)) value='('+value.replace('，',',')+')';
     declaration=name+' := '+source+(value?' '+value:'');
   }

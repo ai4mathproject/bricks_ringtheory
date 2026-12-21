@@ -1,4 +1,4 @@
-import {intervalCases} from './interval-cases.js';
+import {intervalCases} from '../../runtime/interval-cases.js';
 import {lesson} from './lesson.js';
 import {productHelp,productDefinitionsEn} from './product-guide.js';
 
@@ -138,7 +138,7 @@ const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
 const apply = block('apply');
 apply.args=apply.args.filter(term=>!/^Exists\.intro /u.test(term));
 productLesson.blocks.splice(productLesson.blocks.indexOf(apply)+1,0,{
-  id:'ring-product-witness', code:'apply Exists.intro {arg}', argumentKind:'witness',
+  id:'ring-product-witness', code:'apply Exists.intro {arg}', argumentKind:'witness', pairInput:true,
   label:'给出', labels:{zh:'给出',en:'Supply'}, args:[],
 });
 Object.assign(block('interval_cases'),{

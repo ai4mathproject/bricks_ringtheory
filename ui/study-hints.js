@@ -35,7 +35,7 @@ function inspectGoal(state) {
     'Focus on the current goal {target}. Look for an assumption or theorem with that conclusion. For an equality, also look for a rule that can replace part of it.', {target});
 }
 
-function ringHints(level,source,result,branch,language,authored) {
+function practiceHints(level,source,result,branch,language,authored) {
   if (result?.ok || result?.failed || result?.stopped) return [];
   const initial=!source.trim();
   const state=initial ? level.initialGoals?.[branch] ?? {target:level.statement,context:level.context}
@@ -61,7 +61,7 @@ function ringHints(level,source,result,branch,language,authored) {
 export function studyHints(level, source, result, branch, language, applies = appliesCourseHint) {
   const authored = hintRules(level).filter(rule => rule.trigger === 'help' && applies(rule, source));
   if (level.defaultHints && level.hints !== level.defaultHints) return authored;
-  if (level.ringPractice) return ringHints(level,source,result,branch,language,authored);
+  if (level.guidedPractice) return practiceHints(level,source,result,branch,language,authored);
   if (!level.studyQuestion) return authored;
   if (result?.ok || result?.failed || result?.stopped) return [];
   const initial = !source.trim();

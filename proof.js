@@ -108,7 +108,7 @@ export function makeProofChecker(compile) {
     if (!body.trim()) {
       return { ok: false, goals: [level.statement], diagnostics: [], message: msg("选择策略或输入证明。", "Add a block or write the first proof step.") };
     }
-    if (level.ringPractice) {
+    if (level.guidedPractice) {
       const error = practiceError(level, body);
       if (error) return error;
     }

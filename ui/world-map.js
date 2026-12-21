@@ -4,8 +4,36 @@ import { syncPickerFocus } from './dialog-focus.js';
 import { connections, edgePath, solutionReferences, worldGraphs } from './world-relations.js';
 import { mapStrings, mapFormat } from './world-map-text.js';
 
+const mathWorlds = {
+  tutorial: ['认识自然数', '用自反性、改写和后继描述自然数。'],
+  addition: ['算术运算', '用归纳证明加法的交换律和结合律。'],
+  multiplication: ['算术运算', '从乘法定义推出分配律、交换律和结合律。'],
+  power: ['算术运算', '从零次幂开始，证明积的乘方、幂的乘方等运算规律。'],
+  implication: ['推理与顺序', '从假设推出结论，用矛盾证明不相等。'],
+  advaddition: ['推理与顺序', '消去等式两边共同的加数。'],
+  'less-or-equal': ['推理与顺序', '用见证与加法刻画自然数的大小关系。'],
+  'advanced-multiplication': ['乘法与算法', '研究零因子、非零乘积和乘法消去。'],
+  algorithm: ['乘法与算法', '化简加法表达式，并用算法判定自然数是否相等。'],
+};
+
+const logicWorlds = {
+  and: ['合取 ∧', '从合取中取出所需的结论，或用两个证明构造一个合取证明。'],
+  imp: ['蕴含 →', '假设前提成立，证明相应的结论。'],
+  not: ['否定 ¬', '假设命题成立，再推出矛盾。'],
+  or: ['析取 ∨', '选择一个分支，或分别处理两种情形。'],
+  iff: ['双条件 ↔', '分别建立正向和反向蕴含。'],
+};
+
 function worldInfo(level) {
-  return [level.courseTitle, level.worldDescription];
+  const worldId = level.worldId || level.id.replace(/-\d+$/, '');
+  if (level.authoredCourse) return [level.worldGroup || level.worldTitle || level.world, level.worldDescription || ''];
+  const pair = /^logic-(and|imp|not|or|iff)-(intro|tactic)$/.exec(worldId);
+  if (pair) {
+    const [group, detail] = logicWorlds[pair[1]];
+    const method = pair[2] === 'intro' ? '用证明项' : '用策略';
+    return [group, method + detail];
+  }
+  return mathWorlds[worldId] ?? [level.courseTitle || '其他世界', level.worldDescription || ''];
 }
 
 export function courseMapData({ catalog, levels, drafts, lastVisits, index }) {
@@ -32,7 +60,7 @@ export function courseMapData({ catalog, levels, drafts, lastVisits, index }) {
       current: !!current, complete: !firstOpen, passed: entries.filter(entry => entry.passed).length,
     });
   }
-  const graph = levels[index].authoredCourse?.graph || worldGraphs[game.id];
+  const graph = levels[index].worldGraph || levels[index].authoredCourse?.graph || worldGraphs[game.id];
   const citations = solutionReferences(graph, worlds, levels);
   for (const world of worlds) for (const entry of world.entries) entry.references = citations.get(entry.id);
   return {

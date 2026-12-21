@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {productLesson as level} from '../course/ring/product.js';
-import {createWitnessEditor,witnessKind,witnessStep} from '../ui/witness-editor.js';
+import {createWitnessEditor,witnessKind,witnessStep} from '../course/ring/witness-editor.js';
 import {applicationOperation} from '../ui/application-choices.js';
 import {restoreDraft,serializeSteps} from '../ui/model.js';
 import {levelReference} from '../ui/reference/index.js';

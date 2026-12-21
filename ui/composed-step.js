@@ -82,7 +82,7 @@ export function createComposedStep(doc,{level,block,initial,onCommit,probe,schem
     const field={text:termText(term),reverse};
     fields.push(field);
     const composer=createTermComposer(doc,{
-      initial:term,level,mode,probe,schema,pairInput:mode==='witness' && level.id==='ring-1-1',
+      initial:term,level,mode,probe,schema,pairInput:mode==='witness' && !!block.pairInput,
       command:text=>{
         const upto=fields.slice(0,fields.indexOf(field)+1);
         return composeStep(block,upto.map(f=>f===field?{...f,text}:f),destination)?.text;

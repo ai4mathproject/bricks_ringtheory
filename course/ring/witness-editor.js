@@ -1,6 +1,6 @@
-import {groupEnd} from './lean-words.js';
-import {msg} from '../i18n/ui.js';
-import {builtInStep} from './model.js';
+import {groupEnd} from '../../ui/lean-words.js';
+import {msg} from '../../i18n/ui.js';
+import {builtInStep} from '../../ui/model.js';
 
 // The reference proof is deliberately not an input to this control.
 export function witnessKind(target='') {

@@ -66,7 +66,8 @@ function explanation(doc, tactic, lang) {
 
 function practiceLink(host, level, tactic) {
   if (tactic.name !== 'rw') return;
-  const target = level.courseLibrary?.rewritePractice ?? (level.gameId === 'algebra' ? 'algebra-functions-2' : ((level.gameId || 'nng') === 'nng' ? 'tutorial-5' : ''));
+  const target = level.courseLibrary?.rewritePractice ?? level.rewritePractice
+    ?? ((level.gameId || 'nng') === 'nng' ? 'tutorial-5' : '');
   if (!target || target === level.id) return;
   const doc = host.ownerDocument;
   const url = levelURL(doc.URL,target);
@@ -80,7 +81,7 @@ export function renderNewTactics(host, level, guides, lang) {
   const doc = host.ownerDocument;
   host.replaceChildren();
   host.hidden = true;
-  if (level.ringPractice && !level.id.startsWith('ring-0-')) return;
+  if (level.guidedPractice && !level.teachTactics) return;
   for (const tactic of guides.values()) {
     if (tactic.firstAppearance !== level.id) continue;
     const section = doc.createElement('section');
@@ -97,7 +98,7 @@ export function renderNewTactics(host, level, guides, lang) {
 
 export function appendTacticHelp(entry, tactic, lang, level) {
   if (!tactic || (level && tactic.firstAppearance === level.id &&
-    !(level.ringPractice && !level.id.startsWith('ring-0-')))) return;
+    !(level.guidedPractice && !level.teachTactics))) return;
   const doc = entry.ownerDocument;
   const details = doc.createElement('details');
   details.className = 'tactic-help';

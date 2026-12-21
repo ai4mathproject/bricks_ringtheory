@@ -1,3 +1,5 @@
+import {worldGraph} from './graph.js';
+import {createWitnessEditor} from './witness-editor.js';
 import {buildWorld} from '../world.js';
 import {makeGuide} from './guide.js';
 
@@ -60,9 +62,10 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
     }
     block.label = ({constructor:'拆分目标',by_cases:'按排中律分类',induction:'数学归纳',cases:'拆分条件',clear:'移除已用条件'})[op] ?? block.label;
   }
-  return {...level,gameId:'ring',gameTitle:courseTitle,courseTitle,
+  return {...level,worldGraph,gameId:'ring',gameTitle:courseTitle,courseTitle,
     priorTheorems:rules, librarySource:[prelude,...rules.map(r=>r.name+' · '+r.description)].filter(Boolean).join('\n'),
-    ringPractice:true, guide:makeGuide(id,goal), brickBudget:id==='5-4' ? 50 : 25};
+    guidedPractice:true, teachTactics:world===0, composable:true, createWitnessEditor,
+    guide:makeGuide(id,goal), brickBudget:id==='5-4' ? 50 : 25};
 }
 
 export const induction = `open Lean Lean.Parser.Tactic in

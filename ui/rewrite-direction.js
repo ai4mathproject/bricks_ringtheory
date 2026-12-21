@@ -120,12 +120,12 @@ function replacement(term, level, context) {
   for (const item of context || []) {
     const match = /^([^:]+?)\s*:\s+(.+)$/u.exec(item);
     if (!match) continue;
-    if (level.ringPractice && match[1].split(/\s+/u).includes(name)) {
+    if (level.guidedPractice && match[1].split(/\s+/u).includes(name)) {
       return args.length ? null : ruleEquation(match[2]);
     }
     if (match[1]===name) return args.length ? null : equation(match[2]);
   }
-  if (!args.length && level.ringPractice) {
+  if (!args.length && level.guidedPractice) {
     const local = level.priorTheorems?.find(t=>t.name===name);
     if (local?.declaration?.startsWith(name+' : ')) return ruleEquation(local.declaration.slice(name.length+3));
   }

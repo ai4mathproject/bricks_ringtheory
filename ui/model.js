@@ -142,7 +142,7 @@ export function restoreDraft(saved, level) {
     draft.savedProofs = [...new Set(saved.savedProofs.filter(p => typeof p === 'string' && p.trim()).map(update))];
   }
   draft.story = draft.passed && Boolean(level.storyAxiom) && saved.story === true;
-  draft.helpCount = !level.ringPractice && Number.isSafeInteger(saved.helpCount) && saved.helpCount > 0 ? saved.helpCount : 0;
+  draft.helpCount = !level.guidedPractice && Number.isSafeInteger(saved.helpCount) && saved.helpCount > 0 ? saved.helpCount : 0;
   draft.steps = blocksFromSource(draft.source, level.blocks);
   if (Array.isArray(saved.steps)) {
     const steps = saved.steps.map(step => restoreStep(step, level.blocks, true));
