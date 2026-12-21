@@ -30,6 +30,10 @@ export function makeGuide(id,statement) {
     const name = match?.[1];
     if (Object.hasOwn(declarations[id] ?? {},name)) return declarations[id][name];
     if (id==='1-1') {
+      const lower=/^0<([\p{L}_][\p{L}\p{N}_']*)$/u.exec(type);
+      if (lower) return lower[1]+' 是正整数';
+      const upper=/^([\p{L}_][\p{L}\p{N}_']*)<(\d+)$/u.exec(type);
+      if (upper) return '步数 '+upper[1]+' 小于 '+upper[2];
       const pair=/^([\p{L}\p{N}_'₀-₉]+)•(\(-?\d+,\d+\))=\(0,0\)$/u.exec(type);
       if (pair) return '把 '+pair[2]+' 相加 '+pair[1]+' 次得到零';
     }

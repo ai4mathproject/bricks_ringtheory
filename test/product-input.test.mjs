@@ -7,7 +7,7 @@ import {restoreDraft,serializeSteps} from '../ui/model.js';
 import {levelReference} from '../ui/reference/index.js';
 
 const pair=level.blocks.find(b=>b.id==='ring-product-witness');
-const list=level.blocks.find(b=>b.id==='ring-product-earlier');
+const split=level.blocks.find(b=>b.argumentKind==='interval');
 const [,period,third]=level.initialGoals;
 
 test('period and element inputs do not expose sample answers or invoke application matching',()=>{
@@ -15,7 +15,7 @@ test('period and element inputs do not expose sample answers or invoke applicati
   assert.equal(witnessKind(period.target),'period');
   assert.equal(witnessKind(third.target),'x');
   assert.equal(witnessKind('∃ y, (7, 1) ≠ y ∧ 3 • (7, 1) = 3 • y'),'y');
-  for(const block of [pair,list]){
+  for(const block of [pair,split]){
     assert.deepEqual(block.args,[]);
     assert.equal(applicationOperation(block),null);
   }
@@ -52,8 +52,6 @@ test('a second witness must be entered afresh and the two choices survive restor
     assert.deepEqual(saved.steps,steps);
   }
   assert.equal(witnessStep(pair,'x','(1,)'),null);
-  assert.equal(witnessStep(list,'earlier','4，2').text,'apply checkEarlier [4,2]');
-  assert.equal(witnessStep(list,'earlier','8,2'),null);
 });
 
 test('feedback distinguishes missing the origin, missing minimality, and invalid counterexamples',()=>{
@@ -61,14 +59,12 @@ test('feedback distinguishes missing the origin, missing minimality, and invalid
   const candidate=k=>period.target.replace('∃ k : Nat, ','').replaceAll('k',String(k));
   assert.match(read(candidate(2)),/没有回到零/);
   assert.match(read(candidate(6)),/此前也回到过零/);
-  assert.match(read('[4, 2] = remainders 3'),/第 1 步/);
-  assert.match(read('[2] = remainders 3'),/不包含起点/);
   assert.match(read('(4, 1) ≠ (4, 1) ∧ 3 • (4, 1) = 3 • (4, 1)'),/两个元素相同/);
   assert.match(read('(4, 1) ≠ (4, 2) ∧ 3 • (4, 1) = 3 • (4, 2)'),/不相等/);
   assert.match(read('(4, 1) ≠ (4, 3) ∧ 3 • (4, 1) = 3 • (4, 3)'),/两个三倍都是/);
 });
 
-test('the period is stated in full, with three open proof routes and definitions in both languages',()=>{
+test('the period is stated in full, with interval and inequality proofs and definitions in both languages',()=>{
   assert.doesNotMatch(JSON.stringify(level),/FirstReturn|NoEarlierReturn|EarlierSeconds/);
   assert.match(period.target,/0 < k.*k •.*0 < j.*j < k.*j •/);
   assert.equal(level.showBlock,undefined);
@@ -77,16 +73,16 @@ test('the period is stated in full, with three open proof routes and definitions
     const order=page.definitions.find(d=>d.id==='order');
     assert.match(order.signature,/k • x = \(0,0\)/);
     assert.match(order.description,/0 < j < k.*j • x ≠ \(0,0\)/);
-    assert.ok(!page.definitions.find(d=>d.id==='remainders' && !d.referenceOnly));
+    assert.ok(page.tactics.some(t=>t.name==='interval_cases' && t.example==='interval_cases j'));
   }
-  for(const name of ['excludeLast','belowOne','belowModulus','checkEarlier'])
-    assert.match(level.priorTheorems.find(t=>t.name===name).signature,/∀ j : Nat, 0 < j → j < .* → j • .* ≠ \(0,0\)/);
-  for(const rule of ['checkEarlier','excludeLast','belowOne','belowModulus','zero_iff_dvd']){
+  assert.doesNotMatch(JSON.stringify(level),/excludeLast|belowOne|checkEarlier|remainders/);
+  assert.ok(level.fixtures.valid.every(body=>body.split('\n').length<=level.brickBudget));
+  for(const rule of ['belowModulus','zero_iff_dvd']){
     assert.ok(level.fixtures.valid.some(body=>body.includes(rule)),rule);
     assert.ok(level.priorTheorems.some(t=>t.name===rule),rule);
   }
   const target='∀ (j : Nat), 0 < j → j < 3 → j • (0, 2) ≠ (0, 0)';
-  assert.equal(witnessKind(target),'earlier');
+  assert.equal(witnessKind(target),null);
   assert.match(level.guide.describe(target).text,/0 < j < 3/);
   assert.doesNotMatch(level.guide.describe(target).text,/列出/);
 });
@@ -104,4 +100,21 @@ test('Gaussian coordinates have no preset answers and both subring proofs accept
   assert.equal(witnessKind('∃ b, 1 = g 1 b'),'imag');
   assert.equal(witnessStep(field,'real','ac−bd').text,'apply Exists.intro (a*c-b*d)');
   assert.equal(witnessStep(field,'imag','a·d + b·c').text,'apply Exists.intro (a*d + b*c)');
+});
+
+test('interval goals, hints and saved progress track the variable while keeping cases distinct',()=>{
+  const context=['步数 : Nat','pos : 0 < 步数','bound : 步数 < 3'];
+  const target='步数 • (0, 2) ≠ (0, 0)';
+  assert.equal(level.stepHelp({target,context},'zh').example,'interval_cases 步数');
+  assert.match(level.guide.explainBinding(context[1]),/正整数/);
+  assert.match(level.guide.explainBinding(context[2]),/小于 3/);
+  const states=[1,2].map(n=>level.guide.describe(target.replace('步数',String(n))));
+  assert.notEqual(states[0].label,states[1].label);
+  for(const state of states) assert.doesNotMatch(state.text,/decide|interval_cases|余数/);
+  const first=level.fixtures.valid[0];
+  for (const old of ['apply checkEarlier [2,4]\ndecide\ndecide',
+    'apply excludeLast\ndecide\napply excludeLast\ndecide\nexact belowOne']) {
+    const source=first.replace('intro j\nintro hj\nintro hjk\ninterval_cases j\ndecide\ndecide',old);
+    assert.equal(restoreDraft({source},level).source,first);
+  }
 });

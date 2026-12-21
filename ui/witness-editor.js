@@ -5,7 +5,6 @@ import {builtInStep} from './model.js';
 // The reference proof is deliberately not an input to this control.
 export function witnessKind(target='') {
   const t=(target ?? '').replace(/\s+/gu,'');
-  if (/^∀(?:\(j:Nat\)|j:Nat|j),0<j→j<\d+→j•\(0,2\)≠\(0,0\)$/u.test(t)) return 'earlier';
   if (/^∃k(?::Nat)?,0<k∧k•/u.test(t)) return 'period';
   if (/^\(funx=>∃ab,x=gab\)(?:0|1|\(x[-*]y\))$/u.test(t)) return 'real';
   if (/^∃a(?:_\d+)?b(?:_\d+)?,/u.test(t)) return 'real';
@@ -24,11 +23,6 @@ export function witnessStep(block,kind,text) {
     const atomic=/^[\p{L}\p{N}_'₀-₉]+$/u.test(input);
     const wrapped=input.startsWith('(') && groupEnd(input,0)===input.length;
     return builtInStep(block,atomic||wrapped?input:'('+input+')',true);
-  }
-  if (kind==='earlier') {
-    if (/^\[.*\]$/u.test(input)) input=input.slice(1,-1).trim();
-    if (!/^[0-5](?:\s*,\s*[0-5])*$/u.test(input)) return null;
-    return builtInStep(block,'['+input.replace(/\s+/gu,'')+']',true);
   }
   if (kind==='period') {
     if (!/^\d+$/u.test(input)) return null;
@@ -64,7 +58,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
   function paint() {
     next=witnessStep(block,kind,field.value);
     error.hidden=!field.value.trim() || !!next;
-    error.textContent=error.hidden ? '' : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.') : kind==='earlier' ? msg('请用逗号分隔 0 到 5 的余数。','Separate residues from 0 to 5 by commas.') : kind==='period'
+    error.textContent=error.hidden ? '' : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.') : kind==='period'
       ? msg('请输入自然数。','Enter a natural number.')
       : msg('请填两个整数，中间用逗号隔开。','Enter two integers separated by a comma.');
     save.disabled=!next || next.text===initial?.text;
@@ -78,15 +72,16 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
   });
   return {node,update(target) {
     const detected=witnessKind(target);
-    const list=block.code.startsWith('apply checkEarlier ');
-    const stage=block.coordinate ? (['real','imag'].includes(detected)?detected:initial?'coordinate':null) : initial ? (list ? 'earlier' : /^(?:period|x|y)$/u.test(detected) ? detected : /^\d+$/u.test(initial.argument) ? 'period' : 'pair')
-      : (detected==='earlier')===list ? detected : null;
+    const stage=block.coordinate
+      ? (['real','imag'].includes(detected) ? detected : initial ? 'coordinate' : null)
+      : ['period','x','y'].includes(detected) ? detected
+      : initial ? (/^\d+$/u.test(initial.argument) ? 'period' : 'pair') : null;
     if (!initial && kind!==stage) field.value='';
     kind=stage;
     caption.textContent=kind==='real'?msg('实部','Real part'):kind==='imag'?msg('虚部','Imaginary part'):
-      kind==='coordinate'?msg('坐标','Coordinate'):kind==='earlier'?msg('余数','Residues'):kind==='period'?msg('周期 k','Period k'):
+      kind==='coordinate'?msg('坐标','Coordinate'):kind==='period'?msg('周期 k','Period k'):
       kind==='pair'?msg('元素','Element'):msg('元素 ','Element ')+(kind||'');
-    field.placeholder=block.coordinate?msg('整数或表达式','Integer or term'):kind==='earlier'?msg('用逗号分隔','Comma-separated'):kind==='period'?msg('正整数','Positive integer'):'(a,b)';
+    field.placeholder=block.coordinate?msg('整数或表达式','Integer or term'):kind==='period'?msg('正整数','Positive integer'):'(a,b)';
     field.inputMode=kind==='period'?'numeric':'text';
     paint();
     return !!kind;

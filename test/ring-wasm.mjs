@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {checkIntervalCases} from './interval-cases-wasm.mjs';
+import {intervalVariables} from '../ui/interval-variable.js';
 import {checkTermSlots} from './typed-probe-wasm.mjs';
 import {ringLevels} from '../course/ring/index.js';
 import {makeProofChecker} from '../proof.js';
@@ -18,6 +20,7 @@ const check = makeProofChecker(runtime.check);
 assert.equal(ringLevels.length,25);
 let failed = 0;
 try {
+  await checkIntervalCases(check);
   await checkTermSlots(runtime.check);
   for (const level of ringLevels) {
     const body = level.fixtures.valid[0];
@@ -35,7 +38,9 @@ try {
       if (level.id==='ring-1-1') {
         const branches = i=>result.stepGoals[i].map(s=>s.name);
         const suggestions=makeApplicationMatchChecker(runtime.check);
-        for (const i of [7,13,16,17]) {
+        const split=stack.findIndex(s=>s.text.startsWith('interval_cases '));
+        const pairStart=stack.findIndex(s=>s.text.startsWith('apply Exists.intro ('));
+        for (const i of [7,13,pairStart,pairStart+1]) {
           const matches=await suggestions(level,stack.slice(0,i).map(s=>s.text).join('\n'),'apply');
           assert.ok(matches.available);
           assert.ok(!matches.matches.some(m=>/Exists\.intro|checkEarlier/.test(m.tactic)));
@@ -44,12 +49,12 @@ try {
         assert.ok((await check(level,variant)).ok,'noncanonical but valid choices');
         for (const wrong of [
           body.replace('Exists.intro 3','Exists.intro 2'),
-          body.replace('Exists.intro 3','Exists.intro 6').replace('[2,4]','[2,4,0,2,4]'),
-          body.replace('[2,4]','[4,2]'),
-          body.replace('[2,4]','[2]'),
+          body.replace('Exists.intro 3','Exists.intro 6'),
+          body.replace('interval_cases j','interval_cases hj'),
+          body.replace('interval_cases j\ndecide\ndecide','interval_cases j\ndecide'),
           body.replace('Exists.intro (0,2)','Exists.intro (0,0)'),
           body.replace('Exists.intro (0,2)','Exists.intro (0,1)'),
-        ]) assert.equal((await check(level,wrong)).ok,false);
+        ]) assert.equal((await check(level,wrong)).ok,false,wrong);
         assert.deepEqual(branches(0),['common','period','pair']);
         const before = result.stepGoals[4][0].context;
         const after = result.stepGoals[5][0].context;
@@ -86,7 +91,21 @@ try {
         const nonstandard=body.replace('have h1 := h (1,0)','simp at h\nhave h1 := h 1 0');
         assert.ok((await check(level,nonstandard)).ok);
         assert.deepEqual(branches(7),['period','pair']);
-        assert.deepEqual(branches(16),['pair']);
+        assert.deepEqual([...intervalVariables(result.stepGoals[split][0].context)],[['j','0 < j < 3']]);
+        assert.deepEqual(result.stepGoals[split+1].slice(0,-1).map(s=>s.target),
+          ['1 • (0, 2) ≠ (0, 0)','2 • (0, 2) ≠ (0, 0)']);
+        assert.deepEqual(branches(pairStart),['pair']);
+        const customInterval=body.replace('intro j\nintro hj\nintro hjk\ninterval_cases j',
+          'intro t\nintro pos\nintro bound\ninterval_cases t');
+        const other=await check(level,customInterval,undefined,{steps:customInterval.split('\n')});
+        assert.ok(other.ok);
+        assert.deepEqual([...intervalVariables(other.stepGoals[split][0].context)],[['t','0 < t < 3']]);
+        assert.equal(level.stepHelp(other.stepGoals[split][0],'zh').example,'interval_cases t');
+        for (const i of [split-2,split-1,split]) {
+          const state=other.stepGoals[i][0];
+          assert.match(level.guide.describe(state.target,state.context.join('\n')).text,/t/);
+        }
+        assert.ok(blocksFromSource(customInterval,level.blocks).every(s=>s.kind==='brick'));
         assert.deepEqual(branches(stack.length),[]);
       }
       for (const alternate of level.fixtures.valid.slice(1)) {

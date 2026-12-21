@@ -2,15 +2,13 @@ export const productDefinitions = [
   ['R','直积环 R','R = ℤ × (ℤ/6ℤ)。元素是数对 (a,b)，第一项是整数，第二项用 0 到 5 表示。零元是 (0,0)。','两个坐标分别运算，只有第二项取模 6。','abbrev R'],
   ['smul','加法倍数 n • x','把 n 个 x 相加。例如 3 • x = x + x + x。','从零元出发，每走一步加一次 x。走 n 步到达 n • x。'],
   ['order','加法周期','x 的加法周期是使 k • x = (0,0) 的最小正整数 k。','从零开始，每次加一个 x。第 k 步第一次回到零，意味着对所有满足 0 < j < k 的整数 j，都有 j • x ≠ (0,0)。'],
-  ['remainders','余数表 remainders k','按顺序列出第 1 步到第 k−1 步的第二项。','每次加 (0,2)，第 j 步的第二项就是 2j 除以 6 的余数。表中不含起点和第 k 步。','abbrev remainders'],
   ['divides','整除 a ∣ b','存在整数 t 使 b = a·t。','特别地，6 ∣ b 等价于 b 除以 6 的余数是 0。'],
-].map(([id,label,signature,description,source])=>({id,label,signature,description,source,referenceOnly:['remainders','divides'].includes(id)}));
+].map(([id,label,signature,description,source])=>({id,label,signature,description,source,referenceOnly:id==='divides'}));
 
 export const productDefinitionsEn = [
   ['R','Product ring R','R = ℤ × (ℤ/6ℤ). The second coordinate is reduced modulo six.','The additive identity is (0,0).'],
   ['smul','Repeated addition','n • x is the sum of n copies of x.','Start at zero and add x at every step.'],
   ['order','Additive order','The additive order of x is the least positive integer k such that k • x = (0,0).','For every integer j with 0 < j < k, we must have j • x ≠ (0,0).'],
-  ['remainders','Remainders','remainders k lists the second coordinates of the first k−1 positive multiples of (0,2).','The entry at index j starting at 1 is 2j modulo six.'],
   ['divides','Divisibility','a ∣ b means b is a multiple of a.','6 ∣ b iff the remainder modulo six is zero.'],
 ].map(([id,label,signature,description],i)=>({...productDefinitions[i],id,label,signature:id+' : '+signature,description,origin:'ring-1-1'}));
 
@@ -35,14 +33,11 @@ function periodIssue(k) {
     return '第 '+k+' 步回到了零，但此前也回到过零。请修改周期。';
   return '';
 }
-const earlierValues=/^\[([0-5,]+)\]=remainders(\d+)$/u;
-function traceIssue(trace) {
-  const values=trace[1].split(',').map(Number);
-  if (BigInt(values.length)+1n!==BigInt(trace[2]))
-    return '只列出第 1 步到第 '+(BigInt(trace[2])-1n)+' 步的余数，不包含起点和最后一步。';
-  const mismatch=values.findIndex((r,i)=>r!==(i+1)*2%6);
-  return mismatch<0 ? '' : '第 '+(mismatch+1)+' 步的余数不对，请重新计算。';
-}
+// Once j is introduced the name comes from the student, including in code mode.
+const bothBounds=/^0<([\p{L}_][\p{L}\p{N}_']*)→\1<(\d+)→\1•\(0,2\)≠\(0,0\)$/u;
+const upperBound=/^([\p{L}_][\p{L}\p{N}_']*)<(\d+)→\1•\(0,2\)≠\(0,0\)$/u;
+const variableStep=/^([\p{L}_][\p{L}\p{N}_']*)•\(0,2\)≠\(0,0\)$/u;
+const concreteStep=/^(\d+)•\(0,2\)≠\(0,0\)$/u;
 const pair = '∃xy,x≠y∧3•x=3•y';
 const readings = new Map([
   ['('+common+')∧('+period+')∧('+pair+')',['三问','判断能否让所有元素同时回到零，求出 (0,2) 的周期，并找一对三倍相等的不同元素。']],
@@ -82,23 +77,20 @@ export function productGoal(target, context='') {
   if (dvd) entry=['② 整除','证明 '+dvd+' × 2 是 6 的倍数。'];
   const bound=/^(\d+)\*2≤6$/u.exec(key)?.[1];
   if (bound) entry=['② 上界','证明 '+bound+' × 2 不超过 6。'];
-  const missed=/^(\d+)•\(0,2\)≠\(0,0\)$/u.exec(key)?.[1];
-  if (missed) entry=['② 排除一步','证明第 '+missed+' 步没有回到零。'];
+  const missed=concreteStep.exec(key)?.[1];
+  if (missed) entry=['② 第 '+missed+' 步','证明把 (0,2) 相加 '+missed+' 次，结果不等于 (0,0)。'];
   const positive=/^0<(\d+)$/u.exec(key)?.[1];
   if (positive) entry=['② 正数','检验 '+positive+' 是正整数。'];
   const step=/^(\d+)•\(0,2\)=\(0,0\)$/u.exec(key)?.[1];
   if (step) entry=['② 回到零','检验走 '+step+' 步是否到达零元。'];
-  const trace=earlierValues.exec(key);
-  if (trace) entry=['② 核对余数',traceIssue(trace)||'核对所填的余数是否依次等于第 1 步到第 '+(BigInt(trace[2])-1n)+' 步的第二项。'];
-  const nonzero=/^¬0∈\[([0-5,]+)\]$/u.exec(key);
-  if (nonzero) entry=['② 排除提前返回','证明这些余数中没有 0。'];
   const earlier=minimal.exec(key)?.[1];
   if (earlier) entry=['② 最小性','证明每个满足 0 < j < '+earlier+' 的整数 j 都有 j • (0,2) ≠ (0,0)。'];
-  const proper=/^0<j→j<(\d+)→j•\(0,2\)≠\(0,0\)$/u.exec(key);
-  if (proper) entry=['② 任取步数','若 j 是小于 '+proper[1]+' 的正整数，证明第 j 步没有回到零。'];
-  const upper=/^j<(\d+)→j•\(0,2\)≠\(0,0\)$/u.exec(key);
-  if (upper) entry=['② 范围','假设 j < '+upper[1]+'，证明第 j 步没有回到零。'];
-  if (key==='j•(0,2)≠(0,0)') entry=['② 最小性','证明第 j 步没有回到零。'];
+  const proper=bothBounds.exec(key);
+  if (proper) entry=['② 任取步数','若 '+proper[1]+' 是小于 '+proper[2]+' 的正整数，证明第 '+proper[1]+' 步没有回到零。'];
+  const upper=upperBound.exec(key);
+  if (upper) entry=['② 范围','假设 '+upper[1]+' < '+upper[2]+'，证明第 '+upper[1]+' 步没有回到零。'];
+  const variable=variableStep.exec(key)?.[1];
+  if (variable) entry=['② 最小性','证明第 '+variable+' 步没有回到零。'];
   const x = /^∃y,(\(-?\d+,\d+\))≠y∧3•\1=3•y$/u.exec(key);
   if (x) entry = ['③ 选择 y','已选 x = '+x[1]+'。找一个与它不同的 y，使 3 • y = 3 • '+x[1]+'。'];
   const test = /^(?:3•)?(\(-?\d+,\d+\))([≠=])(?:3•)?(\(-?\d+,\d+\))(?:∧3•\1=3•\3)?$/u.exec(key);
@@ -172,20 +164,21 @@ export function productHelp(state,language) {
     return make('一个周期要满足三个条件：次数为正、回到零、之前没有回到零。','Separate positivity, return, and minimality.','apply And.intro');
   }
   if (remaining.test(key)) return make('把“回到零”和“没有更早回到零”分别证明。','Separate the return from minimality.',split);
-  if (/^6∣\d+\*2$|^\d+\*2≤6$|^\d+•\(0,2\)≠/u.test(key)) return make('这是一个具体的数值判断，先自行计算再核对。','Compute the concrete values, then check them.','decide');
+  if (/^6∣\d+\*2$|^\d+\*2≤6$/u.test(key)) return make('这是一个具体的数值判断，先自行计算再核对。','Compute the concrete values, then check them.','decide');
   if (/^0<\d+$/u.test(key)) return make('周期要从正整数中选。核对这个不等式。','Check that the proposed period is positive.','decide');
   if (/^\d+•\(0,2\)=\(0,0\)$/u.test(key)) return make('把次数乘以 2，再求除以 6 的余数。','Multiply the number of steps by two and reduce modulo six.','rw [zero_iff_dvd]');
-  if (minimal.test(key)) {
-    if (minimal.exec(key)?.[1]==='1') return make('0 和 1 之间没有正整数。','There are no positive integers below one.','exact belowOne');
-    return make('可以逐项列出余数，也可以用 excludeLast 从最后一步往前排除，或用 belowModulus 比较 2j 与 6 的大小。','List the remainders, exclude the last step recursively or show that 2j stays below six.');
+  if (minimal.test(key)) return make('要排除所有更早的正整数步数，先任取一个步数。也可以用 belowModulus 比较它的两倍与 6 的大小。','Take an arbitrary earlier step. You can also use belowModulus to compare twice the step with six.','intro '+fresh('j'));
+  const proper=bothBounds.exec(key);
+  if (proper) return make('先假设步数 '+proper[1]+' 为正。','Assume that the step number is positive.','intro '+fresh('h'+proper[1]));
+  const upper=upperBound.exec(key);
+  if (upper) return make('再引入 '+upper[1]+' < '+upper[2]+'，得到步数的上界。','Introduce the strict upper bound.','intro '+fresh('h'+upper[1]+'k'));
+  const variable=variableStep.exec(key)?.[1];
+  if (variable) return make('上下界之间有哪些自然数？对每个可能的步数分别验证。','Which natural numbers lie strictly between the two bounds? Split into cases.','interval_cases '+variable);
+  const step=concreteStep.exec(key)?.[1];
+  if (step) {
+    if (BigInt(step)*2n%6n===0n) return make('这一步已回到零。重新检查所选的周期是否最小。','This step already returns to zero. Reconsider the proposed order.');
+    return make('计算 '+step+' × 2 除以 6 的余数。它能说明这个数对不等于零吗？','Compute the remainder of '+step+' × 2 modulo six. Is the pair nonzero?','decide');
   }
-  const trace=earlierValues.exec(key);
-  if (trace) {
-    const feedback=traceIssue(trace);
-    if (feedback) return make(feedback,'Check the length and order of your remainders.');
-    return make('核对每一步的计算以及余数的个数。','Check the order and number of remainders.','decide');
-  }
-  if (key.startsWith('¬0∈[')) return make('如果此前的余数中没有零，就排除了所有更小的正整数。','Excluding zero from this list proves that no earlier positive step returns to zero.','decide');
   if (key===pair) return make('第一项是普通整数，第二项只记录余数。想想两个不同的数对在哪一项上可能有相同的三倍。','Which coordinate might give equal triples for distinct inputs?');
   if (key.startsWith('∃y,')) return make('保持第一项不变。第二项要不同，而且两者之差乘以 3 后应是 6 的倍数。','Keep the first coordinate. Choose a different second coordinate so three times the difference is divisible by six.');
   const pairs=/^(3•)?\((-?\d+),(\d+)\)(≠|=)(?:3•)?\((-?\d+),(\d+)\)(∧.*)?$/u.exec(key);

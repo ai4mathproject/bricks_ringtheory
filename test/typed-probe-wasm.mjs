@@ -37,8 +37,9 @@ export async function checkTermSlots(compile) {
   assert.ok(rw.ok && rw.goals[0].context.includes('hn : 0 < 0'));
   const period=await query(product,pre(7),'witness',null);
   assert.equal(period.expected.get('brickSlot0'),'Nat');
-  const point=await query(product,pre(16),'witness',null);
+  const pairStart=product.fixtures.valid[0].split('\n').findIndex(s=>s.startsWith('apply Exists.intro ('));
+  const point=await query(product,pre(pairStart),'witness',null);
   assert.equal(point.expected.get('brickSlot0'),'R');
-  const intro=await query(product,pre(16),'apply',application(ref('Exists.intro'),[value('7,1'),null]));
+  const intro=await query(product,pre(pairStart),'apply',application(ref('Exists.intro'),[value('7,1'),null]));
   assert.match(intro.expected.get('brickSlot0'),/^∃ y, \(7, 1\) ≠ y/);
 }

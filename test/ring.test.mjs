@@ -46,7 +46,7 @@ test('the local rules, hints and step palettes agree with both lesson languages'
       let prefix='';
       for(const step of solution) {
         const hints=local.hints.filter(h=>h.kind==='example' && appliesCourseHint(h,prefix));
-        const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && /^apply (?:Exists\.intro |checkEarlier )/u.test(step);
+        const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && /^apply Exists\.intro /u.test(step);
         assert.deepEqual(hints.map(h=>h.text),privateInput?[]:[step],level.id);
         prefix=[prefix,step].filter(Boolean).join('\n');
       }

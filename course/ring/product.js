@@ -1,3 +1,4 @@
+import {intervalCases} from './interval-cases.js';
 import {lesson} from './lesson.js';
 import {productHelp,productDefinitionsEn} from './product-guide.js';
 
@@ -30,34 +31,6 @@ local instance : SMul Nat R where
       · exact Int.zero_mul a
       · exact Fin.zero_mul b
     · rw [h,Int.mul_zero]
-
-abbrev remainders (k : Nat) : List (Fin 6) :=
-  (List.range (k-1)).map (fun j => (j+1) • (2 : Fin 6))
-
-theorem checkEarlier {k : Nat} (rs : List (Fin 6))
-    (correct : rs = remainders k) (nonzero : 0 ∉ rs) :
-    ∀ j : Nat, 0 < j → j < k → j • ((0,2) : R) ≠ (0,0) := by
-  intro j hj hjk h
-  apply nonzero
-  rw [correct]
-  apply List.mem_map.mpr
-  refine ⟨j-1, List.mem_range.mpr ?_, ?_⟩
-  · exact Nat.sub_lt_sub_right hj hjk
-  · rw [Nat.sub_add_cancel hj]
-    exact congrArg Prod.snd h
-
-theorem excludeLast {x : R} {m : Nat} (last : m • x ≠ (0,0))
-    (earlier : ∀ j : Nat, 0 < j → j < m → j • x ≠ (0,0)) :
-    ∀ j : Nat, 0 < j → j < m+1 → j • x ≠ (0,0) := by
-  intro j hj hjm
-  rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hjm) with lt|eq
-  · exact earlier j hj lt
-  · exact eq.symm ▸ last
-
-theorem belowOne {x : R} :
-    ∀ j : Nat, 0 < j → j < 1 → j • x ≠ (0,0) := by
-  intro j hj hj1
-  exact False.elim (Nat.not_le_of_gt hj1 hj)
 
 theorem zero_iff_dvd (j : Nat) :
     j • ((0,2) : R) = (0,0) ↔ 6 ∣ j*2 := by
@@ -93,15 +66,19 @@ theorem positive {n : Nat} (h : 0 < n) : n ≠ 0 := Nat.ne_of_gt h`;
 const firstPart = `intro n
 intro hn
 intro h`;
+const cases = `intro j
+intro hj
+intro hjk
+interval_cases j
+decide
+decide`;
 const otherParts = `apply Exists.intro 3
 apply And.intro
 decide
 apply And.intro
 rw [zero_iff_dvd]
 decide
-apply checkEarlier [2,4]
-decide
-decide
+${cases}
 apply Exists.intro (0,0)
 apply Exists.intro (0,2)
 apply And.intro
@@ -126,47 +103,46 @@ export const productLesson = lesson('1-1','直积环中的加法周期','Orders 
 'In ℤ × (ℤ/6ℤ), add the first coordinates as integers and reduce the second modulo 6. Write n • x for the sum of n copies of x.\n1. Can one positive n satisfy n • x = (0,0) for every x? Explain.\n2. Find the least positive k with k • (0,2) = (0,0). Justify both the return and its minimality.\n3. Find distinct x and y with 3 • x = 3 • y.',
 '两个坐标的加法有什么不同？','How do the two coordinates differ under repeated addition?',
 '', '', statement, proof, prelude, {
-  apply:['positive hn','excludeLast','belowOne','belowModulus'],
-  exact:['positive hn','belowOne'], intro:['j','hj','hjk','hz'], rfl:[''], constructor:[''],
+  apply:['positive hn','belowModulus'],
+  exact:['positive hn'], rfl:[''], constructor:[''],
 });
 
+// Tactic implementation is separate from the algebra definitions in the reference.
+productLesson.prelude = intervalCases+'\n\n'+productLesson.prelude;
 productLesson.theoremHeader += '\n  refine ⟨'+questions.map(([name])=>'?'+name).join(', ')+'⟩';
 productLesson.simpleByDefault = true;
 productLesson.ruleLabels = {
   'And.intro':'分别证明两项',
-  excludeLast:'先排除最后一个步数',belowOne:'没有小于 1 的正整数',
   belowModulus:'用不等式排除提前返回',zero_iff_dvd:'回到零与整除等价',
 };
 productLesson.stepHelp = productHelp;
 productLesson.definitionsEn=productDefinitionsEn;
 // Keep the same general toolbox across all three parts. Only the input
-// widgets for witnesses and finite lists depend on the current target.
+// widgets for witnesses and bounded variables follow the active goal.
 // Answer-bearing proof lines are for verification only, never for a hint card.
 for (const text of Object.values(productLesson.courseText)) {
-  text.hints=text.hints.filter(h=>!/^apply (?:Exists\.intro|checkEarlier) /u.test(h.text));
+  text.hints=text.hints.filter(h=>!/^apply Exists\.intro /u.test(h.text));
 }
 productLesson.hints=productLesson.courseText.zh.hints;
 productLesson.initialGoals = questions.map(([name,target])=>({id:name,name,target,context:[]}));
 // Keep previously saved proofs playable without suggesting the old closing term.
 const periodChecks='apply And.intro\ndecide\napply And.intro\nrw [zero_iff_dvd]\ndecide';
-const listChecks='apply checkEarlier [2,4]\ndecide\ndecide';
 productLesson.fixtures.valid.push(
   backwardProof, proof.replace('rw [h1] at hn\ncontradiction','exact positive hn h1'),
-  proof.replace('rw [zero_iff_dvd]\n','').replace(listChecks,'apply belowModulus\ndecide'),
-  proof.replace(periodChecks,'constructor\ndecide\nconstructor\nrfl')
-    .replace(listChecks,'apply excludeLast\ndecide\napply excludeLast\ndecide\nexact belowOne'),
+  proof.replace('rw [zero_iff_dvd]\n','').replace(cases,'apply belowModulus\ndecide'),
+  proof.replace(periodChecks,'constructor\ndecide\nconstructor\nrfl'),
 );
 const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
 // Witnesses belong to the student's proof. Neither the palette nor the
 // application matcher may take them from the reference proof.
 const apply = block('apply');
-apply.args=apply.args.filter(term=>!/^(?:Exists\.intro |checkEarlier )/u.test(term));
+apply.args=apply.args.filter(term=>!/^Exists\.intro /u.test(term));
 productLesson.blocks.splice(productLesson.blocks.indexOf(apply)+1,0,{
   id:'ring-product-witness', code:'apply Exists.intro {arg}', argumentKind:'witness',
   label:'给出', labels:{zh:'给出',en:'Supply'}, args:[],
-},{
-  id:'ring-product-earlier', code:'apply checkEarlier {arg}', argumentKind:'witness',
-  label:'列出', labels:{zh:'列出',en:'List'}, args:[],
+});
+Object.assign(block('interval_cases'),{
+  label:'区间枚举', labels:{zh:'区间枚举',en:'Enumerate interval'}, argumentKind:'interval', args:[],
 });
 Object.assign(block('decide'),{label:'核对计算',labels:{zh:'核对计算',en:'Check computation'}});
 productLesson.tacticSamples = {apply:'apply And.intro',have:'have hx := h x',rw:'rw [e] at h',simp:'simp at h'};
@@ -184,6 +160,10 @@ Object.assign(block('simp'), {
   args:['⊢', ...block('simp').args.map(arg=>arg.replace(/^at /u,''))],
 });
 productLesson.tacticNotes = {
+  interval_cases:[
+    '选择已有严格上下界的自然数变量。若有 a < j 和 j < b，interval_cases j 会为区间内每个自然数各生成一个目标。每种情形都要单独证明。',
+    'Select a natural number with strict bounds. Given a < j and j < b, interval_cases j creates one goal for each possible value. Prove each case separately.',
+  ],
   rw:[
     '先选等式和改写方向，再在“作用于”中选目标或假设名。例如选 h1 和 hn，就用 h1 把 hn 中的 n 换成 0。',
     'Choose an equation and direction, then select the goal or a hypothesis. Choosing h1 and hn replaces n with 0 in hn.',
@@ -204,9 +184,6 @@ productLesson.tacticNotes = {
 productLesson.priorTheorems.unshift(...[
   ['zero_iff_dvd','∀ j : Nat, j • ((0,2) : R) = (0,0) ↔ 6 ∣ j*2','第二项取模 6，回到零等价于 6 整除 2j。'],
   ['belowModulus','k*2 ≤ 6 → ∀ j : Nat, 0 < j → j < k → j • ((0,2) : R) ≠ (0,0)','只要 2k 不超过 6，较小的正步数 j 就满足 0 < 2j < 6，因而 2j 不是 6 的倍数。'],
-  ['excludeLast','m • x ≠ (0,0) → (∀ j : Nat, 0 < j → j < m → j • x ≠ (0,0)) → ∀ j : Nat, 0 < j → j < m+1 → j • x ≠ (0,0)','把小于 m+1 的正整数分成 m 和比 m 更小的正整数。'],
-  ['belowOne','∀ j : Nat, 0 < j → j < 1 → j • x ≠ (0,0)','没有严格介于 0 和 1 之间的整数。'],
-  ['checkEarlier', 'rs = remainders k → 0 ∉ rs → ∀ j : Nat, 0 < j → j < k → j • ((0,2) : R) ≠ (0,0)', 'remainders k 依次列出第 1 到第 k−1 步的第二项。若其中没有 0，这些步数就都可以排除。'],
   ['positive', '∀ {n : Nat}, 0 < n → n ≠ 0', '正整数不等于零。'],
 ].map(([name,type,description])=>({
   name, description, descriptionLang:'zh', signature:name+' : '+type, declaration:name+' : '+type,
@@ -214,7 +191,7 @@ productLesson.priorTheorems.unshift(...[
 
 // Restore drafts that used a fixed period before the player could supply one.
 const fixedChecks='apply And.intro\ndecide\napply And.intro\ndecide\ndecide';
-const originalChecks='apply Exists.intro 3\n'+periodChecks+'\n'+listChecks;
+const originalChecks='apply Exists.intro 3\n'+periodChecks+'\n'+cases;
 const oldBackward=backwardProof.replace(originalChecks,fixedChecks);
 const previous=oldBackward.replace(firstPart,'apply And.intro\nintro n hn h')
   .replace('exact h (1,0)','exact h (1,0)\napply And.intro').split('\n');
@@ -236,4 +213,5 @@ for(const valid of productLesson.fixtures.valid.slice(0,3)) {
 productLesson.migrateDraft = source => source.replace(
   /^apply FirstReturn\.intro(?:\n(decide|simp|exact .+))?$/gmu,
   (_,positive) => positive ? 'apply And.intro\n'+positive+'\napply And.intro' : 'apply And.intro',
-);
+).replace(/^apply checkEarlier \[2,\s*4\]\ndecide\ndecide$/gmu,cases)
+ .replace(/^apply excludeLast\ndecide\napply excludeLast\ndecide\nexact belowOne$/gmu,cases);
