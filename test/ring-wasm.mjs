@@ -3,6 +3,8 @@ import {checkIntervalCases} from './interval-cases-wasm.mjs';
 import {intervalVariables} from '../ui/interval-variable.js';
 import {checkTermSlots} from './typed-probe-wasm.mjs';
 import {allRingLevels as ringLevels} from '../course/ring/index.js';
+import {makeTermProbe} from '../ui/term-probe.js';
+import {witnessField} from '../ui/witness-types.js';
 import {makeProofChecker} from '../proof.js';
 import {witnessStep,witnessKind} from '../course/ring/witness-editor.js';
 import {haveStep} from '../ui/have-editor.js';
@@ -17,6 +19,16 @@ import {blocksFromSource,serializeSteps} from '../ui/model.js';
 
 const runtime = await createNodeChecker();
 const check = makeProofChecker(runtime.check);
+const probe=makeTermProbe(runtime.check);
+const mathematicalTypes={Nat:'Nat',Int:'Int','ℤ':'Int',R:'Prod',P:'Polynomial',Q:'Rat',E:'FieldElement'};
+async function verifyField(level,block,target,prefix) {
+  const response=await probe(level,prefix,{mode:'witness',text:'?brickSlot0',partial:true});
+  const lean=response?.outer.get('root');
+  const field=witnessField(target,block);
+  const expected=Array.isArray(field.type)?field.type[0]:field.type;
+  assert.ok(lean && mathematicalTypes[lean],level.id+' missing Lean type at '+target);
+  assert.equal(expected,mathematicalTypes[lean],level.id+' '+field.caption+' at '+target);
+}
 assert.equal(ringLevels.length,25);
 let failed = 0;
 try {
@@ -219,6 +231,7 @@ try {
             }
             if(action.argumentKind==='witness') {
               assert.ok(hints.every(h=>h.kind!=='example'),'student must choose the inputs');
+              if(language==='zh') await verifyField(level,action,states[0].target,prefix);
               const kind=witnessKind(states[0].target,action);
               assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
               continue;

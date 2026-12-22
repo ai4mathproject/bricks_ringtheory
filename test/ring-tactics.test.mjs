@@ -62,3 +62,27 @@ test('old 1-2 free-code saves regain the simp picker without touching other step
   const noted={drafts:{[id]:{source:comment,steps:[{kind:'code',text:comment}]}}};
   assert.equal(recoverSimpSteps(noted,allRingLevels),noted);
 });
+
+test('all seven lessons with use describe types independently of the exercise',async()=>{
+  const {witnessField}=await import('../ui/witness-types.js');
+  const cases=[
+    ['1-1','∃ k : Nat, 0 < k','自然数 k'],
+    ['1-1','∃ x y : R, x ≠ y','数对 x'],
+    ['1-1','∃ y, x ≠ y','数对 y'],
+    ['1-2','1 ∈ ℤ[ⅈ]','两个整数'],
+    ['1-2','∃ r s, 0 = r + s ⅈ','两个整数'],
+    ['1-2','∃ s, 1 = 1 + s ⅈ','整数 s'],
+    ['1-4','∃ m k, 1 = D m k','整数 m'],
+    ['1-4','∃ n, D a k - D b l = D m n','自然数 n'],
+    ['1-4','∃ n l, D n l ≠ 0 ∧ Z a / Z b = D m k / D n l','整数 n'],
+    ['4-2','∃ i j k : E, 1*i=1','域元素 i'],
+    ['4-3','∃ a b c, cl f = cl (C a+C b*X+C c*(X*X))','有理数 a'],
+    ['5-1','∃ q, f=m*q','多项式 q'],
+    ['5-4','∃ a b, a*a=1','整数 a'],
+  ];
+  for(const [id,target,caption] of cases) {
+    const block=allRingLevels.find(l=>l.id==='ring-'+id).blocks.find(b=>b.code==='use {arg}');
+    assert.equal(block.label,'给出');
+    assert.equal(witnessField(target,block).caption,caption);
+  }
+});
