@@ -61,6 +61,18 @@ try {
           assert.ok(attempt.diagnostics.some(d=>d.message.includes('made no progress')),shortcut);
         }
       }
+      if(/^ring-0-(?:8|9|10|11|12|13|16|17|19|21)$/u.test(level.id)) {
+        assert.equal((await check(level,'simp')).ok,false,level.id+' skipped the main reasoning');
+      }
+      if(level.id==='ring-0-10') {
+        assert.equal((await check(level,'assumption')).ok,false,'matching alone should not chain implications');
+        assert.deepEqual(result.stepGoals.map(gs=>gs.map(g=>g.target)),[['R'],['Q'],['P'],[]]);
+      }
+      if(level.id==='ring-0-11') {
+        const working=result.stepGoals.slice(1,4).map(gs=>gs[0]);
+        assert.ok(working.every(s=>s.target==='R'));
+        assert.deepEqual(working.map(s=>s.context.find(c=>c.startsWith('hp : '))),['hp : P','hp : Q','hp : R']);
+      }
       if (level.id==='ring-1-1') {
         const branches = i=>result.stepGoals[i].map(s=>s.name);
         const suggestions=makeApplicationMatchChecker(runtime.check);

@@ -31,7 +31,7 @@ function read(number,target,context,spec) {
     if(forward && key==='R') {
       const q=find('Q'), p=find('P');
       if(q || p) return step(reading,q?'现在已知 Q。哪条规则能把它变成 R 的证明？':'已知 P。哪条规则能用 P 得到一个新的事实？',
-        q?'Which rule takes you from Q to R?':'Which rule can use P as its premise?',
+        q?'Which rule takes you from Q to R?':'Which rule has P as its premise?',
         q?'apply h2 at '+q:'apply h1 at '+p);
     }
     if(key==='R') return step(reading,'看两条规则的箭头右边。哪一条能推出 R？要用它，需要先证明什么？',
