@@ -39,7 +39,8 @@ test('unfinished arguments never become placeholders in the real proof',()=>{
 test('composed expressions round-trip through tactic blocks and respect scope and parentheses',()=>{
   for (const [lessonId,pattern,terms,location,expected] of [
     ['0-3','exact {arg}',[{text:'addMem hs ht'}],null,'exact addMem hs ht'],
-    ['0-3','apply {arg}',[{text:'addMem'}],null,'apply addMem'],
+    ['0-3','apply {arg}',[{text:'addMem'}],undefined,'apply addMem'],
+    ['0-3','apply {arg}',[{text:'addMem'}],'⊢','apply addMem'],
     ['1-3','apply {arg}',[{text:'primeFactors'}],'hp','apply primeFactors at hp'],
     ['1-1','rw {arg}',[{text:'foo (g a b)',reverse:true},{text:'h1'}],'hn','rw [← foo (g a b), h1] at hn'],
     ['1-1','use {arg}',[{text:'g a b'}],null,'use (g a b)'],

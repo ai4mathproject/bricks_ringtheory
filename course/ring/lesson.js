@@ -1,4 +1,4 @@
-import {enableApplyAt} from '../../runtime/apply-at.js';
+import {withTacticBricks} from './tactics.js';
 import {enableIntros} from '../../runtime/intros.js';
 import {useTactic} from '../../runtime/use.js';
 import {worldGraph} from './graph.js';
@@ -48,42 +48,30 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
       takeaway:['已完成「'+title+'」。试着合上提示，复述关键推理。','Proof complete. Explain the key step without hints.'],
       binders, prelude, goal, steps, options:paletteOptions}],
   });
-  if (world===1) {
-    enableIntros(level);
-    enableApplyAt(level);
-  }
+  if (world===1) enableIntros(level);
   const courseTitle = 'Ring Theory';
   for (const text of Object.values(level.courseText)) text.courseTitle = courseTitle;
   for (const block of level.blocks) {
     const op = block.code.split(' ')[0];
-    if (block.code==='rw {arg}') block.selectLocation = true;
     if (op==='use') {
       // A witness is always entered by the player. Never seed a menu or a
       // hint from the solution. Keep the input format specific to the lesson.
       if(!definesUse) level.prelude = useTactic+'\n\n'+level.prelude;
-      Object.assign(block,{argumentKind:'witness',args:[],label:'给出',labels:{zh:'给出',en:'Supply'}});
       if (id==='1-1') Object.assign(block,{id:'ring-product-witness',pairInput:true});
       if (id==='1-2') Object.assign(block,{id:'ring-gaussian-coordinate',coordinate:true});
     }
-    if (op==='have') {
-      block.argumentKind='have';
-      block.pairInput=id==='1-1';
-    }
+    if (op==='have' && id==='1-1') block.pairInput=true;
     if (op==='intro') {
-      block.label = '引入';
-      block.labels = {zh:block.label,en:'Introduce'};
-      block.argumentKind = 'name';
       block.args = [...new Set([...steps.filter(s=>s.startsWith('intro ')).map(s=>s.slice(6)),...block.args])];
     }
-    block.label = ({constructor:'拆分目标',by_cases:'按排中律分类',induction:'数学归纳',cases:'拆分条件',clear:'移除已用条件'})[op] ?? block.label;
   }
   // The blank input is shown only on the matching existential goal.
-  const witness=level.blocks.findIndex(b=>b.argumentKind==='witness');
+  const witness=level.blocks.findIndex(b=>b.code==='use {arg}');
   if (witness>0) level.blocks.unshift(...level.blocks.splice(witness,1));
-  return {...level,worldGraph,gameId:'ring',gameTitle:courseTitle,courseTitle,
+  return withTacticBricks({...level,worldGraph,gameId:'ring',gameTitle:courseTitle,courseTitle,
     priorTheorems:rules, librarySource:[prelude,...rules.map(r=>r.name+' · '+r.description)].filter(Boolean).join('\n'),
     guidedPractice:true, teachTactics:world===0, composable:true, createWitnessEditor,
-    guide:makeGuide(id,goal), brickBudget:id==='5-4' ? 50 : 25};
+    guide:makeGuide(id,goal), brickBudget:id==='5-4' ? 50 : 25});
 }
 
 export const induction = `open Lean Lean.Parser.Tactic in

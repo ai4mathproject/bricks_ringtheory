@@ -228,7 +228,8 @@ test('term drawers commit exact, partial apply, scoped rewrites and blank existe
         fact('eq');
         fire(find('.compose-rule .compose-actions button'),'click');
         select('.rewrite-location','hp');
-      } else if(block.applyAt) {
+      } else if(expected==='apply primeFactors at hp') {
+        assert.ok(block.applyAt);
         fact('primeFactors');
         select('.compose-actions select.rewrite-location','hp');
       } else if(block.argumentKind==='witness') {
@@ -238,6 +239,7 @@ test('term drawers commit exact, partial apply, scoped rewrites and blank existe
         input.value='8,5';fire(input,'input');
       } else {
         fact('addMem');
+        if(code.startsWith('apply')) assert.equal(find('.compose-actions select.rewrite-location').value,'⊢');
         assert.equal(editor.node.querySelectorAll('.term-parameter').length,2);
         if(code.startsWith('exact')) {
           assert.ok(find('.compose-step > button').disabled);

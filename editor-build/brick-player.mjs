@@ -145,9 +145,9 @@ export async function playLevel(t,number) {
     assert.equal(calls.at(-1).source.split('\n').at(-1),command);
   }
   async function sequence(steps) {for(const step of steps) await play(step);}
-  async function focusSimp(expression,command) {
+  async function focusSimp(expression,command,location='hp') {
     if(level.isLegacyHint) guide();
-    const span=[...root.querySelectorAll('.simp-subterm')].find(b=>b.textContent===expression);
+    const span=[...root.querySelectorAll('.simp-subterm')].find(b=>b.textContent===expression && b.dataset.simpCommand===command);
     assert.ok(span,'missing clickable expression '+expression);
     const previous=draft().source;
     const panel=palette('simp');

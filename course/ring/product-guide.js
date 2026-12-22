@@ -1,3 +1,4 @@
+import {instruction} from './walkthrough.js';
 export const productDefinitions = [
   ['R','直积环 R','R = ℤ × (ℤ/6ℤ)。元素是数对 (a,b)，第一项是整数，第二项用 0 到 5 表示。零元是 (0,0)。','两个坐标分别运算，只有第二项取模 6。','abbrev R'],
   ['smul','加法倍数 n • x','把 n 个 x 相加。例如 3 • x = x + x + x。','从零元出发，每走一步加一次 x。走 n 步到达 n • x。'],
@@ -140,40 +141,40 @@ export function productHelp(state,language) {
   const key=compact(state.target);
   // Keep the first panel mathematical. Control instructions belong
   // to the separately opened guide, using the student's actual local names.
-  const say=(zh,en)=>language==='zh'?zh:en;
+  const say=instruction(language);
   const guide=(op,command,...steps)=>({op,command,steps});
   const make=(zh,en,example,operation)=>({reason:say(zh,en),example,operation});
   const introduce=(name,proposition,variable=false,shortcut=false)=>{
     const steps=[
-      say('在「策略」里找到「引入」积木，点它右边的下拉框，选 '+name+'。如果已经显示 '+name+'，就不用再选。',
-        'In Tactics, find Introduce. Choose '+name+' in the dropdown next to it. Skip this if it already shows '+name+'.'),
-      say('点一下写着「引入」的积木。「工作区」会多出一步。',
-        'Click the Introduce block itself. A new step appears in the workspace.'),
+      say('在「策略」里找到「{intro}」积木，点它右边的下拉框，选 '+name+'。如果已经显示 '+name+'，就不用再选。',
+        'In Tactics, find {intro}. Choose '+name+' in the dropdown next to it. Skip this if it already shows '+name+'.'),
+      say('点一下写着「{intro}」的积木。「工作区」会多出一步。',
+        'Click the {intro} block itself. A new step appears in the workspace.'),
       variable
         ? say('看「证明状态」里的「'+name+' : Nat」。这表示你刚才引入了一个任意的自然数，名字叫 '+name+'。',
           'Look for '+name+' : Nat in the proof state. You have introduced an arbitrary natural number named '+name+'.')
-        : say('看「证明状态」里的「'+name+' : '+proposition+'」。这次「引入」把箭头左边的条件变成了名叫 '+name+' 的假设。',
+        : say('看「证明状态」里的「'+name+' : '+proposition+'」。这次「{intro}」把箭头左边的条件变成了名叫 '+name+' 的假设。',
           'Look for '+name+' : '+proposition+' in the proof state. The premise to the left of the arrow is now an assumption named '+name+'.'),
     ];
-    if(shortcut) steps[2]+=say('下次想一步引入变量和两个条件，可以改点「全部引入」。',
-      ' To introduce the variable and both premises in one step, click Introduce all instead.');
+    if(shortcut) steps[2]+=say('下次想一步引入变量和两个条件，可以改点「{intros}」。',
+      ' To introduce the variable and both premises in one step, click {intros} instead.');
     return guide('intro','intro '+name,...steps);
   };
   const split=(zh,en)=>make(zh,en,'apply And.intro',guide('constructor','constructor',
-    say('在「策略」里点一下「拆分目标」积木。它会把 ∧ 两边的要求拆开。',
-      'Click Split goal. The symbol ∧ means both parts are required. This creates two goals.'),
+    say('在「策略」里点一下「{constructor}」积木。它会把 ∧ 两边的要求拆开。',
+      'Click {constructor}. The symbol ∧ means both parts are required. This creates two goals.'),
     say('看「证明状态」里的「现在要证」。先完成这一项，系统就会自动切换到下一项。','Complete the current goal first. The next one will appear automatically.')));
   const check=(zh,en,example='decide')=>make(zh,en,example,guide('decide','decide',
-    say('在「策略」里点一下「核对计算」积木。这一步不用填任何框。','Click Check computation. Lean evaluates the concrete numbers in the current goal.'),
-    say('看「证明状态」。如果又出现一个具体的算式，就再点一次「核对计算」。','Check the new goal if one remains. Each click verifies one case.')));
+    say('在「策略」里点一下「{decide}」积木。这一步不用填任何框。','Click {decide}. Lean evaluates the concrete numbers in the current goal.'),
+    say('看「证明状态」。如果又出现一个具体的算式，就再点一次「{decide}」。','Check the new goal if one remains. Each click verifies one case.')));
   const change=(zh,en)=>make(zh,en,undefined,{op:'undo'});
   const give=(which,zh,en)=>make(zh,en,undefined,guide('use',null,
     which==='k'
-      ? say('在「策略」里找到「给出」积木。在「周期 k」框里只填你算出的正整数，不用写 k =。','∃ asks for a value. Type your positive integer into Order k on the Supply block.')
-      : say('在「策略」里找到「给出」积木。在「元素 '+which+'」框填一个数对，格式为 (a,b)。把 a、b 都换成你选的整数。',
+      ? say('在「策略」里找到「{use}」积木。在「周期 k」框里只填你算出的正整数，不用写 k =。','∃ asks for a value. Type your positive integer into Order k on the {use} block.')
+      : say('在「策略」里找到「{use}」积木。在「元素 '+which+'」框填一个数对，格式为 (a,b)。把 a、b 都换成你选的整数。',
         '∃ asks for an element. Enter your pair as (a,b) in Element '+which+', replacing both letters with integers.'),
-    say('填好后点一下「给出」积木。'+(which==='x'?'「证明状态」会显示你选的 x，接着再填 y。':'「证明状态」里会出现用你填的数写出的条件。'),
-      'Then click Supply. '+(which==='x'?'You will choose y separately.':'You still need to verify the conditions.'))));
+    say('填好后点一下「{use}」积木。'+(which==='x'?'「证明状态」会显示你选的 x，接着再填 y。':'「证明状态」里会出现用你填的数写出的条件。'),
+      'Then click {use}. '+(which==='x'?'You will choose y separately.':'You still need to verify the conditions.'))));
   if(key===common) return make(
     '假设存在这样的正整数 n。第一项按整数相加，一个非零整数连续相加 n 次能变成零吗？',
     'Suppose a positive n works for every element. Can n copies of a nonzero integer sum to zero?',
@@ -193,23 +194,23 @@ export function productHelp(state,language) {
   if(key==='False') {
     if(find('0<0')||nameOf('n<n')) return make('一个数不可能严格小于自己，所以这些条件不能同时成立。',
       'No number is strictly less than itself. The assumptions are inconsistent.','contradiction',
-      guide('contradiction','contradiction',say('在「策略」里点一下「推出矛盾」积木。看到「证明状态」切换到第②问，就说明第①问完成了。',
-        'False asks for a contradiction. Click Contradiction to close the first question using the impossible inequality.')));
+      guide('contradiction','contradiction',say('在「策略」里点一下「{contradiction}」积木。看到「证明状态」切换到第②问，就说明第①问完成了。',
+        'False asks for a contradiction. Click {contradiction} to close the first question using the impossible inequality.')));
     if(zero && pos) {
       const command='rw ['+zero+'] at '+pos;
       return make('既然 '+n+' = 0，把正数条件里的 '+n+' 换成 0，会得到什么不等式？',
         'Substitute zero into the positivity assumption. What inequality do you get?',command,
         guide('rw',command,
-          say('在「策略」里点「改写」旁边的等式框。在浮窗里选「'+zero+' : '+n+' → 0」这一行，箭头要朝右。触屏上再点「选用」。',
+          say('在「策略」里点「{rw}」旁边的等式框。在浮窗里选「'+zero+' : '+n+' → 0」这一行，箭头要朝右。触屏上再点「选用」。',
             'Open the rewrite rule picker. Choose '+zero+' in the direction '+n+' to 0. On touch screens, tap Choose.'),
           say('点「作用于」的下拉框，选 '+pos+'。这是要修改的条件。','Set At to '+pos+'. This is the hypothesis to change.'),
-          say('点一下「改写」积木。看「证明状态」里的 '+pos+' 是否变成了 0 < 0。','Click Rewrite and look for '+pos+' : 0 < 0.')));
+          say('点一下「{rw}」积木。看「证明状态」里的 '+pos+' 是否变成了 0 < 0。','Click {rw} and look for '+pos+' : 0 < 0.')));
     }
     if(atPoint) return make('第一项是非零整数。它的 '+n+' 倍等于零，说明 '+n+' 只能是多少？',
       'The first coordinate is nonzero. How many copies could sum to zero?', 'simp at '+atPoint,
       guide('simp','simp at '+atPoint,
-        say('在「策略」里找到「化简」积木，点「作用于」的下拉框，选刚才的 '+atPoint+'。','In Simplify, change At from Goal to '+atPoint+'.'),
-        say('点一下「化简」积木。在「证明状态」里找 '+atPoint+'，它应该变成「'+atPoint+' : '+n+' = 0」。','Click Simplify. Only '+atPoint+' changes. The goal is still False.')));
+        say('在「策略」里找到「{simp}」积木，点「作用于」的下拉框，选刚才的 '+atPoint+'。','In {simp}, change At from Goal to '+atPoint+'.'),
+        say('点一下「{simp}」积木。在「证明状态」里找 '+atPoint+'，它应该变成「'+atPoint+' : '+n+' = 0」。','Click {simp}. Only '+atPoint+' changes. The goal is still False.')));
     if(expanded || all) {
       const fact=all || expanded;
       const suggested=fresh('h',1);
@@ -217,25 +218,25 @@ export function productHelp(state,language) {
         '条件 '+fact+' 对所有数对都成立。选一个第一项非零的数对，看看它能告诉你什么。',
         'The assumption '+fact+' applies to every pair. Choose one with a nonzero first coordinate.',undefined,
         guide('have',null,
-          say('在「策略」里找到「建立中间结论」积木。在下方的「取名」框填新名字，例如 '+suggested+'。','Give the new fact a fresh name such as '+suggested+'.'),
+          say('在「策略」里找到「{have}」积木。在下方的「取名」框填新名字，例如 '+suggested+'。','Give the new fact a fresh name such as '+suggested+'.'),
           say('点「依据」右边的选择框，在浮窗里选假设 '+fact+'。触屏上再点「选用」。','Open Fact and choose '+fact+'. On touch screens, confirm with Choose.'),
           all?say('在新出现的「代入」框里填数对，格式为 (a,b)。把 a、b 换成你选的整数。',
             'Enter your two integers as (a,b) in the new Input field.')
             :say('把两个坐标分别填入「参数 1」和「参数 2」。','Fill Arg 1 and Arg 2 with the two coordinates.'),
-          say('回到输入框上方，点一下「建立中间结论」积木。「证明状态」会多出一条用你取的名字标出的等式。',
-            'Click Establish a fact above the fields. The new equality appears under the name you chose.')));
+          say('回到输入框上方，点一下「{have}」积木。「证明状态」会多出一条用你取的名字标出的等式。',
+            'Click {have} above the fields. The new equality appears under the name you chose.')));
     }
   }
   if(key===n+'=0') {
     if(zero) return make('已有条件直接给出了当前等式。','A local fact already states this equality.','exact '+zero,
-      guide('exact','exact '+zero,say('在「策略」里点「恰好就是」旁边的选择框，选「手动输入参数」。填 '+zero+'，点「确认参数」，再点「恰好就是」积木。','Enter '+zero+' manually in Exact, confirm and click the block.')));
+      guide('exact','exact '+zero,say('在「策略」里点「{exact}」旁边的选择框，选「手动输入参数」。填 '+zero+'，点「确认参数」，再点「{exact}」积木。','Enter '+zero+' manually in {exact}, confirm and click the block.')));
     if(all || expanded || atPoint) return make('把 (1,0) 加若干次，第一项就是相加的次数。','The first coordinate of repeated sums of (1,0) is the count.',
-      'apply firstCoord',guide('apply','apply firstCoord',say('在「策略」里点「应用定理」旁边的选择框，选「手动输入参数」。填 firstCoord，点「确认参数」，再点「应用定理」积木。','Enter firstCoord manually in Apply a theorem, confirm and click the block.')));
+      'apply firstCoord',guide('apply','apply firstCoord',say('在「策略」里点「{apply}」旁边的选择框，选「手动输入参数」。填 firstCoord，点「确认参数」，再点「{apply}」积木。','Enter firstCoord manually in {apply}, confirm and click the block.')));
   }
   if(key===n+'•(1,0)=(0,0)' && (all || expanded || atPoint)) {
     const term=all?all+' (1,0)':expanded?expanded+' 1 0':atPoint;
     return make('全称条件对这个数对也成立。','Apply the universal assumption to this pair.','exact '+term,
-      guide('exact','exact '+term,say('在「策略」里点「恰好就是」旁边的选择框，选「手动输入参数」。填 '+term+'，点「确认参数」，再点「恰好就是」积木。','Enter '+term+' manually in Exact, confirm and click the block.')));
+      guide('exact','exact '+term,say('在「策略」里点「{exact}」旁边的选择框，选「手动输入参数」。填 '+term+'，点「确认参数」，再点「{exact}」积木。','Enter '+term+' manually in {exact}, confirm and click the block.')));
   }
   if(key===period) return give('k','只看第二项。从 0 开始每次加 2，记录除以 6 的余数，直到第一次得到 0。',
     'Start at zero. Add two repeatedly modulo six. When do you first reach zero again?');
@@ -267,9 +268,9 @@ export function productHelp(state,language) {
   const variable=variableStep.exec(key)?.[1];
   if(variable) return make('上下界之间有哪些自然数？对每个可能的步数分别验证。','Which natural numbers lie strictly between the bounds?',
     'interval_cases '+variable,guide('interval_cases','interval_cases '+variable,
-      say('在「策略」里找到「区间枚举」积木。点「变量」的下拉框，选 '+variable+'。如果已经选好了，就不用再选。',
-        'Select '+variable+' under Variable in Enumerate interval. Both strict bounds are required.'),
-      say('点一次「区间枚举」。「证明状态」会列出每个可能步数对应的目标，先做第一项。','Click Enumerate interval and prove each resulting case in turn.')));
+      say('在「策略」里找到「{interval_cases}」积木。点「变量」的下拉框，选 '+variable+'。如果已经选好了，就不用再选。',
+        'Select '+variable+' under Variable in {interval_cases}. Both strict bounds are required.'),
+      say('点一次「{interval_cases}」。「证明状态」会列出每个可能步数对应的目标，先做第一项。','Click {interval_cases} and prove each resulting case in turn.')));
   const step=concreteStep.exec(key)?.[1];
   if(step) {
     if(BigInt(step)*2n%6n===0n) return change('这一步已经回到零，所选的周期过大。','This earlier step also returns to zero. Your proposed order is too large.');

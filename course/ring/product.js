@@ -134,25 +134,13 @@ productLesson.fixtures.valid.push(
 );
 productLesson.fixtures.valid.push(proof.replace(firstPart,'intros').replace('intro j\nintro hj\nintro hjk','intros'));
 const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
-block('constructor').labels={zh:'拆分目标',en:'Split goal'};
-Object.assign(block('interval_cases'),{
-  label:'区间枚举', labels:{zh:'区间枚举',en:'Enumerate interval'}, argumentKind:'interval', args:[],
-});
-Object.assign(block('decide'),{label:'核对计算',labels:{zh:'核对计算',en:'Check computation'}});
 productLesson.tacticSamples = {apply:'apply And.intro',have:'have h1 := h x',rw:'rw [e] at h',simp:'simp at h'};
 productLesson.conclusion = productLesson.courseText.zh.conclusion =
   '第一项在整数中相加，非零整数加任意正整数次都不会变成零。第二项按模 6 相加，(0,2) 的第二项依次为 2、4、0，所以周期是 3。第三问正好用到了这个现象：3 • x = 3 • y 等价于 3 • (x−y) = 0。不同的元素也能有相同的三倍，因此这里不能消去 3。';
 productLesson.courseText.en.conclusion =
   'A nonzero integer cannot return to zero by repeated addition. Modulo 6 the second coordinate of (0,2) runs through 2, 4, 0, so its order is 3. Equal triples mean that 3 • (x−y) = 0. The difference can be nonzero, so we cannot cancel 3.';
-Object.assign(block('contradiction'), {
-  label:'推出矛盾', labels:{zh:'推出矛盾',en:'Contradiction'},
-});
-Object.assign(block('simp'), {
-  code:'simp at {arg}', label:'化简', labels:{zh:'化简',en:'Simplify'},
-  argumentKind:'location',
-  // Keep preset spellings for decoding saved stacks. The live menu comes from Lean.
-  args:['⊢', ...block('simp').args.map(arg=>arg.replace(/^at /u,''))],
-});
+// These terms become selectable only after they occur in the live state.
+block('simp').simpExpressions=['n • (1, 0) = (0, 0)'];
 productLesson.tacticNotes = {
   interval_cases:[
     '选择已有严格上下界的自然数变量。若有 a < j 和 j < b，interval_cases j 会为区间内每个自然数各生成一个目标。每种情形都要单独证明。',
@@ -169,10 +157,6 @@ productLesson.tacticNotes = {
   have:[
     '先取名，再从「依据」选一条已有条件。若条件含有「对任意」，会出现「代入」框。填好后点「建立中间结论」，原条件仍会保留。',
     'Name the result and choose a fact. A universal statement opens input fields. Supply the arguments and click Establish a fact. The original fact is kept.',
-  ],
-  simp:[
-    '选“目标”时，simp 化简当前要证的式子。选一条假设时，simp at 加上它的名字，只化简这一条，其他条件保持不变。',
-    'Choose Goal for simp, or a named hypothesis for simp at that name. Only the selected expression changes.',
   ],
 };
 productLesson.priorTheorems.unshift(...[

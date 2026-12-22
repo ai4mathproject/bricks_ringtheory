@@ -45,12 +45,12 @@ test('1-2 · derive membership from named coordinate equalities, including a wro
   assert.doesNotMatch(p.text(),/给出|rfl|2ℤ|1 = a/u);
   assert.match(p.hint(),/偶数集 2ℤ/);
   assert.match(p.guide(),/1 = r \+ sⅈ/u);
-  assert.match(p.guide(),/展开集合定义/u);
+  assert.match(p.guide(),/展开定义/u);
   await p.play('unfold Gaussian');
   assert.equal(p.target(),'∃ r s, 1 = r + s ⅈ');
   assert.match(p.text(),/两个整数/);
   assert.match(p.hint(),/实轴/);
-  assert.match(p.guide(),/给出整数坐标.*存在/);
+  assert.match(p.guide(),/给出.*存在/);
   assert.match(p.guide(),/实部, 虚部/);
   assert.doesNotMatch(p.guide(),/1, ?0|1，0/);
   await p.play('use 0, 1');
@@ -90,6 +90,37 @@ test('1-2 · derive membership from named coordinate equalities, including a wro
   assert.ok(p.facts().includes('myProduct : '+p.target()));
   await p.play('exact myProduct');
   p.done(12);
+});
+
+test('1-2 · choose a goal, a named fact or one subterm on the same Simplify brick',{timeout:120000},async t=>{
+  const p=await playLevel(t,'1-2');
+  const simp=p.palette('simp');
+  assert.equal(simp.querySelector('.piece-caption').textContent,'化简');
+  const location=()=>simp.querySelector('.simp-location');
+  assert.equal(location().value,'⊢');
+  await p.sequence(['apply subringSubMul','unfold Gaussian','use 1, 0','decide','intros','have h1 := coordSub a b c d']);
+  const before=p.target(), expr='(a + b ⅈ) - (c + d ⅈ)';
+  assert.ok([...location().options].some(o=>o.value==='h1'));
+  assert.ok(![...location().options].some(o=>o.value==='a'),'coordinates are not hypotheses');
+  await p.focusSimp(expr,'conv at h1 in ('+expr+') => simp','h1');
+  assert.equal(p.target(),before);
+  assert.match(p.facts(),/h1 : \(a - c\).* = \(a - c\)/u);
+  await p.undo();
+  await p.play('simp at h1');
+  assert.equal(p.target(),before);
+  assert.match(p.facts(),/h1 : True/u);
+  await p.undo();
+  await p.focusSimp(expr,'conv in ('+expr+') => simp','⊢');
+  assert.ok(p.target().startsWith('(a - c)'));
+  assert.ok(p.facts().includes('h1 : '+expr));
+  await p.undo();
+  await p.sequence(['simp at h1','unfold Gaussian','use (a-c), (b-d)']);
+  assert.match(p.guide(),/「化简」.*「作用于」.*「目标」.*「化简」/u);
+  await p.play('simp');
+  assert.equal(location().value,'⊢');
+  assert.ok(![...location().options].some(o=>o.value==='h1'),'no stale choice in next branch');
+  await p.sequence(['intros','unfold Gaussian','use (a*c-b*d), (a*d+b*c)','simp']);
+  p.done(14);
 });
 
 test('1-3 · rewrite a named hypothesis, recover from a bad target, and handle both factors',{timeout:120000},async t=>{

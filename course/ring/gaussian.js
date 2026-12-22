@@ -190,42 +190,45 @@ gaussian.priorTheorems.push(...[
 function walkthrough(state,goal,facts,{say,standard,click,guide,label}) {
   if(state.example==='unfold Gaussian') {
     const steps=[
-      say('在「策略」里点一下「展开集合定义」积木，不用填数字。','In Tactics, click Unfold membership. No input is required.'),
+      say('在「策略」里点一下「{unfold}」积木，不用填数字。','In Tactics, click {unfold}. No input is required.'),
       say('看「证明状态」里新出现的 ∃。','Look for ∃ in the proof state. ')+say(...state.meaning),
     ];
     if(state.formula) {
       const {key,args}=state.formula;
       let i=1;
       while(facts.has('h'+i)) i++;
-      steps.push(say('另一种做法是先不展开。在「建立中间结论」下取名 h'+i+'，点「依据」选「'+label(key)+'」，按顺序填 '+args.join('、')+'，再点「建立中间结论」积木。',
-        'Alternatively, before unfolding, name a fact h'+i+', select “'+label(key)+'”, enter '+args.join(', ')+' in order and click Establish a fact.'));
+      steps.push(say('另一种做法是先不展开。在「{have}」下取名 h'+i+'，点「依据」选「'+label(key)+'」，按顺序填 '+args.join('、')+'，再点「{have}」积木。',
+        'Alternatively, before unfolding, name a fact h'+i+', select “'+label(key)+'”, enter '+args.join(', ')+' in order and click {have}.'));
     }
     return guide('unfold',state.example,...steps);
   }
   if(state.coordinate) return guide('use',null,
     state.coordinate==='both'?
-      say('在「策略」里找到「给出整数坐标」。在「坐标」框按「实部, 虚部」的顺序填你算出的两个整数或式子，中间用逗号隔开。',
-        'In Tactics, enter your real and imaginary parts in Coordinates on the Supply integer coordinates block. Separate them with a comma.'):
-      say('实部已经填好。在「策略」里找到「给出整数坐标」，在「虚部」框只填你算出的虚部。',
-        'The real part is set. Enter just the imaginary part under Supply integer coordinates.'),
-    say('点一下「给出整数坐标」积木。∃ 表示存在，给出一组整数后，接下来要核对它们是否满足等式。',
-      'Click Supply integer coordinates. To prove existence, it remains to check the equation for your chosen integers.'));
-  if(state.example==='decide') return click('decide','计算数对是否相等','Check the pair',
+      say('在「策略」里找到「{use}」。在「坐标」框按「实部, 虚部」的顺序填你算出的两个整数或式子，中间用逗号隔开。',
+        'In Tactics, enter your real and imaginary parts in Coordinates on the {use} block. Separate them with a comma.'):
+      say('实部已经填好。在「策略」里找到「{use}」，在「虚部」框只填你算出的虚部。',
+        'The real part is set. Enter just the imaginary part under {use}.'),
+    say('点一下「{use}」积木。∃ 表示存在，给出一组整数后，接下来要核对它们是否满足等式。',
+      'Click {use}. To prove existence, it remains to check the equation for your chosen integers.'));
+  if(state.example==='decide') return click('decide',
     say('这里不用输入参数。两个坐标都相同就会进入下一项。','No input is needed. Equal pairs close this goal.'));
-  if(state.example==='simp') return click('simp','化简坐标式','Simplify coordinates',
+  if(state.example==='simp') return guide('simp','simp',
+    say('在「策略」里找到「{simp}」积木。点「作用于」的下拉框，选「目标」，再点一下「{simp}」。',
+      'Find {simp} in Tactics. Set At to Goal, then click {simp}.'),
+    say('要只化简一条条件，就在「作用于」里选它的名字。只算某一处时，先点「证明状态」里带下划线的式子。','To simplify a hypothesis, select its name instead. For one expression, click its underlined occurrence first.'),
     say('系统会按复数运算公式核对坐标。如果还剩等式，比较左右两边的实部和虚部，检查符号和顺序。',
       'If an equation remains, check the sign and order of the terms in each coordinate.'));
-  if(state.example==='rfl') return click('rfl','按定义相等','Equal by definition',
+  if(state.example==='rfl') return click('rfl',
     say('如果两边展开后相同，这个目标就完成了。','This closes the goal if both sides agree by definition.'));
   if(state.known) return guide('assumption','assumption',
-    say('在「策略」里点「自动匹配假设」积木，系统会找到 '+state.known+'。','Click Match assumption in Tactics to use '+state.known+'.'),
-    say('也可以在「指定依据」旁选 '+state.known+'，再点「指定依据」积木。','Alternatively, choose '+state.known+' beside Specify proof and click that block.'));
+    say('在「策略」里点「{assumption}」积木，系统会找到 '+state.known+'。','Click {assumption} in Tactics to use '+state.known+'.'),
+    say('也可以在「{exact}」旁选 '+state.known+'，再点「{exact}」积木。','Alternatively, choose '+state.known+' beside {exact} and click that block.'));
   return standard(state.example) ?? {op:'undo'};
 }
 prepare(gaussian,{
   walkthrough,
   setup:['C','plane','laws','Sub C','Mul C','OfNat C 0','OfNat C 1'],goals:[['subring',gaussian.statement]],read,rules,rewrites,
-  explain:row=>/ : (?:Int|ℤ)$/u.test(row)?'任取的整数坐标':
+  explain:row=>row.endsWith(' : True')?'化简后这条条件恒成立':/ : (?:Int|ℤ)$/u.test(row)?'任取的整数坐标':
     row.endsWith(memberSuffix)?'这个数属于高斯整数环':
     row.includes(' = ') && row.includes('ⅈ')?'已知的整数坐标等式':'',
   en:[
@@ -237,23 +240,14 @@ prepare(gaussian,{
     'The difference has coordinates (a−c,b−d) and the product has coordinates (ac−bd,ad+bc). Subtraction gives inverses and sums. The ring laws are inherited from ℂ.'],
 });
 tests.attach(gaussian,'subringSubMul');
-const names={
-  'unfold {arg}':['展开集合定义','Unfold membership'],
-  'use {arg}':['给出整数坐标','Supply integer coordinates'],
-  decide:['计算数对是否相等','Check the pair'],
-  simp:['化简坐标式','Simplify coordinates'],
-  rfl:['按定义相等','Equal by definition'],
-};
-for(const block of gaussian.blocks) {
-  const title=names[block.code];
-  if(!title) continue;
-  block.label=title[0];
-  block.labels={zh:title[0],en:title[1]};
-  if(block.code==='unfold {arg}') {
-    block.code='unfold Gaussian';
-    delete block.args;
-  }
-}
+const unfold=gaussian.blocks.find(b=>b.code==='unfold {arg}');
+unfold.code='unfold Gaussian';
+delete unfold.args;
+// Offer the standard coordinate formulas for single-site simplification.
+const z='(a + b ⅈ)',w='(c + d ⅈ)';
+gaussian.blocks.find(b=>b.argumentKind==='location').simpExpressions=[
+  z+' + '+w,z+' - '+w,z+' * '+w,'-'+z,
+];
 // Put the definition before the witness editor, while allowing experienced
 // players to give the two witnesses directly at a membership goal.
 gaussian.blocks.unshift(...gaussian.blocks.splice(gaussian.blocks.findIndex(b=>b.code==='unfold Gaussian'),1));
@@ -264,11 +258,10 @@ gaussian.blocks.find(b=>b.argumentKind==='have').bookFacts=Object.keys(formulas)
 gaussian.blocks.find(b=>b.code==='exact {arg}').args=Object.entries(formulas)
   .map(([name,type])=>name+' _'.repeat(slotParams(name,type).length));
 gaussian.tacticSamples.use='use w';
-gaussian.tacticNotes={
+gaussian.tacticNotes={...gaussian.tacticNotes,
   unfold:['展开 ℤ[ⅈ] 的集合定义。z ∈ ℤ[ⅈ] 的意思是存在整数 r、s，使 z = r + sⅈ。','Unfold membership to see the two integers required by the definition.'],
   use:['存在量词 ∃ 要求给出一组满足条件的数。use r, s 选定实部和虚部，等式还需要验证。若两边都已经写成坐标，就直接比较数对。','Supply two integers for the existential goal. An equality remains to check, in coordinates when both sides have them.'],
   decide:['逐项比较两个具体的整数数对。含任意变量的坐标公式还需要代数运算。','Compare two concrete integer pairs, coordinate by coordinate.'],
-  simp:['按复数运算公式化简等式，核对你给出的坐标。','Simplify with the arithmetic of complex numbers to check the proposed coordinates.'],
 };
 gaussian.priorTheorems.push({name:'Eq.symm',signature:'Eq.symm : x = y → y = x',
   declaration:'Eq.symm : x = y → y = x',description:'交换一个等式的两端。',descriptionLang:'zh'});

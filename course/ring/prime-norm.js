@@ -60,13 +60,9 @@ norm.prelude+=`
 @[local simp] private theorem computeOne : N 1 = 1 := rfl
 attribute [local simp] zero_not_prime one_not_prime`;
 norm.theoremHeader+='\n  refine ⟨?nonzero, ?nonunit, ?factors⟩';
-norm.blocks=norm.blocks.filter(b=>!b.code.startsWith('conv '));
-Object.assign(norm.blocks.find(b=>b.code==='simp'),{
-  code:'simp at {arg}',label:'化简',labels:{zh:'化简',en:'Simplify'},
-  argumentKind:'location',args:['⊢'],simpExpressions:['N 0','N 1'],
-});
+norm.blocks.find(b=>b.argumentKind==='location').simpExpressions=['N 0','N 1'];
 norm.blocks.find(b=>b.argumentKind==='have').bookFacts=['zero_not_prime','one_not_prime','primeFactors'];
-norm.tacticNotes={apply:[
+norm.tacticNotes={...norm.tacticNotes,apply:[
   '选「目标」时，apply 把结论拆成要证明的前提。选假设时，apply f at h 用 f h 的结论替换原来的 h，目标保持不变。',
   'At the goal, apply works backwards to the premises. At a hypothesis, apply f at h replaces h with the result of f h and leaves the goal unchanged.',
 ],have:[
@@ -75,9 +71,6 @@ norm.tacticNotes={apply:[
 ],contradiction:[
   '若条件中同时有 P 和 ¬P，contradiction 会结束这一分支。若否定只在定理栏中，先用 have 把它引入当前分支。',
   'Use contradiction when both P and its negation are in the local context. You can bring a book theorem into that context with have.',
-],simp:[
-  '点选证明状态中带下划线的式子，再点「化简」，只计算所选位置。也可在「作用于」中选择整个目标或假设。若化简发现假设不可能成立，当前分支就结束。',
-  'Select an underlined expression, then Simplify to compute just that occurrence. You may also simplify a whole goal or assumption. A contradictory assumption closes the branch.',
 ]};
 const explicitContradictions=norm.fixtures.valid[0];
 const backwards=explicitContradictions.replace('apply primeFactors at hp\nrw [← normUnit] at hp\nrw [← normUnit] at hp\nassumption',
@@ -183,27 +176,27 @@ function walkthrough(state,goal,facts,{say,standard,guide,label,tap}) {
   if(state.nonprime) {
     const {name,rule,n}=state.nonprime;
     return guide('have',cmd,
-      say('在「策略」里找到「建立中间结论」积木，在下方的「取名」框填一个新名字，例如 '+name+'。',
-        'Find Establish a fact in Tactics. Enter a fresh name such as '+name+' in Name.'),
+      say('在「策略」里找到「{have}」积木，在下方的「取名」框填一个新名字，例如 '+name+'。',
+        'Find {have} in Tactics. Enter a fresh name such as '+name+' in Name.'),
       say('点「依据」右边的选择框，选「'+label(rule)+'」。'+tap+'这条定理不用填参数。',
         'Open Fact and select “'+label(rule)+'”. '+tap+' No inputs are needed.'),
-      say('点上方的「建立中间结论」积木。「证明状态」里会多出一条条件，说明 '+n+' 不是素数。',
-        'Click Establish a fact. You should see a new fact saying '+n+' is not prime.'),
-      say('也可以在「应用定理」旁选同一条定理，把「作用于」设为「目标」。先点「应用定理」，再点「自动匹配假设」。想直接化简时，在「作用于」里选整条 hp，再点「化简」。',
-        'Alternatively apply the same theorem to Goal, then click Match assumption. Simplifying all of hp also works.'));
+      say('点上方的「{have}」积木。「证明状态」里会多出一条条件，说明 '+n+' 不是素数。',
+        'Click {have}. You should see a new fact saying '+n+' is not prime.'),
+      say('也可以在「{apply}」旁选同一条定理，把「作用于」设为「目标」。先点「{apply}」，再点「{assumption}」。想直接化简时，在「作用于」里选整条 hp，再点「{simp}」。',
+        'Alternatively apply the same theorem to Goal, then click {assumption}. Simplifying all of hp also works.'));
   }
   if(cmd==='conv at hp in (N 0) => simp') return guide('simp',cmd,
     say('在「证明状态」找到 hp 那一行，点带下划线的「N 0」。','In the proof state, click the underlined N 0 in hp.'),
-    say('在「策略」里找到「化简」。确认「作用于」显示「hp · N 0」，再点「化简」积木。',
-      'Under Simplify in Tactics, check that At reads “hp · N 0”, then click Simplify.'),
+    say('在「策略」里找到「{simp}」。确认「作用于」显示「hp · N 0」，再点「{simp}」积木。',
+      'Under {simp} in Tactics, check that At reads “hp · N 0”, then click {simp}.'),
     say('看 hp 是否变成「prime 0」。如果选错了，再点一次带下划线的式子可以取消选择。',
       'Look for prime 0 in hp. Clicking an underlined expression again clears the selection.'));
   const action=standard(cmd);
   if(!action) return {op:'undo'};
   if(cmd==='intro hz' || cmd==='intro hu') {
     const zero=cmd==='intro hz';
-    action.steps[1]=say('点一下「引入」积木。在「证明状态」确认多出了假设「'+(zero?'hz : z = 0':'hu : unit z')+'」。目标变成 False，接下来要找矛盾。',
-      'Click Introduce. Check the new assumption '+(zero?'hz : z = 0':'hu : unit z')+'. The new goal False asks for a contradiction.');
+    action.steps[1]=say('点一下「{intro}」积木。在「证明状态」确认多出了假设「'+(zero?'hz : z = 0':'hu : unit z')+'」。目标变成 False，接下来要找矛盾。',
+      'Click {intro}. Check the new assumption '+(zero?'hz : z = 0':'hu : unit z')+'. The new goal False asks for a contradiction.');
   }
   if(cmd==='apply primeFactors at hp') {
     action.steps[2]=say('看 hp，新的条件是两个范数至少有一个等于 1。「现在要证」仍然是两个因子至少有一个可逆。',
@@ -211,11 +204,11 @@ function walkthrough(state,goal,facts,{say,standard,guide,label,tap}) {
   }
   if(cmd==='rw [← normUnit] at hp') {
     action.steps[2]=facts.get('hp')?.includes('unit ')?
-      say('上次已经改好了一边。这一次改另一边，看看 hp 是否与目标完全相同。','Rewrite the remaining side and check that hp matches the goal.'):
+      say('上次已经改好了一边。这一次改另一边，看看 hp 是否与目标完全相同。','{rw} the remaining side and check that hp matches the goal.'):
       say('这一步只改 ∨ 的一边。另一边仍有范数时，在下一步重复同样的操作。','Only one side of ∨ changes. Repeat for the other side if it still contains a norm.');
   }
   if(cmd==='assumption' && goal.startsWith('prime ')) {
-    action.steps.push(say('也可以点「指定依据」旁的选择框，选 hp，再点「指定依据」积木。','Or select hp next to Specify proof and click that block.'));
+    action.steps.push(say('也可以点「{exact}」旁的选择框，选 hp，再点「{exact}」积木。','Or select hp next to {exact} and click that block.'));
   }
   return action;
 }

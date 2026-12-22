@@ -165,13 +165,13 @@ test('1-2 explains whose identity 1 is, then why membership needs a proof, befor
   assert.match(gaussian.guide.describe(target).text,/复数环的乘法单位元 1/);
   assert.equal(hints.length,1);
   assert.match(hints[0].text,/2ℤ.*不含 1/);
-  assert.doesNotMatch(hints[0].text,/展开集合定义|策略|1 = r/);
-  assert.match(hints[0].operation.steps.join(' '),/策略.*展开集合定义.*1 = r \+ sⅈ/u);
+  assert.doesNotMatch(hints[0].text,/展开定义|策略|1 = r/);
+  assert.match(hints[0].operation.steps.join(' '),/策略.*展开定义.*1 = r \+ sⅈ/u);
   assert.equal(hints[0].operation.op,'unfold');
   assert.doesNotMatch(hints.map(h=>h.text).join(' '),/1, ?0|coordOne|rfl/u);
   const opened=gaussian.stepHelp({target:'∃ r s, 1 = r + s ⅈ',context:[]},'zh');
   assert.match(opened.reason,/实轴/);
-  assert.match(opened.operation.steps.join(' '),/给出整数坐标.*实部, 虚部.*存在/);
+  assert.match(opened.operation.steps.join(' '),/给出.*实部, 虚部.*存在/);
   assert.equal(opened.operation.op,'use');
   assert.equal(gaussian.stepHelp({target:'(1, 0) = (1, 0)',context:[]},'zh').example,'decide');
   assert.doesNotMatch(JSON.stringify([gaussian.blocks,gaussian.priorTheorems,gaussian.prelude]),/coordOne|coordZero/);

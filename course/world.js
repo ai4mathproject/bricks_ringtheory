@@ -1,13 +1,5 @@
 import { theoremBinders } from '../ui/theorem-binders.js';
 
-const labels = {
-  apply: '应用定理', cases: '分情况', constructor: '构造目标', decide: '用判定算法',
-  left: '选择左侧', right: '选择右侧', exact: '恰好就是', have: '建立中间结论', intro: '引入假设', obtain: '提取见证',
-  refine: '搭建证明项', rfl: '自反', rw: '改写', simp: '化简', symm: '对称',
-  change: '展开目标', show: '展开目标', funext: '逐点证明', omega: '整数推理',
-  rcases: '拆开条件', use: '给出见证', subst: '代入等式',
-};
-
 function palette(steps, options = {}) {
   const commands = new Set(steps);
   for (const [op, args] of Object.entries(options)) {
@@ -21,7 +13,7 @@ function palette(steps, options = {}) {
     const argument = rest.join(' ');
     const code = argument ? op + ' {arg}' : op;
     if (!blocks.has(code)) blocks.set(code, {
-      id: 'algebra-' + op + (argument ? '-arg' : ''), label: labels[op] ?? op, code,
+      id: 'algebra-' + op + (argument ? '-arg' : ''), code,
       ...(argument ? {args: []} : {}),
     });
     if (argument) blocks.get(code).args.push(argument);

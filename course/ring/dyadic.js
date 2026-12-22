@@ -197,28 +197,28 @@ function walkthrough(state,goal,facts,{say,guide,standard,click,label}) {
     // Correct the earlier choice before advising a second input.
     if(/=D\(a-b\)|D0l≠0/u.test(goal.replaceAll(' ',''))) return {op:'undo'};
     const next=guide('use',null,
-      say('在「策略」里找到「给出」积木。确认输入框旁写的是「'+field.caption+'」。',
-        'In Tactics, find Supply. Check that the field is labelled “'+field.caption+'”.'),
+      say('在「策略」里找到「{use}」积木。确认输入框旁写的是「'+field.caption+'」。',
+        'In Tactics, find {use}. Check that the field is labelled “'+field.caption+'”.'),
       field.numerator?
-        say('只填你算出的整数分子或分子表达式，不用写分数线。再点一下「给出」积木。','Enter just the integer numerator or its expression, without a fraction bar. Then click Supply.'):
-        say('只填 2 上面的指数，可以是非负整数或式子。不要把整个分母填进去。填好点「给出」积木。','Enter only the exponent of 2, as a natural number or expression. Leave out the base and click Supply.'),
+        say('只填你算出的整数分子或分子表达式，不用写分数线。再点一下「{use}」积木。','Enter just the integer numerator or its expression, without a fraction bar. Then click {use}.'):
+        say('只填 2 上面的指数，可以是非负整数或式子。不要把整个分母填进去。填好点「{use}」积木。','Enter only the exponent of 2, as a natural number or expression. Leave out the base and click {use}.'),
       field.numerator?
-        say('下一步仍用「给出」，但输入框会换成指数。','The next Supply field asks for the exponent.'):
+        say('下一步仍用「{use}」，但输入框会换成指数。','The next {use} field asks for the exponent.'):
         field.part==='x'?
           say('x 已经填完。接下来的输入框会改为 y 的分子。','This finishes x. Next supply the numerator of y.'):
           say('看「证明状态」里刚写出的分数，核对分子和指数。','Check the proposed fraction in the proof state.'));
     if(state.label===zero && field.numerator)
-      next.steps.push(say('也可以直接在「应用定理」里选「零属于 S」，把「作用于」设为「目标」，点「应用定理」积木。','Alternatively, choose zeroMem in Apply a theorem, set At to Goal and click the block.'));
+      next.steps.push(say('也可以直接在「{apply}」里选「零属于 S」，把「作用于」设为「目标」，点「{apply}」积木。','Alternatively, choose zeroMem in {apply}, set At to Goal and click the block.'));
     return next;
   }
-  if(cmd==='decide') return click('decide','用判定算法','Decide',
+  if(cmd==='decide') return click('decide',
     say('这一步不用填数字。系统会比较等号两边的值，等式成立就进入下一项。','The two numbers are checked automatically. No input is needed.'));
-  if(cmd==='rfl') return click('rfl','自反','Reflexivity',
+  if(cmd==='rfl') return click('rfl',
     say('两边已经是同一个商。这一步完成后查看是否还有目标。','Both sides are the same quotient. Check whether any goals remain.'));
   if(cmd==='intros' && /^∀ \(a b : Int\), Z b ≠ 0/u.test(goal)) {
     const next=standard(cmd);
     next.steps[1]=say('在「证明状态」里找到 a、b 和分母非零的条件。接下来分别给出 x 和 y 的分子、指数。','Look for a, b and the nonzero denominator condition. Each of x and y needs a numerator and an exponent.');
-    next.steps.push(say('也可以先不引入，在「应用定理」里选「'+label('viaIntegers')+'」，作用于「目标」，点「应用定理」积木。这样只需证明每个整数都在 S 中。','Alternatively, before introducing variables, select viaIntegers and apply it to Goal to reduce the proof to integer membership.'));
+    next.steps.push(say('也可以先不引入，在「{apply}」里选「'+label('viaIntegers')+'」，作用于「目标」，点「{apply}」积木。这样只需证明每个整数都在 S 中。','Alternatively, before introducing variables, select viaIntegers and apply it to Goal to reduce the proof to integer membership.'));
     return next;
   }
   const action=standard(cmd);
@@ -255,7 +255,6 @@ prepare(dyadic,{
     'Denominators stay powers of two. The equation 3m = 2ᵏ is impossible, but all integers belong to S. Every rational number is a quotient of two elements of S, so the image is ℚ.'],
 });
 tests.attach(dyadic,'subringSubMul');
-dyadic.blocks.find(b=>b.code==='constructor').labels={zh:'拆分目标',en:'Split goal'};
 // Match only recognized prefixes of the former fixed stack. Free-form work
 // does not get discarded, and a partial stack never gains an unsolved witness.
 const oldSteps=[

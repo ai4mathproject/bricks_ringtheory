@@ -16,24 +16,15 @@ export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclu
   level.simpleByDefault=true;
   level.ruleLabels=rules;
   level.rewriteLabels=rewrites;
-  level.tacticSamples={apply:'apply h',exact:'exact h',intro:'intro x',rw:'rw [e]',have:'have hx := h x'};
+  level.tacticSamples={...level.tacticSamples,apply:'apply h',exact:'exact h',intro:'intro x',rw:'rw [e]',have:'have hx := h x'};
   level.initialGoals=goals.map(([name,target,more=[]])=>({
     id:name,name,target,context:[...level.context,...more],
   }));
   const block=op=>level.blocks.find(b=>b.code===op+' {arg}');
   // No arguments from a specific proof branch should be offered elsewhere.
   block('have').args=[];
-  block('apply').args=[...new Set(block('apply').args.map(s=>s.split(' at ')[0]))];
   block('exact').args=block('exact').args.filter(n=>book.includes(n));
-  block('exact').liveFacts=true;
   block('rw').args=Object.keys(rewrites).map(key=>'['+key+']');
-  for(const b of level.blocks) {
-    const label={assumption:'自动匹配假设',contradiction:'推出矛盾',exact:'指定依据'}[b.code.split(' ')[0]];
-    if(typeof label==='string') {
-      b.label=label;
-      b.labels={zh:label,en:{assumption:'Match assumption',contradiction:'Contradiction',exact:'Specify proof'}[b.code.split(' ')[0]]};
-    }
-  }
   const original=level.guide.explainBinding;
   level.guide.explainBinding=row=>explain(row) || original(row);
   level.guide.describe=(target,context='')=>{
