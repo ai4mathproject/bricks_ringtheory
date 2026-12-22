@@ -12,20 +12,36 @@ function read(number,target,context,spec) {
   const step=(text,zh,en,command,label='当前目标')=>({text,zh,en,command,label});
   const invalid=()=>step('核对所选的数能否使等式成立。','比较等号两边的值。若不相等，回想一下刚才选的数。',
     'Check the proposed number against both sides of the equation.','undo');
-  if(spec.logic && ['P','Q','R'].includes(key)) {
-    // A learner may instead work forwards, changing hp while keeping the goal.
+  if(spec.logic && /^[PQR](?:→[PQR])*$/u.test(key)) {
+    const forward=spec.logic==='forward';
+    const chain=forward || spec.logic==='backward';
+    if(key.includes('→')) {
+      const first=key[0];
+      const preferred=first==='P'?'hp':'hq';
+      const name=facts.has(preferred)?'h':preferred;
+      return step('假设 '+first+' 成立，证明 '+key.slice(2).split('→').join(' → ')+'。',
+        first==='P'?'箭头左边的 P 是可以暂时假设的条件。怎样给这条条件一个名字？':'先前的条件仍然有效。现在还有哪个前提可以假设？',
+        'Assume the premise '+first+' and give its proof a name.','intro '+name);
+    }
+    const reading=chain?{P:'在例子中，要证这个四边形是正方形。',Q:'在例子中，要证这个四边形是矩形。',R:'在例子中，要证这个四边形的两条对角线等长。'}[key]:'证明命题 '+key+'。';
     const proof=find(key);
-    const reading={P:'在例子中，要证这个四边形是正方形。',Q:'在例子中，要证这个四边形是矩形。',R:'在例子中，要证这个四边形的两条对角线等长。'}[key];
-    if(proof) return step(reading,'哪条已知条件本身就说明 '+key+' 成立，不需要再证明别的前提？',
-      'Which fact already proves '+key+' without requiring another premise?','apply '+proof);
+    if(proof) return step(reading,'哪条条件本身就说明 '+key+' 成立？比较每个名字右边的命题和当前目标。',
+      'Which hypothesis already proves '+key+'? Compare each fact with the current goal.',
+      forward || spec.logic==='weaken'?'assumption':'exact '+proof);
+    if(forward && key==='R') {
+      const q=find('Q'), p=find('P');
+      if(q || p) return step(reading,q?'现在已知 Q。哪条规则能把它变成 R 的证明？':'已知 P。哪条规则能用 P 得到一个新的事实？',
+        q?'Which rule takes you from Q to R?':'Which rule can use P as its premise?',
+        q?'apply h2 at '+q:'apply h1 at '+p);
+    }
     if(key==='R') return step(reading,'看两条规则的箭头右边。哪一条能推出 R？要用它，需要先证明什么？',
       'Which rule concludes R? What premise does it need?','apply h2');
     if(key==='Q') return step(reading,'哪条规则能推出 Q？看看它的前提是否已经给出。',
       'Which rule concludes Q? Is its premise already available?','apply h1');
-    return step(reading,'看看哪一步改变了原先证明 P 的条件。','Which step changed the original proof of P?','undo');
+    return step(reading,'回看哪一步改变了证明 P 的条件。','Which step changed the original proof of P?','undo');
   }
   if(!/[=≠∀∃<≤]/u.test(key) && !['False','Even4'].includes(key)) return null;
-  if(number>15) return practiceStep(spec.practice??spec.unlock,{key,step,find,facts,invalid});
+  if(number>17) return practiceStep(spec.practice??spec.unlock,{key,step,find,facts,invalid});
   switch(number) {
     case 1: return step('证明一个数等于它自己。','从左到右逐项比较等号两边，需要知道 n 的值吗？','Do you need to know n if both sides are identical?','rfl');
     case 2: return step('核对左边的和与右边的数。','先算出左边的和。两个式子算完后是否相同？','Evaluate the sum. Do the results match?','rfl');
@@ -66,26 +82,23 @@ function read(number,target,context,spec) {
       return step('比较等号两边的式子。','回看上一步，能否保留两个和相等的条件，再去改写结论？',
         'Keep the equality of the two sums available as you work on the conclusion.','undo');
     }
-    case 9:
-      if(find('b=2')) return step('证明 b 和 2 各加 1 后相等。','现在已经知道 b 的值。','Use the new equality for b.','rw ['+find('b=2')+']');
-      return step('从关于 a 的已知条件得到关于 b 的结论。','h1 正好满足 h2 的前提，两条条件合起来能推出什么？','The premise of h2 is h1. What follows?','apply h2 at h1');
-    case 10:
+    case 12:
       if(key.startsWith('∃')) return step('找一个自然数，加 1 后是 4。','在数轴上，哪个数往右走一步到 4？','Which number lies one step before 4?','use');
       if(/^\d+\+1=4$/u.test(key) && key!=='3+1=4') return invalid();
       return step('验证你给出的自然数满足等式。','算出左边，再比较两个结果。','Evaluate the left side and compare.','rfl');
-    case 11:
+    case 13:
       if(key.startsWith('∀')) return step('对任意 n，证明存在满足条件的 k。','先考虑一个任意的自然数，再选加数。','Take an arbitrary natural number before choosing the addend.','intro n');
       if(key.startsWith('∃')) return step('选一个加数，使原来的数不变。','哪一个自然数加到任何数上，都不会改变它？','Which addend leaves every number unchanged?','use');
       if(/\+[1-9]\d*=/u.test(key)) return invalid();
       return step('验证加法结果没有变化。','右边的加数是零时，和等于原来的数。','Compare the sum with the original number.','rfl');
-    case 12:
+    case 14:
       if(facts.has('h')) return step('证明 n 不等于零。','条件 h 保证存在一个自然数，知道它与 n 的关系就够了。','Use the number and the equality supplied by h.','obtain h');
       if(key==='n≠0') {
         const proof=[...facts].find(([,value])=>value.startsWith('n = '))?.[0];
         return step('证明 n 不可能是零。','把 n 写成一个自然数加 1。','Express n as a natural number plus one.','rw ['+proof+']');
       }
       return step('证明自然数加 1 不可能是零。','即使从最小的自然数开始，加 1 也会大于零。','Even the smallest natural number becomes positive after adding one.','simp');
-    case 13:
+    case 15:
       if(facts.has('h1')) return step('找出从 x 到 z 的总增量。','先看从 x 到 y 的第一段。已知它存在，可以给它取一个名字。','Start with the increment from x to y.','obtain h1');
       if(facts.has('h2')) return step('还需要从 y 到 z 的增量。','第二条存在性条件给出剩下的一段。','Use the second existence claim.','obtain h2');
       if(key.startsWith('∃')) return step('把两段的增量合成一个自然数。','先增加 a，再增加 b，一共增加了多少？','How much do two successive increments add up to?','use');
@@ -93,9 +106,9 @@ function read(number,target,context,spec) {
       if(key==='x+a+b=z') return step('先核对从 x 到 y 的一段。','在条件中找 x + a 等于哪个数。','Look for the value of x + a.','rw [ha]');
       if(key==='y+b=z') return step('核对从 y 到 z 的一段。','剩下的等式正是第二段的条件。','The second equality matches this goal.','rw [hb]');
       return invalid();
-    case 14:
-    case 15: {
-      const count=number===15;
+    case 16:
+    case 17: {
+      const count=number===17;
       if(facts.has('n')) return step(count?'证明走 n 步后的读数是 n。':'证明对每个自然数 n 都有 0 + n = n。',
         '从 0 开始。如果结论对某一步成立，能否推出它对下一步也成立？','Start at zero and consider how the claim passes to the next number.','induction');
       if(!facts.has('ih')) return step(count?'核对第 0 步的读数。':'证明 0 + 0 = 0。',count?'初始读数已经给出。':'这是一个具体的加法等式。',
@@ -111,7 +124,7 @@ function read(number,target,context,spec) {
 function explanation(row) {
   const [name,...rest]=row.split(' : ');
   const type=rest.join(' : ');
-  if(type==='Prop') return name.split(' ').join('、')+' 各表示一个命题';
+  if(type==='Prop') return name.includes(' ')?name.split(' ').join('、')+' 各表示一个命题':name+' 是一个命题';
   if(['P','Q','R'].includes(type)) return '已知 '+type+' 成立';
   if(type==='P → Q') return '如果 P 成立，那么 Q 成立';
   if(type==='Q → R') return '如果 Q 成立，那么 R 成立';
@@ -196,16 +209,26 @@ export function teach(level,number,spec) {
         say('点一下「{simp}」积木。','Click {simp}. ')+(number===6?say('检查 h 是否变成 n = m，目标保持不变。','Check that h becomes n = m and the goal stays unchanged.'):say('看「证明状态」里是否还有目标。','Check whether any goals remain.')));
     }
     if(spec.logic && command.startsWith('apply ')) {
-      const name=command.slice(6);
+      const [name,at]=command.slice(6).split(' at ');
       const type=bindings(context).get(name) ?? bindings(level.context).get(name);
-      const next=type?.includes(' → ') && type.split(' → ')[0];
+      const [from,to]=type.split(' → ');
+      const dest=at || say('目标','Goal');
       operation=guide('apply',command,
         say('在「策略」里找到「{apply}」积木，点旁边的依据选择框。在浮窗里选「'+name+'」，核对 '+name+' : '+type+'。触屏上再点「选用」。',
           'In Tactics, open the picker beside {apply}. Choose '+name+' and check '+name+' : '+type+'. On a touchscreen, tap Choose.'),
-        say('把「作用于」设为「目标」，再点一下「{apply}」积木。','Set At to Goal and click {apply}.'),
-        next?say('看「现在要证」，目标从 '+target+' 变成了 '+next+'。上面的条件没有改变。',
-          'The goal changes from '+target+' to '+next+'. The hypotheses stay the same.'):
-          say(name+' 已经证明了 '+target+'，所以这一步不会产生新目标。',name+' proves '+target+' directly. No further goals remain.'));
+        say('把「作用于」设为「'+dest+'」，再点一下「{apply}」积木。','Set At to '+dest+' and click {apply}.'),
+        at?say('看「证明状态」中 '+at+' 那一行，条件从 '+from+' 变成了 '+to+'，目标仍是 '+target+'。',
+          'Look at '+at+'. The fact changes from '+from+' to '+to+', while the goal stays '+target+'.'):
+          say('看「现在要证」，目标从 '+target+' 变成了 '+from+'。上面的条件没有改变。',
+            'The goal changes from '+target+' to '+from+'. The hypotheses stay the same.'));
+    }
+    if(spec.logic && command.startsWith('exact ')) {
+      const name=command.slice(6);
+      operation=guide('exact',command,
+        say('在「策略」里找到「{exact}」积木，点旁边的选择框。在浮窗中选「'+name+'」，核对 '+name+' : '+target+'。触屏上再点「选用」。',
+          'Open the picker beside {exact} in Tactics. Choose '+name+' and check '+name+' : '+target+'. On touchscreens, tap Choose.'),
+        say('点一下「{exact}」积木。'+name+' 已经证明了 '+target+'，所以这个目标就完成了。',
+          'Click {exact}. The proof '+name+' establishes '+target+' directly.'));
     }
     if(number===7) {
       if(command.startsWith('intro ')) {

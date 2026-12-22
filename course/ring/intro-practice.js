@@ -1,19 +1,6 @@
-// Short natural-number exercises for the rest of the World 1 toolbox.
-// Append these after the original sequence so saved level numbers stay valid.
+// Follow the core sequence with short exercises using the remaining World 1 tactics.
 export const practice=[
   {
-    unlock:'exact',title:['指定一条已知条件','Cite a fact'],
-    concept:['条件的名字','h1 : n = 2 表示有一条叫 h1 的已知等式。','Named facts','h1 : n = 2 names a proof of this equality.'],
-    example:'例如已知 hx : x = 1，目标也是 x = 1，就可以直接引用 hx。',
-    task:['已知 n = 2 且 n 大于 0。请自己选出能直接证明 n = 2 的条件。','Given n = 2 and 0 < n, choose the fact that proves n = 2 directly.'],
-    vars:'(n : Nat) (h1 : n = 2) (h2 : 0 < n)',goal:'n = 2',proof:'exact h1',others:['rw [h1]'],
-  },{
-    unlock:'assumption',title:['让 Lean 找到匹配的条件','Match a hypothesis'],
-    concept:['匹配假设','目标已经在已知条件中时，可以让 Lean 自动找到它。','Matching','Lean can find a local hypothesis that already proves the goal.'],
-    example:'上一关由你选出条件。这次先自己找一遍，再让 Lean 匹配，看看结果是否一样。',
-    task:['已知 n 大于 0 且小于 5。证明 n < 5。','Given that n lies strictly between 0 and 5, prove n < 5.'],
-    vars:'(n : Nat) (h1 : 0 < n) (h2 : n < 5)',goal:'n < 5',proof:'assumption',others:['exact h2'],
-  },{
     unlock:'symm',title:['交换等号两边','Swap the sides'],
     concept:['等式的对称性','如果 a = b，那么 b = a。','Symmetry','If a = b, then b = a.'],
     example:'把 2 + 1 = 3 反过来写成 3 = 2 + 1，两句话表达同一件事。',
@@ -83,12 +70,6 @@ export const practice=[
 export function practiceStep(topic,{key,step,find,facts,invalid}) {
   const intro=key.startsWith('∀')||key.includes('→');
   switch(topic) {
-    case 'exact':
-      return step('证明 n = 2。','比较两条已知条件。哪一条和要证明的等式完全一样？',
-        'Which of the two facts states exactly the desired equality?','exact h1');
-    case 'assumption':
-      return step('证明 n 小于 5。','结论已经在条件里。看看哪一个不等式与目标完全相同。',
-        'The conclusion is already one of the inequalities in the context.','assumption');
     case 'intros':
     case 'symm':
       if(intro) return step('任取两个自然数，证明相等关系可以反过来。',

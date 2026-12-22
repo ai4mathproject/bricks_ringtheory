@@ -67,23 +67,51 @@ const lessons=[
     takeaway:['两个和都至少是 n，所以两边都能减去 n。把这一步写成等式链，就得到 a = (n + a) − n = (n + b) − n = b。',
       'Both sums are at least n, so we can subtract n on each side. This gives a = (n + a) − n = (n + b) − n = b.'],
   },{
-    unlock:'apply',logic:true,title:['从结论倒推','Work backwards'],
-    concept:['命题与推理','Prop 表示命题的类型。P 是一个命题，hp : P 表示已有一份名叫 hp 的证明。P → Q 表示如果 P 成立，那么 Q 也成立。',
-      'Propositions and implications','P : Prop declares a proposition. A hypothesis hp : P is a proof of P. The implication P → Q says that if P holds, then Q holds.'],
+    unlock:'exact',logic:'identity',title:['直接引用一个证明','Cite a proof'],
+    concept:['命题与证明','P : Prop 表示 P 是一个命题。hp : P 表示已经有一份叫 hp 的证明，可以用它说明 P 成立。',
+      'Propositions and proofs','P : Prop declares a proposition. The notation hp : P means that hp is a proof of P.'],
+    example:'例如，“这张牌是红色的”是一个命题。给它取名 P，还不能断定它是真的。假设它成立后，才有了可以引用的依据。',
+    task:['证明 P → P，即“如果 P 成立，那么 P 成立”。先假设 P 成立，再用「'+tacticLabel('exact','zh')+'」指出哪条条件就是目标的证明。',
+      'Prove P → P. Assume P and then cite the proof you have just introduced.'],
+    vars:'(P : Prop)',goal:'P → P',proof:'intro hp\nexact hp',others:['intro known\nexact known'],
+    prelude:'attribute [-simp] imp_self',
+    takeaway:['引入时给条件取名，引用时用这个名字。P 是要证的命题，hp 是它的证明。',
+      'Introducing the premise names its proof. Cite the proof hp to establish the proposition P.'],
+  },{
+    unlock:'assumption',logic:'weaken',title:['多一个条件也能找对依据','Match the right hypothesis'],
+    concept:['连续的箭头','P → Q → P 读作 P → (Q → P)。先假设 P，再假设 Q，最后证明 P。',
+      'Nested implications','P → Q → P means P → (Q → P). Assume P, then Q, and finally prove P.'],
+    example:'增加一条已知条件不会让先前的结论失效。一份证明也不必用上所有条件。',
+    task:['证明 P → Q → P。引入两个条件后，试用「'+tacticLabel('assumption','zh')+'」让 Lean 找出与目标一致的条件。',
+      'Prove P → Q → P. Introduce both premises and let Lean match the goal to an existing proof.'],
+    vars:'(P Q : Prop)',goal:'P → Q → P',proof:'intro hp\nintro hq\nassumption',
+    others:['intro first\nintro second\nexact first'],
+    takeaway:['exact 由你指出依据，assumption 自动找与目标匹配的条件。它不会把多条推理规则串起来。',
+      'With exact you supply the proof. With assumption Lean finds a matching hypothesis, without chaining rules.'],
+  },{
+    unlock:'apply',logic:'backward',title:['从结论倒推','Work backwards'],
+    concept:['命题与推理','当目标还没有现成的证明时，可以找一条能推出它的规则。如果要证 Q，手中有 P → Q，就只需证明 P。',
+      'Propositions and implications','To prove Q using P → Q, it suffices to prove P.'],
     example:'例如，对同一个四边形，P 表示“它是正方形”，Q 表示“它是矩形”，R 表示“它的两条对角线等长”。',
-    task:['设 P、Q、R 是三个命题。已知 P 成立，还有两条规则 P → Q 和 Q → R。证明 R。用「'+tacticLabel('apply','zh')+'」从目标倒推。若规则的结论正好是目标，就只需证明它的前提。',
+    task:['设 P、Q、R 是三个命题。已知 P 成立，还有两条规则 P → Q 和 Q → R。证明 R。用「'+tacticLabel('apply','zh')+'」从目标倒推，直到能直接引用已有的证明。',
       'For a quadrilateral, P could mean it is a square, Q that it is a rectangle and R that its diagonals are equal in length. For any propositions P, Q and R, given P, P → Q and Q → R, prove R. Use “'+tacticLabel('apply','en')+'” to work backwards by matching a conclusion to the goal.'],
     vars:'(P Q R : Prop) (hp : P) (h1 : P → Q) (h2 : Q → R)',goal:'R',
-    apply:['hp','h1','h2'],proof:'apply h2\napply h1\napply hp',
-    others:['apply h1 at hp\napply h2\napply hp','apply h1 at hp\napply h2 at hp\napply hp'],
+    apply:['hp','h1','h2'],proof:'apply h2\napply h1\nexact hp',
+    others:['apply h2\napply h1\nassumption','apply h1 at hp\napply h2\nexact hp','apply h1 at hp\napply h2 at hp\nassumption'],
     takeaway:['用 Q → R 把目标从 R 换成 Q，是因为证明 Q 就足够了。箭头的方向没有变。比如矩形的对角线等长，但对角线等长的四边形未必是矩形。',
       'P implies Q, which implies R. When working backwards, proving Q is sufficient for R. This does not mean that R implies Q.'],
   },{
-    title:['从条件往前推','Work forwards'],
-    concept:['连续推理','如果已经有 P 和 P → Q，就能得到 Q。','Forward reasoning','From P and P → Q you can deduce Q.'],
-    example:'把规则用在假设上，得到的新条件沿用原来的名字，目标保持不变。',
-    task:['已知 a = 1，且 a = 1 时 b = 2。先推出 b = 2，再证明 b + 1 = 2 + 1。','Given a = 1 and a = 1 → b = 2, prove b + 1 = 2 + 1.'],
-    vars:'(a b : Nat) (h1 : a = 1) (h2 : a = 1 → b = 2)',goal:'b + 1 = 2 + 1',proof:'apply h2 at h1\nrw [h1]',apply:['h2','h1'],
+    logic:'forward',title:['从条件往前推','Work forwards'],
+    concept:['把规则用在条件上','有 hp : P 和 h1 : P → Q 时，把 h1 用在 hp 上，可以得到 hp : Q。条件更新了，目标保持不变。',
+      'Applying a rule to a fact','Given hp : P and h1 : P → Q, applying h1 at hp replaces it with hp : Q. The goal stays unchanged.'],
+    example:'沿用上一关的例子。知道一个四边形是正方形，可以先得到它是矩形，再得到它的两条对角线等长。',
+    task:['已知 P → Q 和 Q → R，证明 P → R。先假设 P 成立，再把规则用在这条条件上，看看它怎样一步步变成 R 的证明。',
+      'Given P → Q and Q → R, prove P → R. Assume P, then apply each rule to that fact until it proves R.'],
+    vars:'(P Q R : Prop) (h1 : P → Q) (h2 : Q → R)',goal:'P → R',apply:['h1','h2'],
+    proof:'intro hp\napply h1 at hp\napply h2 at hp\nassumption',
+    others:['intro start\napply h1 at start\napply h2 at start\nexact start','intro givenP\napply h2\napply h1\nexact givenP'],
+    takeaway:['向前推，改变的是手里的条件。倒着推，改变的是还需要证明的目标。两种方法都沿用 P → Q 和 Q → R。',
+      'Forward reasoning changes a fact. Backward reasoning changes the goal. Both use the same implications.'],
   },{
     unlock:'use',title:['找出一个数','Find a number'],
     concept:['存在','∃ n : Nat 表示至少有一个自然数 n 满足后面的条件。','Existence','∃ n : Nat means that at least one natural number n has the requested property.'],
@@ -143,7 +171,7 @@ function block(op,spec) {
   if(op==='unfold') return {...b,code:'unfold Even'};
   b.code+=' {arg}';
   b.args=[];
-  if(op==='intro') b.args=['n','h','h1','k','a','b'];
+  if(op==='intro') b.args=spec.logic?['hp','hq','h','h1','h2']:['n','h','h1','k','a','b'];
   if(op==='apply') b.args=spec.logic?spec.apply:[...(spec.apply??[]),'Eq.symm'];
   if(op==='use') b.witnessType='Nat';
   if(op==='rw' && spec.rule) b.args=spec.rewrites??['['+spec.rule[0]+']','[← '+spec.rule[0]+']'];
@@ -204,14 +232,21 @@ function buildIntro() {
       ];
     }
     if(spec.unlock==='apply') {
-      level.tacticSamples.apply='apply h1';
+      level.tacticSamples.apply='apply h2';
       level.tacticNotes.apply=[
         '若 h1 : P → Q，目标是 Q，应用 h1 后只需证明 P。若依据本身就是目标的证明，应用它就能完成目标。倒推时「作用于」选「目标」。',
         'Given h1 : P → Q and a goal Q, applying h1 leaves P to prove. Applying a proof of the goal itself finishes it. Set At to Goal to work backwards.',
       ];
     }
     if(spec.unlock==='have') level.tacticSamples.have='have h1 := h 5';
-    if(spec.unlock==='exact') level.tacticSamples.exact='exact hx';
+    if(spec.logic) {
+      Object.assign(level.tacticSamples,{intro:'intro hp',exact:'exact hp'});
+      if(spec.logic==='forward') level.tacticSamples.apply='apply h1 at hp';
+      if(spec.logic==='identity') level.tacticNotes.simp=[
+        '「作用于」可选目标或假设。本关暂时移除了直接化简 P → P 的规则，让你亲手引用证明。',
+        'Choose a goal or hypothesis. The P → P shortcut is disabled in this exercise so you can practise citing a proof.',
+      ];
+    }
     if(unlocked.includes('unfold')) level.tacticNotes.unfold=[
       '把一个定义换成它的具体含义。展开 Even 后，能看见需要给出的自然数和要验证的等式。',
       'Replace a definition by its meaning. Unfolding Even reveals a number to supply and an equation to check.',

@@ -66,8 +66,8 @@ test('the local rules, hints and step palettes agree with both lesson languages'
     }
   }
   const intro=levels.filter(l=>l.id.startsWith('ring-0-'));
-  const order=['rfl','rw','simp','intro','apply','use','obtain','induction',
-    'exact','assumption','symm','intros','have','constructor','contradiction','decide','interval_cases','unfold'];
+  const order=['rfl','rw','simp','intro','exact','assumption','apply',
+    'use','obtain','induction','symm','intros','have','constructor','contradiction','decide','interval_cases','unfold'];
   let previous=[];
   for(const level of intro) {
     const ops=level.blocks.map(b=>b.code.split(' ')[0]);

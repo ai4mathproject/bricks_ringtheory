@@ -11,16 +11,16 @@ const routes=[
   ['simp'],
   ['simp at h','rw [h]'],
   ['intro b','intro h','rw [← undoAdd n a]','rw [h]','simp'],
-  ['apply h2','apply h1','apply hp'],
-  ['apply h2 at h1','rw [h1]'],
+  ['intro hp','exact hp'],
+  ['intro hp','intro hq','assumption'],
+  ['apply h2','apply h1','exact hp'],
+  ['intro hp','apply h1 at hp','apply h2 at hp','assumption'],
   ['use 3','rfl'],
   ['intro n','use 0','rfl'],
   ['obtain ⟨k, hk⟩ := h','rw [hk]','simp'],
   ['obtain ⟨a, ha⟩ := h1','obtain ⟨b, hb⟩ := h2','use (a+b)','rw [← Nat.add_assoc]','rw [ha]','rw [hb]'],
   ['induction n with k ih','rfl','rw [nextAdd]','rw [ih]'],
   ['induction n with k ih','rw [base]','rw [step]','rw [ih]'],
-  ['exact h1'],
-  ['assumption'],
   ['symm','exact h'],
   ['intros','symm','assumption'],
   ['have h1 := h 2','rw [h1]'],
@@ -50,15 +50,19 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.equal(p.palette('intro').querySelector('select.argument').value,j===0?'b':'h');
       assert.match(guide,j===0?/选 b.*Nat/:/选 h.*条件/);
     }
-    if(i===7) {
+    if(i===7 && j===1) assert.match(guide,/指定依据.*hp : P/);
+    if(i===8 && j===2) assert.match(p.facts(),/hp : P.*hq : Q/);
+    if(i===9) {
       assert.equal(p.target(),['R','Q','P'][j]);
       assert.ok(p.text().includes(['对角线等长','矩形','正方形'][j]));
       assert.match(p.facts(),/hp : P已知 P 成立.*h1 : P → Q.*h2 : Q → R/);
       assert.ok(guide.includes(['h2 : Q → R','h1 : P → Q','hp : P'][j]));
-      assert.match(guide,/作用于.*「目标」/);
-      assert.ok(guide.includes(['从 R 变成了 Q','从 Q 变成了 P','不会产生新目标'][j]));
+      if(j<2) {
+        assert.match(guide,/作用于.*「目标」/);
+        assert.ok(guide.includes(['从 R 变成了 Q','从 Q 变成了 P'][j]));
+      } else assert.match(guide,/指定依据.*hp : P/);
     }
-    if(i===9 && j===0) {
+    if(i===11 && j===0) {
       await p.play('use 2');
       assert.match(p.guide(),/撤销/);
       await p.undo();
@@ -91,11 +95,14 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     if(op==='unfold') assert.match(p.target(),/^∃ k, 4 = k \+ k/u);
     if(op==='have') assert.match(p.facts(),/h1 : f 2 = 2 \+ 1/u);
     if(op==='induction') assert.deepEqual(p.labels(),['① 起点','② 递推']);
-    if(op==='induction' || command==='apply h2 at h1') assert.ok(p.target());
-    if(command==='apply h2 at h1') assert.match(p.facts(),/h1 : b = 2/);
+    if(i===10 && op==='apply') {
+      assert.match(guide,/作用于.*「hp」/);
+      assert.equal(p.target(),'R');
+      assert.ok(p.facts().includes(j===1?'hp : Q':'hp : R'));
+    }
     if(command==='simp at h') assert.match(p.facts(),/h : n = m/);
     if(command==='obtain ⟨k, hk⟩ := h') assert.match(p.facts(),/hk : n = k \+ 1/);
-    if((i===13 || i===14) && j===1) assert.match(p.facts(),/ih : .* = k/);
+    if((i===15 || i===16) && j===1) assert.match(p.facts(),/ih : .* = k/);
   }
   p.done(steps.length);
 });
@@ -129,8 +136,20 @@ test('ITP · 0-7 follows renamed hypotheses and also closes by rewriting',async 
   p.done(7);
 });
 
-test('ITP · 0-8 rejects the wrong conclusion and follows the live proof of Q or R',async t=>{
-  const p=await playLevel(t,'0-8');
+test('ITP · 0-11 keeps a custom proof name as it changes type',async t=>{
+  const p=await playLevel(t,'0-11');
+  await p.play('intro start');
+  assert.match(p.guide(),/「h1」.*作用于.*「start」/);
+  await p.play('apply h1 at start');
+  assert.match(p.guide(),/「h2」.*作用于.*「start」/);
+  await p.play('apply h2 at start');
+  assert.match(p.guide(),/自动匹配假设/);
+  await p.play('exact start');
+  p.done(4);
+});
+
+test('ITP · 0-10 rejects the wrong conclusion and follows the live proof of Q or R',async t=>{
+  const p=await playLevel(t,'0-10');
   assert.match(p.hint(),/推出 R/);
   await p.play('apply h1',{expectError:true});
   assert.match(p.guide(),/撤销/);
@@ -146,7 +165,7 @@ test('ITP · 0-8 rejects the wrong conclusion and follows the live proof of Q or
   assert.equal(p.target(),'R');
   assert.match(p.facts(),/hp : R已知 R 成立/);
   assert.match(p.guide(),/hp : R/);
-  await p.play('apply hp');
+  await p.play('exact hp');
   p.done(3);
 });
 
