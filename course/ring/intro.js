@@ -67,16 +67,15 @@ const lessons=[
     takeaway:['两个和都至少是 n，所以两边都能减去 n。把这一步写成等式链，就得到 a = (n + a) − n = (n + b) − n = b。',
       'Both sums are at least n, so we can subtract n on each side. This gives a = (n + a) − n = (n + b) − n = b.'],
   },{
-    unlock:'exact',logic:'identity',title:['直接引用一个证明','Cite a proof'],
-    concept:['命题与证明','P : Prop 表示 P 是一个命题。hp : P 表示已经有一份叫 hp 的证明，可以用它说明 P 成立。',
-      'Propositions and proofs','P : Prop declares a proposition. The notation hp : P means that hp is a proof of P.'],
-    example:'例如，“这张牌是红色的”是一个命题。给它取名 P，还不能断定它是真的。假设它成立后，才有了可以引用的依据。',
-    task:['证明 P → P，即“如果 P 成立，那么 P 成立”。先假设 P 成立，再用「'+tacticLabel('exact','zh')+'」指出哪条条件就是目标的证明。',
-      'Prove P → P. Assume P and then cite the proof you have just introduced.'],
-    vars:'(P : Prop)',goal:'P → P',proof:'intro hp\nexact hp',others:['intro known\nexact known'],
-    prelude:'attribute [-simp] imp_self',
-    takeaway:['引入时给条件取名，引用时用这个名字。P 是要证的命题，hp 是它的证明。',
-      'Introducing the premise names its proof. Cite the proof hp to establish the proposition P.'],
+    unlock:'exact',logic:'cite',title:['直接引用一个证明','Cite a proof'],
+    concept:['命题与证明','P : Prop 表示 P 是一个命题。若有 h : P，冒号左边的 h 是证明的名字，右边的 P 是它证明的命题。',
+      'Propositions and proofs','P : Prop declares a proposition. In h : P, the name h refers to a proof and P is the proposition it proves.'],
+    example:'例如，设 P 表示“这张牌是红色的”，Q 表示“这张牌的点数是 7”。先看每条依据直接证明了哪句话。',
+    task:['已知 h1 : Q 和 h2 : P。目标是 P。用「'+tacticLabel('exact','zh')+'」选出能直接证明 P 的依据。',
+      'Given h1 : Q and h2 : P, prove P. Select the proof that matches the goal directly.'],
+    vars:'(P Q : Prop) (h1 : Q) (h2 : P)',goal:'P',proof:'exact h2',
+    takeaway:['h2 直接证明了 P。换成目标 P → P 时，恒等函数 id 就够了，它把输入的证明原样交还，无须事先知道 P 是否成立。',
+      'Here h2 proves P directly. For the different goal P → P, the identity function id returns its input unchanged. It requires no prior proof of P.'],
   },{
     unlock:'assumption',logic:'weaken',title:['自动匹配已有条件','Match the right hypothesis'],
     concept:['连续的箭头','P → Q → P 读作 P → (Q → P)。先假设 P，再假设 Q，最后证明 P。',
@@ -251,12 +250,14 @@ function buildIntro() {
     }
     if(spec.unlock==='have') level.tacticSamples.have='have h1 := h 5';
     if(spec.logic) {
-      Object.assign(level.tacticSamples,{intro:'intro hp',exact:'exact hp'});
+      if(spec.logic!=='cite') Object.assign(level.tacticSamples,{intro:'intro hp',exact:'exact hp'});
       if(spec.logic==='forward') level.tacticSamples.apply='apply h1 at hp';
-      if(spec.logic==='identity') level.tacticNotes.simp=[
-        '「作用于」可选目标或假设。本关暂时移除了直接化简 P → P 的规则，让你亲手引用证明。',
-        'Choose a goal or hypothesis. The P → P shortcut is disabled in this exercise so you can practise citing a proof.',
-      ];
+      if(spec.logic==='cite') {
+        level.tacticNotes.exact=[
+          '若已有 h : A，目标恰好是 A，直接用 exact h。选择时比较冒号右边的命题与目标，提交时用冒号左边的名字。',
+          'With h : A and goal A, write exact h. Match the proposition on the right of the colon and cite the name on the left.',
+        ];
+      }
     }
     if(unlocked.includes('unfold')) level.tacticNotes.unfold=[
       '把一个定义换成它的具体含义。展开 Even 后，能看见需要给出的自然数和要验证的等式。',

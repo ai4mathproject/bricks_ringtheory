@@ -13,6 +13,10 @@ function read(number,target,context,spec) {
   const invalid=()=>step('核对所选的数能否使等式成立。','比较等号两边的值。若不相等，回想一下刚才选的数。',
     'Check the proposed number against both sides of the equation.','undo');
   if(spec.logic && /^[PQR](?:→[PQR])*$/u.test(key)) {
+    if(spec.logic==='cite' && key==='P') {
+      return step('在例子中，要证这张牌是红色的。','把目标 P 与每条依据冒号右边的命题比较。哪一条直接给出了 P？',
+        'Compare P with the proposition to the right of each colon. Which fact proves P directly?','exact '+(find('P')??'h2'));
+    }
     const forward=spec.logic==='forward';
     const chain=forward || spec.logic==='backward';
     if(key.includes('→')) {

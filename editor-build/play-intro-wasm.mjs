@@ -11,7 +11,7 @@ const routes=[
   ['simp'],
   ['simp at h','rw [h]'],
   ['intro b','intro h','rw [← undoAdd n a]','rw [h]','simp'],
-  ['intro hp','exact hp'],
+  ['exact h2'],
   ['intro hp','intro hq','assumption'],
   ['apply h2','apply h1','exact hp'],
   ['intro hp','apply h1 at hp','apply h2 at hp','assumption'],
@@ -50,7 +50,15 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.equal(p.palette('intro').querySelector('select.argument').value,j===0?'b':'h');
       assert.match(guide,j===0?/选 b.*Nat/:/选 h.*条件/);
     }
-    if(i===7 && j===1) assert.match(guide,/指定依据.*hp : P/);
+    if(i===7) {
+      assert.equal(p.target(),'P');
+      assert.match(p.facts(),/h1 : Q.*h2 : P/);
+      assert.match(guide,/指定依据.*h2 : P/);
+      await p.play('exact h1',{expectError:true});
+      assert.match(p.guide(),/撤销/);
+      await p.undo();
+      assert.equal(p.target(),'P');
+    }
     if(i===8 && j===2) assert.match(p.facts(),/hp : P.*hq : Q/);
     if(i===9) {
       assert.equal(p.target(),['R','Q','P'][j]);

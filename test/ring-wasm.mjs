@@ -64,6 +64,13 @@ try {
       if(/^ring-0-(?:8|9|10|11|12|13|16|17|19|21)$/u.test(level.id)) {
         assert.equal((await check(level,'simp')).ok,false,level.id+' skipped the main reasoning');
       }
+      if(level.id==='ring-0-8') {
+        assert.deepEqual(result.stepGoals.map(gs=>gs.map(g=>g.target)),[['P'],[]]);
+        assert.equal((await check(level,'exact id')).ok,false,'id alone cannot prove an arbitrary P');
+        const identity={...level,id:'identity-control',statement:'P → P',context:['P : Prop'],
+          theoremHeader:'theorem brickChallenge (P : Prop) : P → P := by'};
+        assert.ok((await check(identity,'exact id')).ok,'P → P requires no prior proof of P');
+      }
       if(level.id==='ring-0-10') {
         assert.equal((await check(level,'assumption')).ok,false,'matching alone should not chain implications');
         assert.deepEqual(result.stepGoals.map(gs=>gs.map(g=>g.target)),[['R'],['Q'],['P'],[]]);
