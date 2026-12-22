@@ -83,7 +83,7 @@ try {
         for (const i of [4,5]) {
           const prefix=renamed.split('\n').slice(0,i).join('\n');
           const hints=studyHints(level,prefix,{incomplete:true,goalStates:renamedCheck.stepGoals[i]},0,'zh');
-          assert.equal(hints.at(-1).text,renamed.split('\n')[i]);
+          assert.equal(hints[0].operation.command,renamed.split('\n')[i]);
         }
         const bare=await check(level,'intro n hn h\napply positive hn\napply firstCoord\nsimp');
         assert.ok(bare.incomplete);
@@ -194,7 +194,18 @@ try {
             const hints=studyHints(level,prefix,{incomplete:true,goalStates:states},0,language);
             assert.ok(hints[0]?.text && hints[0].kind==='text',level.id+' missing explanation '+i);
             const action=level.blocks.find(b=>b.id===stack[i].id);
-            if (action.argumentKind==='witness' || (level.id==='ring-1-1' && action.argumentKind==='have')) {
+            if(level.id==='ring-1-1') {
+              assert.equal(hints.length,1);
+              assert.ok(hints[0].operation?.steps?.length,'missing operation at '+i);
+              const tactic=hints[0].operation.op;
+              assert.ok(level.blocks.some(b=>b.code.split(' ')[0]===tactic),tactic);
+              if(action.argumentKind==='witness') {
+                const kind=witnessKind(states[0].target,action);
+                assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
+              }
+              continue;
+            }
+            if (action.argumentKind==='witness') {
               assert.ok(hints.every(h=>h.kind!=='example'),'student must choose the inputs');
               if(action.argumentKind==='witness') {
                 const kind=witnessKind(states[0].target,action);

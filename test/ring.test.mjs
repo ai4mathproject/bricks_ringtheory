@@ -58,7 +58,7 @@ test('the local rules, hints and step palettes agree with both lesson languages'
       for(const step of solution) {
         const hints=local.hints.filter(h=>h.kind==='example' && appliesCourseHint(h,prefix));
         const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && step.startsWith('use ');
-        assert.deepEqual(hints.map(h=>h.text),privateInput?[]:[step],level.id);
+        assert.deepEqual(hints.map(h=>h.text),level.id==='ring-1-1'||privateInput?[]:[step],level.id);
         prefix=[prefix,step].filter(Boolean).join('\n');
       }
     }
@@ -269,9 +269,9 @@ test('product help follows selected branches, renamed assumptions and alternativ
   }
   const ctx=['m : Nat','pos : 0 < m','all : ∀ (x : R), m • x = (0,0)'];
   assert.doesNotMatch(hints('False',ctx).at(-1).text,/\(1,0\)/);
-  assert.equal(hints('False',[...ctx,'q : m • (1,0) = (0,0)']).at(-1).text,'simp at q');
-  assert.equal(hints('False',[...ctx,'q : m = 0']).at(-1).text,'rw [q] at pos');
-  assert.equal(hints('False',[...ctx,'absurd : m < m']).at(-1).text,'contradiction');
+  assert.equal(hints('False',[...ctx,'q : m • (1,0) = (0,0)'])[0].operation.command,'simp at q');
+  assert.equal(hints('False',[...ctx,'q : m = 0'])[0].operation.command,'rw [q] at pos');
+  assert.equal(hints('False',[...ctx,'absurd : m < m'])[0].operation.command,'contradiction');
   const yHelp=hints('∃ y, (1, 1) ≠ y ∧ 3 • (1, 1) = 3 • y');
   assert.ok(yHelp.every(h=>h.kind!=='example' && !h.text.includes('(1,3)')));
   assert.match(yHelp[0].text,/第二项/);

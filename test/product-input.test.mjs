@@ -152,10 +152,10 @@ test('the product walkthrough teaches intro and follows student-selected names w
   const help=(target,context=[])=>level.stepHelp({target,context},'zh');
   const first=help(level.initialGoals[0].target);
   assert.doesNotMatch(first.reason,/引入|intro|积木|点击/u);
-  assert.match(first.operation.steps.join(' '),/∀.*intro.*变量.*n : Nat.*全部引入/);
+  assert.match(first.operation.steps.join(' '),/策略.*下拉框.*选 n.*点一下.*引入.*工作区.*证明状态.*n : Nat.*自然数.*全部引入/);
   const context=['m : Nat','pos : 0 < m','all : ∀ (x : R), m • x = (0,0)'];
   const premise=help('0 < m → (∀ x : R, m • x = (0,0)) → False',context.slice(0,1));
-  assert.match(premise.operation.steps.join(' '),/箭头.*intro.*假设.*0 < m/);
+  assert.match(premise.operation.steps.join(' '),/策略.*选 hn.*引入.*0 < m.*箭头.*假设/);
   const useFact=help('False',context);
   assert.match(useFact.operation.steps.join(' '),/取名.*h1.*依据.*all.*代入/);
   for (const occupied of [1,2,9]) {
@@ -168,7 +168,7 @@ test('the product walkthrough teaches intro and follows student-selected names w
   assert.equal(simplified.operation.command,'simp at 结果');
   const rewrite=help('False',[...context,'结果 : m = 0']);
   assert.equal(rewrite.operation.command,'rw [结果] at pos');
-  assert.match(rewrite.operation.steps.join(' '),/结果.*正向.*作用于.*pos/);
+  assert.match(rewrite.operation.steps.join(' '),/结果 : m → 0.*作用于.*pos/);
   for(const {target} of level.initialGoals.slice(1)) {
     const {operation}=help(target);
     assert.equal(operation.op,'use');
