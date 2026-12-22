@@ -42,10 +42,57 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
   const choose=(selector,value)=>{
     const el=$('.palette-entry '+selector);
     assert.ok(el && !el.closest('[hidden]') && !el.disabled,'unavailable '+selector);
+    if(el.classList.contains('theorem-native')) {
+      const before=el.value;
+      el.nextElementSibling.click();
+      const option=[...root.querySelectorAll('.theorem-option')].find(o=>o.dataset.value===value);
+      assert.ok(option,value+' missing from the picker');
+      option.dispatchEvent(new window.MouseEvent('pointerenter'));
+      assert.equal(el.value,before);
+      option.click();
+      assert.equal(el.value,value);
+      return;
+    }
     el.value=value;
     assert.equal(el.value,value,selector+' choices: '+[...el.options??[]].map(o=>o.value));
     el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));
   };
+  const saved=()=>JSON.parse(localStorage.getItem(key)).drafts['ring-1-1']?.source ?? '';
+  function inspectGuide(op,words) {
+    const before=saved();
+    const n=outcomes.length;
+    const help=$('[data-help]');
+    assert.equal(help.textContent,'获取提示');
+    assert.equal($('.hint-card,.operation-target'),null);
+    assert.ok(!help.hidden && !help.disabled,'missing hint at '+$('[data-goals]').textContent);
+    help.click();
+    const idea=$('.hint-body').textContent;
+    assert.equal($('.hint-card strong').textContent,'数学思路');
+    assert.ok(idea);
+    assert.doesNotMatch(idea,/intro|have|simp|rw |decide|interval_cases|点击|积木|选择框/);
+    assert.equal($('.operation-guide,.operation-target'),null);
+    const toggle=$('.operation-toggle');
+    assert.equal(toggle.textContent,'操作指南');
+    assert.equal(toggle.getAttribute('aria-expanded'),'false');
+    toggle.click();
+    const guide=$('.operation-guide');
+    assert.ok(guide);
+    assert.equal($('.hint-body').textContent,idea);
+    const target=$('.operation-target');
+    assert.ok(target,op+' not highlighted');
+    if(op==='undo') assert.ok(target.hasAttribute('data-undo'));
+    else if(op==='branch') assert.ok(target.hasAttribute('data-branch'));
+    else {
+      assert.equal(target.dataset.proofOp,op,guide.textContent);
+      assert.equal(target.closest('[hidden]'),null);
+    }
+    if(words) assert.match(guide.textContent,words);
+    if(op==='have' || op==='use') assert.doesNotMatch(guide.textContent,/\(1,0\)|\(0,2\)|\(0,0\)|use \d|周期是 3/);
+    guide.querySelector('.locate-operation').click();
+    assert.equal(saved(),before,'guide added a block');
+    assert.equal(outcomes.length,n,'guide checked a proof');
+    return target;
+  }
   function expectInterval(available,reason) {
     const entry=brick('区间枚举');
     const button=entry.querySelector('.palette-piece');
@@ -64,7 +111,7 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     // Click the exposed frame or gap instead of the caption/button.
     const face=entry.querySelector('.name-piece, .rewrite-palette-title') ?? entry.querySelector('.tactic-trigger');
     assert.ok(face && face.contains(trigger),label);
-    const saved=()=>JSON.parse(localStorage.getItem(key)).drafts['ring-1-1']?.source ?? '';
+    if(!$('.operation-guide')) inspectGuide(expected.split(' ')[0]);
     const before=saved();
     for (const control of face.querySelectorAll('label, input, select')) {
       if (control.disabled || control.closest('[hidden]')) continue;
@@ -81,19 +128,22 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     assert.ok(result.incomplete || result.ok, line+' '+JSON.stringify(result.diagnostics));
     const goal=$('[data-goals]').textContent;
     if (!result.ok) assert.equal(goal,result.goalStates[0].target);
-    assert.equal(root.querySelectorAll('[data-hint] > *').length,0,'hints must be opt-in');
+    assert.equal(root.querySelectorAll('[data-hint] > *,.operation-target').length,0,'hints and highlights must reset');
     const interval=brick('区间枚举');
     const state=interval.hidden?'hidden':interval.querySelector('button').disabled?'disabled':'enabled';
     t.diagnostic(line+' → '+$('[data-goal-meaning]').textContent+' ['+state+']');
   }
   // Do not reselect the name between consecutive intro actions.
   const intro=async name=>{
+    inspectGuide('intro',name==='n'||name==='j'?/∀.*intro.*变量.*Nat.*全部引入/:/箭头.*intro.*假设/);
+    assert.equal($('.operation-command').textContent,'intro '+name);
     const menu=$('.palette-entry select.name-choice');
     assert.equal(menu.value,name);
     assert.equal(menu.selectedOptions[0].disabled,false);
     await play('引入','intro '+name);
   };
   const supply=async value=>{
+    inspectGuide('use',value.startsWith('(')?/元素.*格式.*给出/:/周期 k.*给出/);
     assert.equal($('.palette-entry .witness-fields input').value,'');
     const entry=brick('给出');
     assert.equal(entry.querySelector('.palette-code').textContent,'use');
@@ -103,28 +153,43 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     await play('给出','use '+value);
   };
   const decide=()=>play('核对计算','decide');
+  const introduceAll=()=>{
+    inspectGuide('intro',/全部引入/);
+    return play('全部引入','intros');
+  };
   const split=()=>play('拆分目标','constructor');
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   expectInterval(false,/上下界/);
-  if (bulk) await play('全部引入','intros');
+  const preview=$('[data-branch]');
+  preview.selectedIndex=1;
+  preview.dispatchEvent(new Event('change'));
+  inspectGuide('branch',/分支预览/);
+  preview.selectedIndex=0;
+  preview.dispatchEvent(new Event('change'));
+  if (bulk) await introduceAll();
   else {
     await intro('n');
     await intro('hn');
     await intro('h');
   }
-  choose('.have-name','eq');
+  inspectGuide('have',/取名.*h1.*依据.*假设 h.*代入.*建立中间结论/);
+  const fact=bulk?'h2':'h1';
+  choose('.have-name',fact);
   choose('.have-source','h');
   choose('.have-argument','(1,0)');
-  await play('建立中间结论','have eq := h (1,0)');
-  choose('.simp-location','eq');
-  await play('化简','simp at eq');
-  choose('.rewrite-rule-select','rw [eq]');
+  await play('建立中间结论','have '+fact+' := h (1,0)');
+  inspectGuide('simp',new RegExp('作用于.*'+fact+'.*化简'));
+  choose('.simp-location',fact);
+  await play('化简','simp at '+fact);
+  inspectGuide('rw',new RegExp(fact+'.*正向.*作用于.*hn.*0 < 0'));
+  choose('.rewrite-rule-select','rw ['+fact+']');
   choose('.rewrite-controls .rewrite-location','hn');
-  await play('改写','rw [eq] at hn');
+  await play('改写','rw ['+fact+'] at hn');
   await play('推出矛盾','contradiction');
   await supply('6');
   assert.match($('[data-goal-meaning]').textContent,/此前也回到过零/);
   assert.doesNotMatch($('[data-goal-meaning]').textContent,/第 3 步|周期是 3/);
+  inspectGuide('undo',/撤销/);
   const beforeUndo=outcomes.length;
   $('[data-undo]').click();
   for(let n=0;n<1500 && outcomes.length===beforeUndo;n++) await delay(10);
@@ -135,7 +200,7 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
   await split();
   await decide();
   expectInterval(false,/上下界/);
-  if (bulk) await play('全部引入','intros');
+  if (bulk) await introduceAll();
   else {
     await intro('j');
     expectInterval(false,/上下界/);
@@ -145,6 +210,7 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     await intro('hjk');
   }
   expectInterval(true);
+  inspectGuide('interval_cases',/变量.*j.*上下界/);
   choose('.interval-variable','j');
   await play('区间枚举','interval_cases j');
   expectInterval(false);
