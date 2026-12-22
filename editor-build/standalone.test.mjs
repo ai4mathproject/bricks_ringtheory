@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {setup,site,key} from './game-fixture.mjs';
 import {levels,upgradeIntroProgress} from '../course/levels.js';
+import {loadHintOverrides} from '../author.js';
 import {mountGame} from '../ui/game.js';
 import {appliesCourseHint} from '../i18n/courses/index.js';
 
@@ -28,6 +29,33 @@ test('ITP opens at 0-1 and archives old exercises without changing exam saves',t
   assert.match(root.querySelector('[data-count]').textContent,/0\/46/u);
   assert.match(root.querySelector('[data-world-select]').textContent,/ITP introduction/);
   assert.equal(localStorage.getItem('lean4game.natural-number-bricks.v1'),'{"current":"ring-1-1"}');
+});
+
+test('the cancellation lesson keeps other drafts and archives the old 0-7 exactly once',t=>{
+  const root=setup(t,'?level=ring-0-7&lang=zh&mode=blocks');
+  const id='ring-0-7';
+  const old={source:'intro n\nintro h\nrw [h]',passed:true};
+  const before={current:id,drafts:{'ring-archive-itp-v1':{},'ring-0-6':{passed:true},
+    [id]:old,'ring-0-8':{source:'apply h'}}};
+  const next=upgradeIntroProgress(before);
+  assert.equal(next.current,id);
+  assert.equal(before.drafts[id],old);
+  assert.equal(next.drafts[id],undefined);
+  assert.equal(next.drafts['ring-0-6'],before.drafts['ring-0-6']);
+  assert.equal(next.drafts['ring-0-8'],before.drafts['ring-0-8']);
+  const oldHint='lean4bricks.bricks_ringtheory.hints.v2.zh.'+id;
+  localStorage.setItem(oldHint,JSON.stringify([{text:'n = 2'}]));
+  assert.equal(loadHintOverrides(id,'zh'),null);
+  assert.ok(localStorage.getItem(oldHint));
+  localStorage.setItem(key,JSON.stringify(next));
+  mountGame(root,{levels,siteId:site.id,appliesCourseHint});
+  assert.match(root.querySelector('[data-goals]').textContent,/n \+ a = n \+ b → a = b/);
+  assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
+  const stored=JSON.parse(localStorage.getItem(key));
+  assert.deepEqual(stored.drafts['ring-archive-itp-v2'][id],old);
+  assert.ok(!stored.drafts[id]?.passed);
+  stored.drafts[id]={source:'intro b'};
+  assert.equal(upgradeIntroProgress(stored),stored);
 });
 
 test('the interval control follows a renamed variable and distinguishes the resulting branches',async t=>{

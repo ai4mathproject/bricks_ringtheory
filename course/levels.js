@@ -16,21 +16,29 @@ export function visibleURL(href) {
   return url.href;
 }
 
-// The former five tutorials used the same public URLs for different
-// challenges. Preserve their drafts under a dormant key that the studio
-// retains across saves, without granting credit on the new exercises.
+// A reused URL can point to a different exercise. Keep replaced drafts
+// under dormant keys that survive normal saves, including old solutions.
+const replacedTutorials=[
+  ['ring-archive-itp-v1',[1,2,3,4,5]],
+  ['ring-archive-itp-v2',[7]],
+];
 export function upgradeIntroProgress(saved={}) {
-  const key='ring-archive-itp-v1';
-  if(!showIntro || saved?.drafts?.[key]) return saved;
-  const drafts={...saved?.drafts};
-  const previous={};
-  for(let i=1;i<=5;i++) {
-    const id='ring-0-'+i;
-    if(!Object.hasOwn(drafts,id)) continue;
-    previous[id]=drafts[id];
-    delete drafts[id];
+  if(!showIntro) return saved;
+  let result=saved;
+  for(const [key,numbers] of replacedTutorials) {
+    if(result?.drafts?.[key]) continue;
+    const drafts={...result?.drafts};
+    const previous={};
+    for(const number of numbers) {
+      const id='ring-0-'+number;
+      if(!Object.hasOwn(drafts,id)) continue;
+      previous[id]=drafts[id];
+      delete drafts[id];
+    }
+    drafts[key]=previous;
+    // Only the original five tutorials moved. Keep 0-7 open on its new task.
+    const reset=key==='ring-archive-itp-v1' && /^ring-0-[1-5]$/u.test(result?.current);
+    result={...result,current:reset?levels[0].id:result?.current,drafts};
   }
-  drafts[key]=previous;
-  const current=/^ring-0-[1-5]$/u.test(saved?.current)?levels[0].id:saved?.current;
-  return {...saved,current,drafts};
+  return result;
 }
