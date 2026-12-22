@@ -77,6 +77,7 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     toggle.click();
     const guide=$('.operation-guide');
     assert.ok(guide);
+    assert.equal($('.hint-card pre,.hint-card code'),null);
     assert.equal($('.hint-body').textContent,idea);
     const target=$('.operation-target');
     assert.ok(target,op+' not highlighted');
@@ -135,8 +136,10 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
   }
   // Do not reselect the name between consecutive intro actions.
   const intro=async name=>{
-    inspectGuide('intro',name==='n'||name==='j'?/∀.*intro.*变量.*Nat.*全部引入/:/箭头.*intro.*假设/);
-    assert.equal($('.operation-command').textContent,'intro '+name);
+    inspectGuide('intro',name==='n'||name==='j'?/「策略」.*「引入」.*下拉框.*工作区.*证明状态.*Nat.*全部引入/:/「策略」.*「引入」.*箭头.*假设/);
+    assert.ok($('.operation-guide li').textContent.includes('下拉框，选 '+name+'。'));
+    assert.match($('.operation-guide li:nth-child(2)').textContent,/点一下.*引入.*工作区/u);
+    assert.doesNotMatch($('.guided-hint').textContent,/提示 · 示例|intro /u);
     const menu=$('.palette-entry select.name-choice');
     assert.equal(menu.value,name);
     assert.equal(menu.selectedOptions[0].disabled,false);
@@ -181,7 +184,7 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
   inspectGuide('simp',new RegExp('作用于.*'+fact+'.*化简'));
   choose('.simp-location',fact);
   await play('化简','simp at '+fact);
-  inspectGuide('rw',new RegExp(fact+'.*正向.*作用于.*hn.*0 < 0'));
+  inspectGuide('rw',new RegExp(fact+' : n → 0.*作用于.*hn.*点一下「改写」.*0 < 0'));
   choose('.rewrite-rule-select','rw ['+fact+']');
   choose('.rewrite-controls .rewrite-location','hn');
   await play('改写','rw ['+fact+'] at hn');
@@ -210,7 +213,7 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     await intro('hjk');
   }
   expectInterval(true);
-  inspectGuide('interval_cases',/变量.*j.*上下界/);
+  inspectGuide('interval_cases',/变量.*j.*点一次「区间枚举」.*目标/);
   choose('.interval-variable','j');
   await play('区间枚举','interval_cases j');
   expectInterval(false);

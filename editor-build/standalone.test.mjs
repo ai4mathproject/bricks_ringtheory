@@ -107,3 +107,36 @@ test('1-2 explains the set, shows all 12 cards and keeps exact open to local fac
   assert.equal($('.apply-location.theorem-native,.rewrite-location.theorem-native,.name-choice.theorem-native'),null);
   assert.match($('[data-inventory-item=coordMul]').textContent,/复数乘法公式.*ac − bd/u);
 });
+
+for (const mode of ['blocks','lines','code']) test('1-1 '+mode+' never falls back to the old intro n hint',async t=>{
+  const {loadHintOverrides}=await import('../author.js');
+  const {localizeLevel}=await import('../i18n/courses/index.js');
+  const root=setup(t,'?level=ring-1-1&lang=zh&mode='+mode);
+  const original=localizeLevel(levels[0],null,'zh');
+  const old=[
+    {trigger:'help',anchor:'stage',kind:'text',text:'两个坐标的加法有什么不同？'},
+    {trigger:'help',anchor:'toolbox',kind:'example',text:'intro n',sourcePrefix:''},
+  ];
+  const key='lean4bricks.bricks_ringtheory.hints.v1.zh.ring-1-1';
+  localStorage.setItem(key,JSON.stringify(old));
+  const level={...original,defaultHints:original.hints,hints:loadHintOverrides(original.id,'zh')};
+  assert.equal(level.hints[1].text,'intro n');
+  mountGame(root,{levels:[level,...levels.slice(1)],siteId:site.id,appliesCourseHint});
+  const $=s=>root.querySelector(s);
+  if(mode==='code') {
+    await import('../ui/vendor/lean-editor.mjs');
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.ok($('.cm-editor'),'the editor mounted before checking the hint');
+  }
+  assert.equal($('.hint-card'),null);
+  $('[data-help]').click();
+  assert.match($('.hint-body').textContent,/正整数/);
+  assert.doesNotMatch($('.hint-card').textContent,/intro|积木|点一下|提示 · 示例/);
+  $('.operation-toggle').click();
+  assert.equal($('.operation-target').dataset.proofOp,'intro');
+  assert.match($('.operation-guide').textContent,/在「策略」里找到「引入」积木.*下拉框，选 n.*点一下写着「引入」的积木.*工作区.*证明状态.*n : Nat/u);
+  assert.doesNotMatch($('.hint-card').textContent,/intro n|提示 · 示例/);
+  assert.equal($('.hint-card code'),null);
+  assert.equal(localStorage.getItem(key),JSON.stringify(old));
+  assert.equal($('.step-row'),null);
+});
