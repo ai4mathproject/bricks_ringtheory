@@ -94,7 +94,8 @@ function read(number,target,context,spec) {
       const n=[...facts].find(([,type])=>type==='Nat')?.[0] ?? 'n';
       if(key.startsWith('∃')) return step('用 '+n+' 表示新的每组颗数。','新来的两颗要平分。每一组比原来多了几颗？',
         'How many of the two new counters does each group receive?','use');
-      if(/^2\*\d+=/u.test(key) || key.startsWith('2*'+n+'=')) return step('检查这个选择能否适用于任意起始颗数。',
+      const extra=/^2\*\(([^()+]+)\+(\d+)\)=/u.exec(key);
+      if(/^2\*\d+=/u.test(key) || key.startsWith('2*'+n+'=') || (extra?.[1]===n && Number(extra[2])!==1)) return step('检查这个选择能否适用于任意起始颗数。',
         '试着改变起始颗数。新的每组颗数会随之发生怎样的变化？','Vary the initial group size. How should your choice change?','undo');
       return step('核对两组的新总数。','乘法按第二个因子递推。第二个因子增加 1 时，乘积就增加第一个因子。',
         'Multiplication recurses on the second factor. Increasing it by one adds the first factor to the product.','rfl');

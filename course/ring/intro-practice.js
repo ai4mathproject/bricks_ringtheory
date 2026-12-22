@@ -45,8 +45,10 @@ export const practice=[
     concept:['余数与计算判定','a % b 表示自然数 a 除以正整数 b 的余数。余数非零，说明不能整除。decide 可以计算并验证这样的具体命题。',
       'Remainders and decidability','For positive b, a % b is the remainder after division. A nonzero remainder rules out divisibility. Use decide to check a concrete claim.'],
     example:'例如 8 = 3 × 2 + 2，所以 8 % 3 = 2。余数是 2，说明 3 不能整除 8。',
-    task:['证明 3 不能整除 7。先算出 7 除以 3 的余数，再让 Lean 核对。','Prove that 3 does not divide 7 by checking the remainder.'],
-    goal:'7 % 3 ≠ 0',proof:'decide',
+    task:['证明 3 不能整除 7。先算出 7 除以 3 的余数，再用 decide 核对。','Check that 3 does not divide 7 using decide.'],
+    goal:'7 % 3 ≠ 0',proof:'decide',others:['simp'],
+    takeaway:['decide 按命题的判定方法算出真假。这里 simp 也能通过化简规则完成证明。下一关还有变量，先把它的可能取值分开。',
+      'Here decide computes the truth of the claim, and simp can also solve it by rewriting. Next, separate the possible values of a variable.'],
   },{
     unlock:'interval_cases',title:['枚举平方的余数','Enumerate square remainders'],
     concept:['严格上下界','0 < j 且 j < 3 表示 j 严格介于 0 和 3 之间。两个端点都不包括。',

@@ -78,7 +78,7 @@ const lessons=[
     takeaway:['引入时给条件取名，引用时用这个名字。P 是要证的命题，hp 是它的证明。',
       'Introducing the premise names its proof. Cite the proof hp to establish the proposition P.'],
   },{
-    unlock:'assumption',logic:'weaken',title:['多一个条件也能找对依据','Match the right hypothesis'],
+    unlock:'assumption',logic:'weaken',title:['自动匹配已有条件','Match the right hypothesis'],
     concept:['连续的箭头','P → Q → P 读作 P → (Q → P)。先假设 P，再假设 Q，最后证明 P。',
       'Nested implications','P → Q → P means P → (Q → P). Assume P, then Q, and finally prove P.'],
     example:'增加一条已知条件不会让先前的结论失效。一份证明也不必用上所有条件。',
@@ -120,7 +120,7 @@ const lessons=[
     task:['把六颗棋子平均分成两组。证明存在自然数 n，使 2 * n = 6。','Split six counters into two equal groups. Find n with 2 * n = 6, and verify it.'],
     goal:'∃ n : Nat, 2 * n = 6',proof:'use 3\nrfl',
   },{
-    title:['每组再添一颗','Add one to each group'],
+    title:['再来两颗，怎样平分','Share two more counters'],
     concept:['依赖输入的见证','∀ n, ∃ k 表示 n 可以任意给定，接着由你选择 k。不同的 n 可以对应不同的 k。',
       'A witness depending on the input','For each given n you can choose a different k.'],
     example:'两组各有 n 颗棋子。再拿来两颗，仍要平分。用一个含 n 的式子表示新的每组颗数。',
@@ -154,7 +154,7 @@ const lessons=[
     goal:'f n = n',proof:'induction n with k ih\nexact base\nrw [step]\nrw [ih]',
     others:['induction n with k ih\nrw [base]\nrw [step]\nrw [ih]'],
   },{
-    title:['两个计数器会走散吗','Do the counters stay in sync?'],
+    title:['两个计数器始终同步','Do the counters stay in sync?'],
     concept:['归纳假设','这次要证明的是两个读数相等。递推时，ih 表示第 k 步的两个读数相等。',
       'Choosing the induction hypothesis','Here ih states that the two readings agree at step k.'],
     example:'两个计数器的起点相同，但起点不一定是 0。每走一步，两个读数都增加 2。',

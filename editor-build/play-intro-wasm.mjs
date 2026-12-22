@@ -68,9 +68,11 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       await p.undo();
     }
     if(i===12 && j===1) {
-      await p.play('use 3');
-      assert.match(p.guide(),/撤销/);
-      await p.undo();
+      for(const trial of ['use 3','use (n+2)']) {
+        await p.play(trial);
+        assert.match(p.guide(),/撤销/);
+        await p.undo();
+      }
     }
     if(op==='obtain') {
       assert.match(guide,/证明状态.*等式/);
@@ -85,7 +87,8 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.match(guide,/证明状态.*0 \+ n.*作用于.*化简/);
       await p.focusSimp('0 + n',command,'h');
       assert.match(p.facts(),/h : n = 0 \+ m/);
-    } else await p.play(command);
+    } else if(command==='use (n+1)') await p.play(command,{typed:'n+1'});
+    else await p.play(command);
     if(i===6) {
       if(j===0) assert.equal(p.target(),'n + a = n + b → a = b');
       if(j===1) {
