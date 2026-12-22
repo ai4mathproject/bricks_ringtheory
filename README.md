@@ -14,7 +14,7 @@
 | 0-3 至 0-4 | `rw` | 按等式正向和反向替换 |
 | 0-5 至 0-6 | `simp` | 分别化简目标和假设 |
 | [0-7](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-7&lang=zh&mode=blocks) | `intro` | 先任取 b，再假设 n + a = n + b，证明加法左消去律 |
-| [0-8](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-8&lang=zh&mode=blocks) | `exact` | 证明 P → P，区分命题和证明 |
+| [0-8](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-8&lang=zh&mode=blocks) | `exact` | 给定 h1 : Q 和 h2 : P，选出 P 的证明 |
 | 0-9 | `assumption` | 从多个条件中自动匹配已有的证明 |
 | [0-10](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-10&lang=zh&mode=blocks) | `apply` | 已知 P、P → Q 和 Q → R，从目标 R 倒推 |
 | 0-11 | `apply … at` | 把两条规则用在条件上，向前推理 |
