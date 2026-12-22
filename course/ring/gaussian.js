@@ -132,12 +132,8 @@ function read(goal,facts) {
     if(done) return {...move(label,result,'条件 '+done+' 已经与目标完全相同。','The local fact '+done+' matches the goal.','assumption'),
       alternatives:[['也可以用 exact '+done+' 指定这条依据。','You can also use exact '+done+'.']]};
     const equation=local.find(([,type])=>type.startsWith(lhs+' = ') && type.endsWith(' ⅈ'))?.[0];
-    if(equation) return {
-      ...move(label,result,'等式 '+equation+' 已经把这个数写成了两个整数坐标。它满足哪个集合的定义？',
-        'The equality '+equation+' supplies two integer coordinates. Which set contains this number?','apply mem_of_coords at '+equation),
-      details:[['选「高斯整数的坐标判定」，把「作用于」设为 '+equation+'。这会把等式变成归属证明，目标保持不变。',
-        'Apply the coordinate criterion at '+equation+'. Only that fact will change.']],
-    };
+    if(equation) return move(label,result,'等式 '+equation+' 已经把这个数写成了两个整数坐标。它满足哪个集合的定义？',
+      'The equality '+equation+' supplies two integer coordinates. Which set contains this number?','apply mem_of_coords at '+equation);
     if(xy?.[3]==='-'){
       const reversed=lhs.split(' - ').reverse().join(' - ');
       const wrong=local.find(([,type])=>type===reversed+memberSuffix || type.startsWith(reversed+' = '))?.[0];
@@ -152,20 +148,18 @@ function read(goal,facts) {
     const help={...move(label,result,reason,lhs==='1'?
       'Even integers are closed under subtraction and products but do not contain 1. A unital subring must contain the identity of ℂ.':
       'What does membership in the set of Gaussian integers mean?','unfold Gaussian'),
-      details:[[meaning,'Membership means there exist integers r and s with '+symbol+' = r + sⅈ.'],
-        ['「展开集合定义」会把 ∈ 写成存在量词 ∃，让你看到要找的两个整数。','Unfold membership to see which two integers must exist.']]};
+      meaning:[meaning,'Membership means there exist integers r and s with '+symbol+' = r + sⅈ.']};
     if(xy || negative) {
       const key=negative?'coordNeg':operations[xy[3]];
       const args=negative?lhs.match(/^-\((\S+) \+ (\S+) ⅈ\)$/u).slice(1):[xy[1],xy[2],xy[4],xy[5]];
-      help.alternatives=[['也可以在「建立中间结论」里选「'+rules[key]+'」，代入 '+args.join('、')+'。得到的等式可以直接用来判定归属。',
-        'Alternatively, name the coordinate equality with have and use it to establish membership.']];
+      help.formula={key,args};
     }
     return help;
   }
   const [realPart]=words(rhs).map(x=>x.replaceAll(' ',''));
   if(multiply && realPart==='('+xy[1]+'*'+xy[4]+'+'+xy[2]+'*'+xy[5]+')')
     return move(label,'这个实部的符号有误。取两个因子都是 ⅈ，所填实部给出 1，但 ⅈ² = −1。',
-      '回到实部的「给出整数坐标」积木，重新计算含 ⅈ² 的项。','Recheck the sign contributed by ⅈ².');
+      '单独算一算两个虚部相乘的那一项。ⅈ² 会改变它的符号。','Recheck the sign contributed by ⅈ².');
   if(exists) {
     const both=exists[1].includes(' ');
     const task=both?'找两个整数，分别作这个数的实部和虚部。':'实部已经选好，继续找一个整数作虚部。';
@@ -175,11 +169,11 @@ function read(goal,facts) {
       expanded?'右边要填的两个整数可以从左边的坐标中直接读出。':
       sum?'把两个实部相加，再把两个虚部相加。':'分别计算两数的实部之差与虚部之差，注意减号的作用范围。';
     return {...move(label,task,question,constant?'Locate the number in the complex plane.':multiply?'Expand the product using ⅈ² = −1.':'Compare the real and imaginary parts separately.'),
-      details:[[both?'∃ 的意思是「存在」。要证明存在，给出一组满足条件的整数就够了。这就是这里用 use 的原因。':'现在只剩一个 ∃，所以只需要再给出一个整数。',
-        both?'A single pair of integers satisfying the equation proves existence. This is what use supplies.':'One existential quantifier remains, so supply just one more integer.'],
-        [both?'在「给出整数坐标」中按「实部, 虚部」填写。也可以分两次填。随后还要验证等式。':'在「给出整数坐标」里填虚部，再核对等式。',
-        'Enter the remaining coordinates in order, then verify the equality.']]};
+      coordinate:both?'both':'imag'};
   }
+  if(multiply && rhs.replaceAll(' ','').endsWith('+('+xy[2]+'*'+xy[4]+'+'+xy[1]+'*'+xy[5]+')ⅈ'))
+    return move(label,'核对虚部中两项的顺序。','虚部里的两个整数相加，交换次序会改变它们的和吗？',
+      'Does interchanging the two summands change the imaginary part?','rw [Int.add_comm]');
   if(expanded || constant) return move(label,'核对等号两边的实部和虚部是否分别相同。',
     '把两边化成相同的坐标形式。','Check both coordinates.');
   return move(label,'核对你选的两个整数是否确实给出了'+item+'的坐标。',
@@ -193,7 +187,43 @@ gaussian.priorTheorems.push(...[
   ['Int.add_comm','∀ a b : Int, a+b = b+a','整数加法交换律'],
   ['Int.mul_comm','∀ a b : Int, a*b = b*a','整数乘法交换律'],
 ].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
+function walkthrough(state,goal,facts,{say,standard,click,guide,label}) {
+  if(state.example==='unfold Gaussian') {
+    const steps=[
+      say('在「策略」里点一下「展开集合定义」积木，不用填数字。','In Tactics, click Unfold membership. No input is required.'),
+      say('看「证明状态」里新出现的 ∃。','Look for ∃ in the proof state. ')+say(...state.meaning),
+    ];
+    if(state.formula) {
+      const {key,args}=state.formula;
+      let i=1;
+      while(facts.has('h'+i)) i++;
+      steps.push(say('另一种做法是先不展开。在「建立中间结论」下取名 h'+i+'，点「依据」选「'+label(key)+'」，按顺序填 '+args.join('、')+'，再点「建立中间结论」积木。',
+        'Alternatively, before unfolding, name a fact h'+i+', select “'+label(key)+'”, enter '+args.join(', ')+' in order and click Establish a fact.'));
+    }
+    return guide('unfold',state.example,...steps);
+  }
+  if(state.coordinate) return guide('use',null,
+    state.coordinate==='both'?
+      say('在「策略」里找到「给出整数坐标」。在「坐标」框按「实部, 虚部」的顺序填你算出的两个整数或式子，中间用逗号隔开。',
+        'In Tactics, enter your real and imaginary parts in Coordinates on the Supply integer coordinates block. Separate them with a comma.'):
+      say('实部已经填好。在「策略」里找到「给出整数坐标」，在「虚部」框只填你算出的虚部。',
+        'The real part is set. Enter just the imaginary part under Supply integer coordinates.'),
+    say('点一下「给出整数坐标」积木。∃ 表示存在，给出一组整数后，接下来要核对它们是否满足等式。',
+      'Click Supply integer coordinates. To prove existence, it remains to check the equation for your chosen integers.'));
+  if(state.example==='decide') return click('decide','计算数对是否相等','Check the pair',
+    say('这里不用输入参数。两个坐标都相同就会进入下一项。','No input is needed. Equal pairs close this goal.'));
+  if(state.example==='simp') return click('simp','化简坐标式','Simplify coordinates',
+    say('系统会按复数运算公式核对坐标。如果还剩等式，比较左右两边的实部和虚部，检查符号和顺序。',
+      'If an equation remains, check the sign and order of the terms in each coordinate.'));
+  if(state.example==='rfl') return click('rfl','按定义相等','Equal by definition',
+    say('如果两边展开后相同，这个目标就完成了。','This closes the goal if both sides agree by definition.'));
+  if(state.known) return guide('assumption','assumption',
+    say('在「策略」里点「自动匹配假设」积木，系统会找到 '+state.known+'。','Click Match assumption in Tactics to use '+state.known+'.'),
+    say('也可以在「指定依据」旁选 '+state.known+'，再点「指定依据」积木。','Alternatively, choose '+state.known+' beside Specify proof and click that block.'));
+  return standard(state.example) ?? {op:'undo'};
+}
 prepare(gaussian,{
+  walkthrough,
   setup:['C','plane','laws','Sub C','Mul C','OfNat C 0','OfNat C 1'],goals:[['subring',gaussian.statement]],read,rules,rewrites,
   explain:row=>/ : (?:Int|ℤ)$/u.test(row)?'任取的整数坐标':
     row.endsWith(memberSuffix)?'这个数属于高斯整数环':
