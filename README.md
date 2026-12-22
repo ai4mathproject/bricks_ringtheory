@@ -2,11 +2,11 @@
 
 [进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
 
-游戏共 35 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题的存档单独保留。
+游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题的存档单独保留。
 
 ## World 0 · ITP introduction
 
-15 道自然数小题练习八种策略。每次只引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
+26 道自然数小题练习 18 种策略，覆盖 World 1 使用的全部 16 种积木，另外保留 `obtain` 和 `induction`。每关最多引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
 
 | 关卡 | 新策略 | 练习内容 |
 |---|---|---|
@@ -18,6 +18,19 @@
 | 0-10 至 0-11 | `use` | 自己给出自然数并验证 |
 | 0-12 至 0-13 | `obtain` | 从存在性条件中取出数和等式，合并两段增量 |
 | 0-14 至 0-15 | `induction` | 证明零加任意自然数不变，再证明计数器的读数 |
+| 0-16 | `exact` | 指定已知条件，直接完成目标 |
+| 0-17 | `assumption` | 让 Lean 自动匹配假设 |
+| 0-18 | `symm` | 交换等号两边，再引用条件 |
+| 0-19 | `intros` | 一次引入两个变量和一个条件 |
+| 0-20 | `have` | 把具体的数代入全称条件，给等式取名 |
+| 0-21 | `constructor` | 把“并且”拆成两个目标 |
+| 0-22 | `contradiction` | 让正数条件和零等式产生矛盾 |
+| 0-23 | `decide` | 计算并核对具体不等式 |
+| 0-24 | `interval_cases` | 枚举严格上下界之间的自然数 |
+| 0-25 | `unfold` | 展开偶数的定义，给出见证 |
+| 0-26 | `simp` 局部化简 | 只计算等式左边选中的一项 |
+
+[0-5 自动化简](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-5&lang=zh&mode=blocks) 对照手动改写，逐项说明 `Nat.add_zero`、`Nat.zero_add` 和 `eq_self`。标有 `@[simp]` 的定理会加入默认化简规则集。详见 [Lean 的化简器说明](https://lean-lang.org/doc/reference/latest/The-Simplifier/)。
 
 ## 本地运行
 
@@ -84,7 +97,7 @@
 
 - `npm test` 检查课程、积木、提示和存档。
 - 初次运行积木试玩测试前，执行 `npm ci --prefix editor-build` 安装测试依赖。运行 `npm run test:play`，会从空白存档逐关完成 World 0 和 World 1，每一步都由 Lean Wasm 判题。见[逐关试玩记录与设计清单](design/world-one-playtest.md)。
-- `npm run test:wasm` 使用游戏的 Lean 内核验证 35 个关卡及对应替代证明。
+- `npm run test:wasm` 使用游戏的 Lean 内核验证 46 个关卡及对应替代证明。
 - `npm run reference` 从课程定义生成[定理表](design/ring-reference.md)。
 - `npm run build` 生成可独立部署的静态网站 `dist/`。部署时保留 `_headers` 里的跨源隔离设置。
 
