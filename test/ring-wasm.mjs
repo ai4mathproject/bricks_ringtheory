@@ -55,6 +55,12 @@ try {
         const rules=trace.diagnostics.flatMap(d=>[...d.message.matchAll(/\[Meta\.Tactic\.simp\.rewrite\] (\S+?):/gu)].map(m=>m[1]));
         assert.deepEqual(rules,level.priorTheorems.map(t=>t.name));
       }
+      if(level.id==='ring-0-7') {
+        for(const shortcut of ['simp','intro b\nsimp','intro b\nintro h\nsimp at h']) {
+          const attempt=await check(level,shortcut);
+          assert.ok(attempt.diagnostics.some(d=>d.message.includes('made no progress')),shortcut);
+        }
+      }
       if (level.id==='ring-1-1') {
         const branches = i=>result.stepGoals[i].map(s=>s.name);
         const suggestions=makeApplicationMatchChecker(runtime.check);

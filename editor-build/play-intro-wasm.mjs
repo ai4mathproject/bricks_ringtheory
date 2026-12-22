@@ -10,7 +10,7 @@ const routes=[
   ['rw [h1]','rw [← h2]'],
   ['simp'],
   ['simp at h','rw [h]'],
-  ['intro n','intro h','rw [h]'],
+  ['intro b','intro h','rw [← undoAdd n a]','rw [h]','simp'],
   ['apply h','rfl'],
   ['apply h2 at h1','rw [h1]'],
   ['use 3','rfl'],
@@ -46,6 +46,10 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.doesNotMatch(guide,/use \d|填 3|填 0|a\s*\+\s*b/);
       assert.match(p.palette('use').querySelector('.witness-fields label span').textContent,/自然数/);
     }
+    if(i===6 && j<2) {
+      assert.equal(p.palette('intro').querySelector('select.argument').value,j===0?'b':'h');
+      assert.match(guide,j===0?/选 b.*Nat/:/选 h.*条件/);
+    }
     if(i===9 && j===0) {
       await p.play('use 2');
       assert.match(p.guide(),/撤销/);
@@ -65,6 +69,15 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       await p.focusSimp('0 + n',command,'h');
       assert.match(p.facts(),/h : n = 0 \+ m/);
     } else await p.play(command);
+    if(i===6) {
+      if(j===0) assert.equal(p.target(),'n + a = n + b → a = b');
+      if(j===1) {
+        assert.match(p.facts(),/h : n \+ a = n \+ b/);
+        assert.equal(p.target(),'a = b');
+      }
+      if(j===2) assert.equal(p.target(),'n + a - n = b');
+      if(j===3) assert.equal(p.target(),'n + b - n = b');
+    }
     if(op==='constructor') assert.deepEqual(p.labels(),['① m 的值','② n 的值']);
     if(op==='interval_cases') assert.deepEqual(p.labels(),['取值 1','取值 2']);
     if(op==='unfold') assert.match(p.target(),/^∃ k, 4 = k \+ k/u);
@@ -87,6 +100,25 @@ test('ITP · 0-5 can be solved by replaying both arithmetic rewrites',async t=>{
   assert.match(p.guide(),/左边加零/);
   await p.play('rw [Nat.zero_add]');
   p.done(2);
+});
+
+test('ITP · 0-7 follows renamed hypotheses and also closes by rewriting',async t=>{
+  const p=await playLevel(t,'0-7');
+  await p.play('intro x');
+  assert.match(p.text(),/n \+ x/);
+  await p.play('intro hx');
+  await p.play('rw [← undoAdd n a] at hx');
+  assert.match(p.guide(),/作用于.*「hx」/);
+  await p.play('simp at hx');
+  assert.match(p.facts(),/hx : n \+ a = n \+ x/);
+  assert.match(p.guide(),/左箭头.*先加再减/);
+  await p.play('rw [← undoAdd n a]');
+  assert.match(p.guide(),/hx.*作用于.*目标/);
+  await p.play('rw [hx]');
+  assert.equal(p.target(),'n + x - n = x');
+  assert.match(p.guide(),/正向.*先加再减/);
+  await p.play('rw [undoAdd]');
+  p.done(7);
 });
 
 test('ITP · a contradiction uses the learner’s variable and hypothesis names',async t=>{

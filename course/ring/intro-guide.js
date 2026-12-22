@@ -29,11 +29,30 @@ function read(number,target,context,spec) {
       if(find('n=m')) return step('证明 n 和 m 各加 1 后相等。','现在有了 n = m，两边可以写成一样的式子。','Use the simplified equality to make both sides identical.','rw [h]');
       return step('证明 n + 1 = m + 1。','多余的零在条件 h 里。去掉它，n 和 m 有什么关系？','The zero is in h. What does h say without it?','simp at h');
     case 7: {
-      if(key.startsWith('∀')) return step('对任意自然数，证明这个如果……那么……的命题。','先任取一个自然数，暂时不限制它的值。','Start with an arbitrary natural number.','intro n');
-      const n=key.split(/[+=]/u)[0];
-      if(key.includes('→')) return step('假设 '+n+' 等于 2，再证明箭头右边的等式。','要证明一个蕴含，可以先假设它的前提成立。','Assume the premise of the implication.','intro '+(facts.has('h')?'h1':'h'));
-      const h=find(n+'=2');
-      return step('比较两边各加 1 的结果。','现在知道了这个数的值。把它代入等式。','Substitute the value you just assumed.',h?'rw ['+h+']':'rfl');
+      if(key.includes('n+(n+a-n)')) {
+        return step('比较等式中加上又减去的数。','式子里多出了一次加减。先把它还原，看看原来的两个和在哪里。',
+          'Undo the extra addition and subtraction before working with the premise and conclusion.','simp');
+      }
+      if(key.startsWith('∀')) return step('要证明这个结论对每个自然数 b 都成立。','n 和 a 已经给定。要对所有 b 成立，就得让 b 也能取任意值。',
+        'The numbers n and a are given. Let b be an arbitrary natural number.','intro b');
+      const b=key.split('=').at(-1);
+      if(key.includes('→')) return step('假设 n + a 与 n + '+b+' 相等，证明 a = '+b+'。',
+        '箭头左边是可以使用的条件，右边是要证明的结论。','Assume the equality of the sums to prove the conclusion.', 'intro '+(facts.has('h')?'h1':'h'));
+      const known=find('a='+b);
+      if(known) return step('现有条件与目标相同。','等式两边可以用同一个数表示。','Use the matching equality.','rw ['+known+']');
+      const h=find('n+a=n+'+b);
+      const expanded=find('n+(n+a-n)=n+'+b);
+      if(!h && expanded) return step('已知等式里多了一次加减。','条件中先加 n 再减 n 的部分能化成什么？',
+        'Simplify the extra addition and subtraction in the hypothesis.','simp at '+expanded);
+      if(key==='a='+b && h) return step('证明两个和中除 n 以外的部分相等。',
+        '要用上关于 n + a 的等式，怎样把 a 写成先加 n、再减 n 的式子？',
+        'How can you express a using n + a and a subtraction?','rw [← undoAdd n a]');
+      if(key==='n+a-n='+b && h) return step('证明从 n + a 中减去 n 会得到 '+b+'。',
+        '哪个已知条件能把 n + a 换成 n + '+b+'？','Which hypothesis lets you replace n + a by the other sum?','rw ['+h+']');
+      if(key==='n+'+b+'-n='+b) return {...step('证明先加 n 再减 n 会回到 '+b+'。',
+        '左边加上了多少，又减去了多少？','Which number was added and then subtracted?','simp'),canUndoAdd:true};
+      return step('比较等号两边的式子。','回看上一步，能否保留两个和相等的条件，再去改写结论？',
+        'Keep the equality of the two sums available as you work on the conclusion.','undo');
     }
     case 8:
       if(key==='n=3') return step('从已知条件推出 n = 3。','h 的结论正是要证的等式。要使用它，需要先证哪件事？','Your goal is the conclusion of h. What does h require?','apply h');
@@ -162,6 +181,27 @@ export function teach(level,number,spec) {
       operation=guide('simp',command,
         say('在「策略」里找到「{simp}」积木，点「作用于」的下拉框，选「'+dest+'」。','In Tactics, set At on the {simp} block to “'+dest+'”.'),
         say('点一下「{simp}」积木。','Click {simp}. ')+(number===6?say('检查 h 是否变成 n = m，目标保持不变。','Check that h becomes n = m and the goal stays unchanged.'):say('看「证明状态」里是否还有目标。','Check whether any goals remain.')));
+    }
+    if(number===7) {
+      if(command.startsWith('intro ')) {
+        const name=command.slice(6);
+        const variable=target.startsWith('∀');
+        operation=guide('intro',command,
+          say('在「策略」里找到「{intro}」积木，在右边的下拉框里选 '+name+'，再点一下积木。',
+            'In Tactics, select '+name+' beside {intro}, then click the block.'),
+          variable?say('看「证明状态」里标着 Nat 的那一行。b 和 n、a 列在一起，表示它也是任意一个自然数。目标里的 ∀ 消失了。',
+            'Look for the new variable b. The goal now starts with a premise and an arrow.'):
+            say('看「证明状态」。箭头左边的等式出现在条件里，名字是 '+name+'。右边的等式成为当前目标。',
+              'The premise becomes the hypothesis '+name+'. The conclusion becomes the new goal.'));
+      }
+      if(command==='rw [← undoAdd n a]') operation=guide('rw',command,
+        say('在「策略」里点「{rw}」旁的规则框。选带左箭头的「← 先加再减 n a」。触屏上再点「选用」。','Open the {rw} rule picker and select “← Undo addition n a”.'),
+        say('把「作用于」设为「目标」，再点一下「{rw}」。检查左边的 a 是否变成了 n + a − n。',
+          'Set At to Goal and click {rw}. The left-hand a should become n + a − n.'));
+      if(command.startsWith('simp at ')) operation.steps.push(say('看「证明状态」里 '+command.slice(8)+' 那一行。左边应该恢复为 n + a。',
+        'Check that the left side in '+command.slice(8)+' is n + a again.'));
+      if(state.canUndoAdd) operation.steps.push(say('也可以在「{rw}」旁选正向的「先加再减」，作用于「目标」，再点「{rw}」积木。',
+        'You can also use the forward Undo addition rule in {rw}.'));
     }
     if(number===5 && command==='simp') operation.steps.push(
       say('想逐步观察时，也可以先用「{rw}」选「右边加零」，再用「{rw}」选「左边加零」，两次都作用于「目标」。',

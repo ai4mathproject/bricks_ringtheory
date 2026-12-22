@@ -234,7 +234,7 @@ test('intro teaches variable and hypothesis introduction through the same brick'
     assert.match(guide.description,/∀.*intro x.*→.*intro h/);
   }
   const lesson=levels.find(l=>l.id==='ring-0-7');
-  const source='intro x\nintro hx\nrw [hx]';
+  const source='intro x\nintro hx\nrw [← undoAdd n a]\nrw [hx]\nrw [undoAdd]';
   const draft=restoreDraft({source,passed:true},lesson);
   assert.equal(draft.source,source);
   assert.equal(draft.passed,true);

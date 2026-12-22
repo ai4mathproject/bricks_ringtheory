@@ -51,11 +51,21 @@ const lessons=[
     task:['已知 0 + n = m。证明 n + 1 = m + 1。','Given 0 + n = m, prove n + 1 = m + 1.'],
     vars:'(n m : Nat) (h : 0 + n = m)',goal:'n + 1 = m + 1',proof:'simp at h\nrw [h]',others:['simp at h\nrw [← h]'],
   },{
-    unlock:'intro',title:['任取一个数，再假设','Introduce a number and a fact'],
-    concept:['全称与蕴含','∀ 表示「对任意」。P → Q 表示「如果 P 成立，那么 Q 成立」。','For all and if','∀ means “for every”. P → Q means “if P then Q”.'],
-    example:'先任取一个自然数，再把“它等于 2”当作已知条件。两步都用同一块「'+tacticLabel('intro','zh')+'」。',
-    task:['证明对任意自然数 n，如果 n = 2，那么 n + 1 = 2 + 1。','For every natural number n, prove that n = 2 implies n + 1 = 2 + 1.'],
-    goal:'∀ n : Nat, n = 2 → n + 1 = 2 + 1',proof:'intro n\nintro h\nrw [h]',others:['intro x\nintro hx\nrw [hx]'],
+    unlock:'intro',title:['加法左消去律','Cancel a common addend'],
+    concept:['全称与蕴含','∀ b 表示「对任意自然数 b」。P → Q 表示「如果 P 成立，那么 Q 成立」。','For all and if','∀ b means “for every b”. P → Q means “if P then Q”.'],
+    example:'例如 (5 + 3) − 5 = 3。一般地，先加 n 再减 n，结果还是原来的数。',
+    task:['给定自然数 n 和 a。证明对任意自然数 b，如果 n + a = n + b，那么 a = b。看到 ∀ 时，任取一个数。看到 → 时，假设箭头左边的条件成立。这两步都用「'+tacticLabel('intro','zh')+'」。',
+      'Given natural numbers n and a, prove that for every natural number b, if n + a = n + b then a = b. Introduce b and then the equality.'],
+    vars:'(n a : Nat)',goal:'∀ b : Nat, n + a = n + b → a = b',
+    proof:'intro b\nintro h\nrw [← undoAdd n a]\nrw [h]\nsimp',
+    others:['intro x\nintro hx\nrw [← undoAdd n a]\nrw [hx]\nrw [undoAdd]'],
+    // Keep the cancellation theorem being proved out of simp in this lesson.
+    // The independent law for addition followed by subtraction remains available.
+    prelude:'attribute [-simp] Nat.add_left_cancel_iff\ntheorem undoAdd (n x : Nat) : n + x - n = x := Nat.add_sub_cancel_left n x',
+    rule:['undoAdd','∀ n x : Nat, n + x - n = x','先加再减','Undo addition'],
+    rewrites:['[← undoAdd n a]','[undoAdd]'],
+    takeaway:['两个和都至少是 n，所以两边都能减去 n。把这一步写成等式链，就得到 a = (n + a) − n = (n + b) − n = b。',
+      'Both sums are at least n, so we can subtract n on each side. This gives a = (n + a) − n = (n + b) − n = b.'],
   },{
     unlock:'apply',title:['从结论倒推','Work backwards'],
     concept:['应用条件','已知 P → Q，想证明 Q，只要证明 P。','Using an implication','Given P → Q, you can prove Q by proving P.'],
@@ -130,7 +140,7 @@ function block(op,spec) {
   if(op==='intro') b.args=['n','h','h1','k','a','b'];
   if(op==='apply') b.args=[...(spec.apply??[]),'Eq.symm'];
   if(op==='use') b.witnessType='Nat';
-  if(op==='rw' && spec.rule) b.args=['['+spec.rule[0]+']','[← '+spec.rule[0]+']'];
+  if(op==='rw' && spec.rule) b.args=spec.rewrites??['['+spec.rule[0]+']','[← '+spec.rule[0]+']'];
   if(op==='obtain') b.args=(spec.obtain ?? []).map(([h,k,hk])=>({
     value:'⟨'+k+', '+hk+'⟩ := '+h, label:h+' → '+k+', '+hk,
   }));
@@ -164,7 +174,7 @@ function buildIntro() {
     const [base]=buildWorld({
       id:'ring-0',title:['0 · ITP introduction','0 · ITP introduction'],
       description:['从自然数等式开始，练习环论第一世界用到的所有积木。','Practise all World 1 tactics on small natural-number examples.'],
-      lessons:[{number,title,intro:spec.task,hint:['',''],takeaway:[spec.concept[1],spec.concept[3]],
+      lessons:[{number,title,intro:spec.task,hint:['',''],takeaway:spec.takeaway??[spec.concept[1],spec.concept[3]],
         binders:spec.vars||'',goal:spec.goal,steps:spec.proof.split('\n'),
         prelude:[unlocked.includes('use')?useTactic:'',unlocked.includes('induction')?induction:'',
           unlocked.includes('interval_cases')?intervalCases:'',
@@ -179,6 +189,14 @@ function buildIntro() {
     // Give a syntax example for the new tactic. In particular, introduce
     // plain simp before showing the version that acts on a hypothesis.
     level.tacticSamples={...samples,simp:spec.unlock==='simp'?'simp':'simp at h'};
+    if(spec.unlock==='intro') {
+      level.tacticSamples.intro='intro b';
+      level.tacticSamples.simp='simp';
+      level.tacticNotes.simp=[
+        '在「作用于」中选择目标或假设。本关要证明加法左消去律，所以化简时不直接使用这条定理。先加再减的规则仍然可用。',
+        'Choose a goal or hypothesis under At. Here simp can undo addition by subtraction, but the cancellation law you are proving is excluded from its rules.',
+      ];
+    }
     if(spec.unlock==='have') level.tacticSamples.have='have h1 := h 5';
     if(spec.unlock==='exact') level.tacticSamples.exact='exact hx';
     if(unlocked.includes('unfold')) level.tacticNotes.unfold=[
@@ -194,6 +212,13 @@ function buildIntro() {
       const zh=language==='zh';
       page.priorTheorems=rules.map(([name,type,cn,en])=>{
         const signature=name+' : '+type;
+        if(name==='undoAdd') return {
+          name,signature,label:zh?cn:en,descriptionLang:language,
+          declaration:'undoAdd (n x : Nat) : n + x - n = x',
+          description:zh?'加上 n 再减去 n，得到原来的数。反向使用时，可以把 x 写成 (n + x) − n。':
+            'Adding n and then subtracting n returns the original number. In reverse, write x as (n + x) − n.',
+          given:'n, x ∈ ℕ',conclusion:'(n + x) − n = x',
+        };
         const symmetry=name==='Eq.symm';
         return {name,label:zh?cn:en,signature,declaration:signature,descriptionLang:language,
           description:symmetry?(zh?'等式的左右两边可以交换。':'The sides of an equality can be exchanged.'):(zh?spec.example:spec.concept[3]),
