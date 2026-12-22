@@ -109,8 +109,8 @@ const lessons=[
   },
 ];
 
-const samples={rfl:'rfl',rw:'rw [e]',simp:'simp at h',intro:'intro x',apply:'apply h',
-  use:'use w',obtain:'obtain ⟨a, ha⟩ := hx',induction:'induction n with k ih'};
+const samples={rfl:'rfl',rw:'rw [h]',simp:'simp',intro:'intro n',apply:'apply h',
+  use:'use w',obtain:'obtain ⟨k, hk⟩ := h',induction:'induction n with k ih'};
 
 function block(op,spec) {
   const b={id:'itp-'+op,code:op};
@@ -160,7 +160,10 @@ function buildIntro() {
     base.blocks=unlocked.map(op=>block(op,spec));
     const level=withTacticBricks({...base,worldGraph,gameTitle:'Ring Theory',courseTitle:'Ring Theory',
       guidedPractice:true,teachTactics:true,simpleByDefault:true,createWitnessEditor:witnessEditor,
-      tacticSamples:samples,brickBudget:25,initialGoals:[{target:spec.goal,context:base.context}]});
+      brickBudget:25,initialGoals:[{target:spec.goal,context:base.context}]});
+    // Give a syntax example for the new tactic. In particular, introduce
+    // plain simp before showing the version that acts on a hypothesis.
+    level.tacticSamples={...samples,simp:spec.unlock==='simp'?'simp':'simp at h'};
     level.fixtures.valid.push(...spec.others??[]);
     const rules=[];
     if(spec.rule) rules.push(spec.rule);
@@ -181,8 +184,11 @@ function buildIntro() {
     }
     const {priorTheorems,ruleLabels,rewriteLabels}=level.courseText.zh;
     Object.assign(level,{priorTheorems,ruleLabels,rewriteLabels});
-    replaceExamples(level);
     teach(level,number,spec);
+    for(const lang of ['zh','en']) {
+      level.courseText[lang].hints[0].text=level.stepHelp(level.initialGoals[0],lang).reason;
+    }
+    replaceExamples(level);
     return level;
   });
 }

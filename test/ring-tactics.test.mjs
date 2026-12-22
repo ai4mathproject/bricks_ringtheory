@@ -32,7 +32,7 @@ test('all lessons that teach simp round-trip a goal, a student-named hypothesis 
   assert.deepEqual(lessons.map(l=>l.id),[...Array.from({length:11},(_,i)=>'ring-0-'+(i+5)),'ring-1-1','ring-1-2','ring-1-3']);
   for(const l of lessons) {
     const b=l.blocks.find(b=>b.argumentKind==='location');
-    assert.equal(l.tacticSamples.simp,'simp at h');
+    assert.equal(l.tacticSamples.simp,l.id==='ring-0-5'?'simp':'simp at h');
     assert.match(l.tacticNotes.simp[0],/作用于.*目标.*假设/);
     const basic=blocksFromSource('simp\nsimp at 结果',l.blocks);
     assert.ok(basic.every(s=>s.id===b.id));

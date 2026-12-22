@@ -191,6 +191,11 @@ test('new players see rfl, can skip to the ring questions, and can return to the
     field.selectedIndex=index;
     field.dispatchEvent(new Event('change'));
   };
+  visit('[data-level]',4);
+  assert.equal($('[data-new-tactics] code').textContent,'simp');
+  visit('[data-level]',9);
+  assert.equal($('[data-new-tactics] code').textContent,'use w');
+  assert.equal($('.witness-fields input').value,'');
   visit('[data-level]',11);
   assert.equal($('[data-new-tactics] .new-tactic').dataset.tacticName,'obtain');
   assert.equal(root.querySelectorAll('.palette-entry').length,7);
