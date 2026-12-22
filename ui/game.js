@@ -1,3 +1,5 @@
+import {witnessField} from './witness-types.js';
+import {brickLabel,brickOperand} from './tactic-labels.js';
 import {installTheoremPicker} from './theorem-picker.js';
 import {levelReference} from './reference/index.js';
 import { createSolutionBook } from './solution-book.js';
@@ -125,7 +127,6 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
   const ruleFilter = createRuleFilter(checkApplicableRules, renderPalette);
   const filterableRule = block => (isRewriteBlock(block) && !block.selectLocation) || /^simp\s+(?:only\s+)?(?:\[|\{arg\})/u.test(block.code);
   const ruleOptions = (block, context) => rewriteMenu(block, choices(block), level, root.dataset.difficulty !== 'auto', context);
-  const blockLabel = block => block?.labels?.[activeLocale()] || block?.labels?.en || uiText(block?.label || '');
   const tacticFor = (block, value = '') => block.code.split('{arg}').join(value);
   const filterSource = source => occurrenceOf(source) ? rewriteProbeRule(source) || source : source;
   function refreshRuleFilter() {
@@ -682,6 +683,20 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
     input.select();
   }
 
+  function witnessSelect(field,block,getTarget,refreshers) {
+    const label=element('label','witness-select');
+    const name=element('span','witness-type');
+    label.append(name,field);
+    const refresh=()=>{
+      const {caption}=witnessField(getTarget(),block);
+      name.textContent=caption;
+      field.setAttribute('aria-label',caption);
+    };
+    refreshers(refresh);
+    refresh();
+    return label;
+  }
+
   function argSelect(block, selected, free, onChange, label, fixedMenu, palette=false) {
     const select = element('select', 'argument');
     const naming = block.argumentKind==='name';
@@ -866,12 +881,14 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       const witness = item.argumentKind==='witness' && !!level.createWitnessEditor;
       const first = have || witness || item.liveFacts || (app && mode !== 'auto') ? undefined : args[0];
       const {argument, free} = (useSaved && savedArg) || {argument:first?.value ?? '', free:!!first?.free};
-      const label = blockLabel(item);
+      const label = brickLabel(item);
       const brick = button('', msg('添加策略：{label}', 'Add block: {label}', {label}), 'piece palette-piece');
       const trigger = element('span', 'tactic-trigger');
       trigger.append(brick);
       const inlineCode = element('code', 'piece-inline-code');
       brick.append(element('span','piece-caption',label), inlineCode);
+      const operand=brickOperand(item);
+      if(operand) brick.append(element('code','piece-operand',operand));
       const payload = { kind: 'brick', id: item.id, argument, free };
       const code = element('code', 'palette-code');
       const rewriting = isRewriteBlock(item);
@@ -987,6 +1004,8 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
           const row = element('div','name-piece');
           row.append(trigger,field);
           entry.append(row);
+        } else if(item.code==='use {arg}') {
+          entry.append(witnessSelect(field,item,()=>paletteState().target,refresh=>refreshMatches.push(refresh)));
         } else entry.append(field);
       }
       if (app) {
@@ -1101,12 +1120,13 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
     };
     const app = step.kind === 'brick' && !!checkApplicationMatches && !!applicationOperation(def);
     const appMode = root.dataset.difficulty || 'auto';
-    let label = step.kind === 'custom' ? step.name : blockLabel(def);
+    let label = step.kind === 'custom' ? step.name : brickLabel(def);
     if (step.kind === 'code') label = uiText('Lean 代码');
     row.append(element('span', 'step-number', String(i + 1)));
     const body = element('div', 'step-block ' + (step.kind === 'custom' ? 'step-custom' : ''));
-    if (step.occurrence && !occurrenceOf(def?.code) && /^rewrite \(occs/u.test(step.text)) label = uiText('改写指定位置');
     title.append(element('strong', '', label));
+    const operand=brickOperand(def);
+    if(operand) title.append(element('code','piece-operand',operand));
     if (def?.argumentKind==='witness' && level.createWitnessEditor) {
       const field=level.createWitnessEditor(root.ownerDocument,{block:def,initial:step,onCommit:next=>{
         const changed=draft.steps.slice();
@@ -1160,13 +1180,16 @@ export function mountGame(root, { levels, siteId, resources, checkProof, checkTe
       rowMatches.push({refresh,destroy:()=>{}});
       refresh();
     } else if (!isRewriteBlock(def) && def?.code.includes('{arg}') && (!app || appMode === 'auto')) {
-      title.append(argSelect(def, step.argument, step.free === true, (arg, manual) => {
+      const field=argSelect(def, step.argument, step.free === true, (arg, manual) => {
         const changed = draft.steps.slice();
         changed[i] = builtInStep(def, arg, manual);
         editSteps(changed);
       }, def.argumentKind==='name'
         ? msg('第 {n} 步的变量名或假设名','Variable or hypothesis name for step {n}',{n:i+1})
-        : msg('第 {n} 步的参数', 'Argument for step {n}', {n:i+1}), undefined));
+        : msg('第 {n} 步的参数', 'Argument for step {n}', {n:i+1}), undefined);
+      if(def.code==='use {arg}') {
+        title.append(witnessSelect(field,def,()=>rowState().target,refresh=>rowMatches.push({refresh,destroy:()=>{}})));
+      } else title.append(field);
     }
     const source = element('pre', '', step.text);
     if (step.kind === 'code') {

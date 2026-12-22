@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "230b20d28a28db331b3bc9f1ee24784886640b8e",
+  "revision": "9c4992306435f728fd614e8fb00e771322a630cc",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -48,8 +48,8 @@
     "ui/diagnostics.js": "f6dbec2a8911468dd58333fa5028d5e06eec3a84b89d37c106b229705123b1bc",
     "ui/dialog-focus.js": "70a1568d0d7478dd7c1ad3bb53cddbca69fa85d4fa28946ef0ff8f59a6089a8b",
     "ui/focused-simp.js": "8c821b4990cd86496290563c04c8501d2e18ef2f737581697454b1e447ba079e",
-    "ui/game.css": "ed9809291286d8eb51fd5fb902149ff30ce32c58c71d14c3cac6ee32520cb392",
-    "ui/game.js": "dd45bf29dcbe0feb0a433679059e01499f6ae68c434b3280f462de5a617e1275",
+    "ui/game.css": "f643353d5f637208060ca0b2831a882e5b77c7baeb26e02445ddd34a5ac9b6b6",
+    "ui/game.js": "e252bd49a3589e20d15d135a3b40d00286d3510129056467025dee208cff5504",
     "ui/goal-view.js": "6323e7a2e3fac9d0d327e8098dc14c3eb4a1e871b158a02e01582c37d3213f7b",
     "ui/have-editor.js": "f5a33937ed93c22537a41c9fc7d80cbf4a3cf39d1393c83ef5dc75a07a24ef57",
     "ui/interval-variable.js": "5b898941ef0b7d2b2deb23eb097919f909f3fb70ea19382bca06f9b7fd9cde2f",
@@ -65,7 +65,7 @@
     "ui/preparation-notice.js": "bd38bfa922b4ec34e41a6c6d8dcac1e261af6c05b9f3faa9b3dc7ea748d927a5",
     "ui/reference/course-library.js": "a6b94195bd1379410d8c7048641d28ab388b93e6808805dbbb04c1cab92234e0",
     "ui/reference/reference.css": "97bcfb594b0578611108d1c6c8b7bd2b2845cf01bcb52106fc0760ddcde02ec1",
-    "ui/reference/tactics.js": "8ee1da52d4140f5b942fc6b80c66d2d0eac95453790eaa24d904f125608688c4",
+    "ui/reference/tactics.js": "d0aa3242b42d74449ad969a33a546a0a01df80769092aa8d166bc693aa7b9091",
     "ui/rewrite-choices.js": "28f515c7c0e9db252e9a65436f4183bb91d245952e6953e80cf01a186f5dabfd",
     "ui/rewrite-direction.css": "5173f7869ef8d3cfb6d6e24124bcd3dbb79b749d99a6b4dae452ec1696cb8220",
     "ui/rewrite-direction.js": "91bcafe3566b5f7a9e12f55594f0372dfa380d6649aef609a2f9a3f176a9fb13",
@@ -78,6 +78,7 @@
     "ui/stage.js": "2e098527d59265f34db114f0bf4d6d032b750dac1a365dcc9b6465a717245e3e",
     "ui/study-hints.js": "598c74bec9790e6128e1c657ed1ef60a80bf9952269deca9754247a95678ad36",
     "ui/tactic-guide.js": "5bc623ef84657f1109b8e3dfcc1f236ad0fb81fbd62071e630f33100fbc7c6c4",
+    "ui/tactic-labels.js": "157ad28fa5c66e14f5a21284731455d7fe1bcd9688b3b574f7f3e18e95eab2f4",
     "ui/tactic-tooltip.css": "c38025294bfe2a7f1df8f81e6fb1f59085ba1105e5ff1bef35e7a55569c8c0e1",
     "ui/tactic-tooltip.js": "2f2ddd97fa03a7c21605bd8c36bd61ba9d242e1411b95850b29000c824bf9c67",
     "ui/term-bricks.js": "d2e5f4b741d4924ce337d118c9f821cb845be26d3266fd3f2dcf379d1e642b75",
@@ -91,6 +92,7 @@
     "ui/vendor/lean-editor.mjs": "7e8330e3efb2bfc531b9077644a1fcc797d7ca2d87b3913e59716a75269f830c",
     "ui/whole-editor.css": "d848305ff794a94cba97a023134e4921e6e1058c2e1865a0114aa94fbc24b9fa",
     "ui/whole-editor.js": "bd2f8836c9b567e66e5d3007670e096d55487b5c535529bf18f586a81634e57a",
+    "ui/witness-types.js": "7bc431940b79fbfb9a8237c5b460f978370beef8184e21e0c443d75f2d1952f6",
     "ui/world-map-text.js": "2d12c7c4b0c6b3ea3ea994491eb1b72ae53f490865469a2690b3a65072314acb",
     "ui/world-map.css": "bd3998f6e02bc03f0b2074d969762e513d5c223eb53f1bbc3381e97a5d8079cc",
     "ui/world-map.js": "5c81924d8fa2317cfdac8171b221ee9398192ed2d6e498a9b6bc52cff1b8a9b1"
