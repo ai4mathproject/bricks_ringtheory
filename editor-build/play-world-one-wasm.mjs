@@ -153,10 +153,16 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
   assert.deepEqual(p.labels(),['① 子环','② 逆元','③ 分式域的像']);
   await p.play('apply subringSubMul');
   assert.deepEqual(p.labels(),['① 单位元','① 差','① 积','② 逆元','③ 分式域的像']);
-  await p.sequence(['use 2','use 1','rw [oneD]','decide','intros']);
+  assert.match(p.guide(),/给出.*分子 m.*整数分子/);
+  await p.play('use 2');
+  assert.match(p.guide(),/指数 k.*整个分母/);
+  await p.play('use 1');
+  assert.match(p.guide(),/改写.*分数等于 1 的判据.*作用于.*目标/);
+  await p.sequence(['rw [oneD]','decide','intros']);
   assert.match(p.facts(),/分母中 2 的指数/);
   await p.play('use (a-b)');
   assert.match(p.text(),/1\/2 − 1\/4/);
+  assert.match(p.guide(),/撤销/);
   await p.undo();
   await p.play('use (a*2^l-b*2^k)',{typed:'a·2ˡ−b·2ᵏ'});
   await p.sequence(['use (k+l)','apply diff','intros']);
@@ -166,9 +172,23 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
   await p.play('apply prodD',{expectError:true});
   await p.undo();
   await p.undo();
-  await p.sequence(['use (k+l)','apply prodD','rw [clearDen]','apply coprime','intros']);
+  await p.sequence(['use (k+l)','apply prodD']);
+  assert.match(p.guide(),/改写.*消去分母.*作用于.*目标/);
+  await p.sequence(['rw [clearDen]','apply coprime']);
+  assert.match(p.guide(),/全部引入.*通过包含所有整数证明覆盖/);
+  await p.play('intros');
   assert.match(p.facts(),/hb : Z b ≠ 0/);
-  await p.sequence(['use a','use 0','use b','use 0','rw [integer]','rw [integer]','constructor','exact hb','rfl']);
+  for(const [caption,step] of [['x 分子 m','use a'],['x 指数 k','use 0'],['y 分子 n','use b'],['y 指数 l','use 0']]) {
+    assert.ok(p.guide().includes('「'+caption+'」'),caption);
+    assert.equal(p.palette('use').querySelector('.witness-fields label span').textContent,caption);
+    await p.play(step);
+  }
+  assert.match(p.guide(),/分母为 1.*下一步.*x/);
+  await p.play('rw [integer]');
+  assert.match(p.guide(),/分母为 1.*x 和 y/);
+  await p.sequence(['rw [integer]','constructor']);
+  assert.match(p.guide(),/指定依据.*hb/);
+  await p.sequence(['exact hb','rfl']);
   p.done(25);
 });
 

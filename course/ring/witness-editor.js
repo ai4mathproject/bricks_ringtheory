@@ -48,6 +48,18 @@ export function witnessStep(block,kind,text) {
   return builtInStep(block,'('+a+','+((b%6n+6n)%6n)+')',true);
 }
 
+// The field and the walkthrough must agree on which fraction is being built.
+// Lean may rename a bound variable if the player has reused a name.
+export function dyadicField(target,translate=msg) {
+  const binder=/^∃\s*([mnkl](?:_\d+)?)(?=[\s,:])/u.exec(target ?? '')?.[1];
+  if(!binder) return null;
+  const quotient=target.includes(' / ');
+  const numerator=binder[0]==='m' || (quotient && binder[0]==='n');
+  const part=quotient ? ('mk'.includes(binder[0])?'x':'y') : '';
+  const label=numerator?translate('分子','Numerator'):translate('指数','Exponent');
+  return {numerator,part,caption:[part,label,binder].filter(Boolean).join(' ')};
+}
+
 export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
   const node=doc.createElement('div');
   node.className='witness-fields';
@@ -103,12 +115,10 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
       : kind==='real' ? msg('实部, 虚部（可分两次填）','Real, imaginary (or one at a time)')
       : block.coordinate ? msg('整数或表达式','Integer or term')
       : kind==='period' ? msg('正整数','Positive integer') : '(a,b)';
-    if (block.dyadic && binder && /[mnkl]/u.test(binder)) {
-      const quotient=target.includes(' / ');
-      const numerator=binder==='m' || (quotient && binder==='n');
-      const part=quotient ? (['m','k'].includes(binder)?'x':'y') : '';
-      caption.textContent=[part,numerator?msg('分子','Numerator'):msg('指数','Exponent'),binder].filter(Boolean).join(' ');
-      field.placeholder=numerator?msg('整数或表达式','Integer or term'):msg('非负整数或表达式','Natural number or term');
+    const dyadic=block.dyadic && dyadicField(target);
+    if(dyadic) {
+      caption.textContent=dyadic.caption;
+      field.placeholder=dyadic.numerator?msg('整数或表达式','Integer or term'):msg('非负整数或表达式','Natural number or term');
     }
     field.inputMode=kind==='period'?'numeric':'text';
     paint();

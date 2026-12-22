@@ -1,3 +1,4 @@
+import {dyadicField} from './witness-editor.js';
 import {subringLaws,criteria} from './subring.js';
 import {lesson} from './lesson.js';
 import {prepare,move,firstName} from './world-one.js';
@@ -106,7 +107,7 @@ dyadic.fixtures.valid.push(...[
 dyadic.blocks.find(b=>b.argumentKind==='witness').dyadic=true;
 const zero='① 零元', add='① 和', negation='① 相反数', one='① 单位元', sub='① 差', mul='① 积', inverse='② 逆元', image='③ 分式域的像';
 function read(goal,facts) {
-  if (goal==='subring (dyadic D)') return move('① 子环','证明 S 是有理数环的子环。','任选一条判据。若选减法封闭，0 可以由 1 − 1 得到。','Choose a subring criterion. Subtraction gives zero from one.','apply subringSubMul');
+  if (goal==='subring (dyadic D)') return move('① 子环','证明 S 是有理数环的子环。','如果集合含 1 且对减法封闭，为什么它一定也含 0？还需要检查哪种运算？','Choose a subring criterion. Subtraction gives zero from one.','apply subringSubMul');
   if (goal.startsWith('subring (dyadic D)')) return move('三个问题','证明子环封闭性，判断 3 是否可逆，并确定分式域的像。');
   const binder=firstName(goal);
   const compact=goal.replaceAll(' ','');
@@ -158,7 +159,7 @@ function read(goal,facts) {
   if (candidate) {
     const bits=BigInt(candidate[1]).toString(2);
     if(!/^10*$/u.test(bits) || BigInt(bits.length-1)!==BigInt(candidate[2]))
-      return move(one,'这个分数不等于 1。请比较分子与分母的值。','输入框中填写的是指数。','The second input is the exponent.');
+      return move(one,'这个分数不等于 1。请比较分子与分母的值。','要让一个分数等于 1，它的分子和分母应当是什么关系？','The second input is the exponent.');
   }
   const name=item===zero?'0':item===one?'1':item===negation?'−(a/2ᵏ)':item===add?'a/2ᵏ + b/2ˡ':item===sub?'a/2ᵏ − b/2ˡ':'(a/2ᵏ)·(b/2ˡ)';
   if(item===sub && compact.includes('=D(a-b)')) return move(sub,'这样相减忽略了分母。比如 1/2 − 1/4 不是零，而所填的分子是零。',
@@ -169,13 +170,17 @@ function read(goal,facts) {
     const numerator=pending.length===2;
     const zh=item===zero?'分数为零时，分子有什么特点？':item===negation?'分数变号时需要改变分母吗？':
       item===one?'先想一想 1 可以用哪个 2 的幂作分母。':item===sub || item===add
-      ? numerator?'试用两个分母的积作公分母。原来的两个分子要分别乘什么？':'公分母要写成一个 2 的幂。这里只填指数。'
+      ? numerator?'试用两个分母的积作公分母。原来的两个分子要分别乘什么？':'公分母是两个 2 的幂的乘积。如何把它写成一个 2 的幂？'
       : numerator?'先分别相乘两个分子和两个分母。':'同底数幂相乘，指数如何变化？';
     return move(item,'把 '+name+' 写成 S 中的分数，给出'+(numerator?'整数分子。':'分母中 2 的指数。'),
       zh,numerator?'Use a common denominator for subtraction, or multiply numerators for multiplication.':'Give only the exponent of two.');
   }
-  const rule=item===sub?'diff':item===add?'sumD':item===negation?'negD':item===zero?'zeroD':'prodD';
-  return move(item,'验证分子和分母指数确实表示 '+name+'。','将所填结果与相应的分数运算公式核对。','Verify your representation using the matching fraction identity.',item===one?'rw [oneD]':'apply '+rule);
+  if(item===mul && compact.endsWith('=D(b*a)(l+k)'))
+    return move(mul,'核对两个分子的乘积。','两个整数相乘，交换顺序后积会改变吗？','Compare the factors in the numerator.','rw [Int.mul_comm]');
+  if(item===mul && compact.endsWith('=D(a*b)(l+k)'))
+    return move(mul,'核对相加的指数。','两个指数相加，可以交换顺序吗？','Can the two exponents be added in either order?','rw [Nat.add_comm]');
+  const rule=item===sub?'diff':item===add?'sumD':item===negation?'negD':'prodD';
+  return move(item,'验证分子和分母指数确实表示 '+name+'。','将所填结果与相应的分数运算公式核对。','Verify your representation using the matching fraction identity.',item===one?'rw [oneD]':item===zero?'exact zeroD':'apply '+rule);
 }
 const rules={zeroD:'零的表示',zeroMem:'零属于 S',sumD:'通分相加',negD:'分数取负',viaIntegers:'通过包含所有整数证明覆盖',oneD:'分数等于 1 的判据',diff:'通分相减',prodD:'分数相乘',clearDen:'消去分母',integer:'分母为 1',coprime:'3 不整除 2 的幂','And.intro':'分别证明两项'};
 dyadic.priorTheorems.push(...[
@@ -184,7 +189,51 @@ dyadic.priorTheorems.push(...[
   ['Int.mul_comm','∀ a b : Int, a*b = b*a','整数乘法交换律'],
   ['Nat.add_comm','∀ k l : Nat, k+l = l+k','指数加法交换律'],
 ].map(([name,type,description])=>({name,description,descriptionLang:'zh',signature:name+' : '+type,declaration:name+' : '+type})));
+function walkthrough(state,goal,facts,{say,guide,standard,click,label}) {
+  const cmd=state.example;
+  const field=dyadicField(goal,say);
+  if(field) {
+    // A bad numerator can leave a valid existential goal for the exponent.
+    // Correct the earlier choice before advising a second input.
+    if(/=D\(a-b\)|D0l≠0/u.test(goal.replaceAll(' ',''))) return {op:'undo'};
+    const next=guide('use',null,
+      say('在「策略」里找到「给出」积木。确认输入框旁写的是「'+field.caption+'」。',
+        'In Tactics, find Supply. Check that the field is labelled “'+field.caption+'”.'),
+      field.numerator?
+        say('只填你算出的整数分子或分子表达式，不用写分数线。再点一下「给出」积木。','Enter just the integer numerator or its expression, without a fraction bar. Then click Supply.'):
+        say('只填 2 上面的指数，可以是非负整数或式子。不要把整个分母填进去。填好点「给出」积木。','Enter only the exponent of 2, as a natural number or expression. Leave out the base and click Supply.'),
+      field.numerator?
+        say('下一步仍用「给出」，但输入框会换成指数。','The next Supply field asks for the exponent.'):
+        field.part==='x'?
+          say('x 已经填完。接下来的输入框会改为 y 的分子。','This finishes x. Next supply the numerator of y.'):
+          say('看「证明状态」里刚写出的分数，核对分子和指数。','Check the proposed fraction in the proof state.'));
+    if(state.label===zero && field.numerator)
+      next.steps.push(say('也可以直接在「应用定理」里选「零属于 S」，把「作用于」设为「目标」，点「应用定理」积木。','Alternatively, choose zeroMem in Apply a theorem, set At to Goal and click the block.'));
+    return next;
+  }
+  if(cmd==='decide') return click('decide','用判定算法','Decide',
+    say('这一步不用填数字。系统会比较等号两边的值，等式成立就进入下一项。','The two numbers are checked automatically. No input is needed.'));
+  if(cmd==='rfl') return click('rfl','自反','Reflexivity',
+    say('两边已经是同一个商。这一步完成后查看是否还有目标。','Both sides are the same quotient. Check whether any goals remain.'));
+  if(cmd==='intros' && /^∀ \(a b : Int\), Z b ≠ 0/u.test(goal)) {
+    const next=standard(cmd);
+    next.steps[1]=say('在「证明状态」里找到 a、b 和分母非零的条件。接下来分别给出 x 和 y 的分子、指数。','Look for a, b and the nonzero denominator condition. Each of x and y needs a numerator and an exponent.');
+    next.steps.push(say('也可以先不引入，在「应用定理」里选「'+label('viaIntegers')+'」，作用于「目标」，点「应用定理」积木。这样只需证明每个整数都在 S 中。','Alternatively, before introducing variables, select viaIntegers and apply it to Goal to reduce the proof to integer membership.'));
+    return next;
+  }
+  const action=standard(cmd);
+  if(!action) return {op:'undo'};
+  if(cmd==='rw [integer]' && goal.includes(' / ')) {
+    action.steps[2]=goal.includes('∧') && /^D /u.test(goal)?
+      say('先看除数 y。它改写成整数后，下一步再用同一条规则改写 x。','This rewrites the divisor y as an integer. Next use the same rule on x.'):
+      say('核对 x 和 y 是否都已写成整数，再分别检查除数非零和两个商相等。','Once both x and y are integers, check nonzero denominator and quotient equality separately.');
+  }
+  if(cmd==='rw [clearDen]') action.steps[2]=say('看「现在要证」。分母消去后，比较 3 的倍数和 2 的幂。','After clearing denominators, compare a multiple of 3 with a power of 2.');
+  return action;
+}
+
 prepare(dyadic,{
+  walkthrough,
   setup:['Add Q','Neg Q','SubtractionLaws Q','Q','D','Z','Sub Q','Mul Q','Div Q','OfNat Q 0','OfNat Q 1','OfNat Q 3'],
   goals:[['closed','subring (dyadic D)'],['inverse','¬3 * D m k = 1',['m : Int','k : Nat']],
     ['image','∀ (a b : Int), Z b ≠ 0 → ∃ m k n l, D n l ≠ 0 ∧ Z a / Z b = D m k / D n l']],
@@ -206,6 +255,7 @@ prepare(dyadic,{
     'Denominators stay powers of two. The equation 3m = 2ᵏ is impossible, but all integers belong to S. Every rational number is a quotient of two elements of S, so the image is ℚ.'],
 });
 tests.attach(dyadic,'subringSubMul');
+dyadic.blocks.find(b=>b.code==='constructor').labels={zh:'拆分目标',en:'Split goal'};
 // Match only recognized prefixes of the former fixed stack. Free-form work
 // does not get discarded, and a partial stack never gains an unsolved witness.
 const oldSteps=[

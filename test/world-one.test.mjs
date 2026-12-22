@@ -178,3 +178,18 @@ test('1-2 explains whose identity 1 is, then why membership needs a proof, befor
   assert.match(gaussian.guide.definitions[0].signature,/⊆ ℂ.*实部和虚部都是整数/);
   assert.match(gaussian.guide.definitions[1].signature,/∈.*⇔.*存在整数/);
 });
+
+test('1-4 names the actual input field and directs the zero equality to an available fact',()=>{
+  const help=target=>dyadic.stepHelp({target,context:[]},'zh');
+  const equation=help('0 = D 0 0').operation;
+  assert.equal(equation.op,'exact');
+  assert.match(equation.steps.join(' '),/指定依据.*零的表示/);
+  assert.ok(dyadic.blocks.find(b=>b.code==='exact {arg}').args.includes('zeroD'));
+  for (const [names,caption] of [['m k n l','x 分子 m'],['k n l','x 指数 k'],['n l','y 分子 n'],['l','y 指数 l']]) {
+    const op=help('∃ '+names+', D n l ≠ 0 ∧ Z a / Z b = D m k / D n l').operation;
+    assert.equal(op.op,'use');
+    assert.ok(op.steps[0].includes(caption));
+    assert.equal(op.command,null);
+  }
+  assert.equal(help('∃ k, D a k - D b l = D (a - b) k').operation.op,'undo');
+});
