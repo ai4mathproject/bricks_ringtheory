@@ -2,7 +2,7 @@
 
 [进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
 
-游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题和更换前的 0-7、0-8 存档单独保留。
+游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。题目调整顺序时，进度随原题目移动。替换掉的旧练习单独保留在本地存档中。见[逐关审查和试玩记录](design/world-one-playtest.md#逐关审查)。
 
 ## World 0 · ITP introduction
 
@@ -14,20 +14,20 @@
 | 0-3 至 0-4 | `rw` | 按等式正向和反向替换 |
 | 0-5 至 0-6 | `simp` | 分别化简目标和假设 |
 | [0-7](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-7&lang=zh&mode=blocks) | `intro` | 先任取 b，再假设 n + a = n + b，证明加法左消去律 |
-| [0-8](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-8&lang=zh&mode=blocks) | `apply` | 已知 P、P → Q 和 Q → R，从目标 R 倒推 |
-| 0-9 | `apply … at` | 把规则用在已知条件上，向前推理 |
-| 0-10 至 0-11 | `use` | 自己给出自然数并验证 |
-| 0-12 至 0-13 | `obtain` | 从存在性条件中取出数和等式，合并两段增量 |
-| 0-14 至 0-15 | `induction` | 证明零加任意自然数不变，再证明计数器的读数 |
-| 0-16 | `exact` | 指定已知条件，直接完成目标 |
-| 0-17 | `assumption` | 让 Lean 自动匹配假设 |
+| [0-8](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-8&lang=zh&mode=blocks) | `exact` | 证明 P → P，区分命题和证明 |
+| 0-9 | `assumption` | 从多个条件中自动匹配已有的证明 |
+| [0-10](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-10&lang=zh&mode=blocks) | `apply` | 已知 P、P → Q 和 Q → R，从目标 R 倒推 |
+| 0-11 | `apply … at` | 把两条规则用在条件上，向前推理 |
+| 0-12 至 0-13 | `use` | 平分棋子，先选具体数，再构造依赖输入的见证 |
+| 0-14 至 0-15 | `obtain` | 取出数和等式，合并两段增量 |
+| 0-16 至 0-17 | `induction` | 证明一个计数器的读数，再证明两个计数器始终同步 |
 | 0-18 | `symm` | 交换等号两边，再引用条件 |
-| 0-19 | `intros` | 一次引入两个变量和一个条件 |
+| 0-19 | `intros` | 一次引入三个变量和两个条件，再替换相等的数 |
 | 0-20 | `have` | 把具体的数代入全称条件，给等式取名 |
 | 0-21 | `constructor` | 把“并且”拆成两个目标 |
 | 0-22 | `contradiction` | 让正数条件和零等式产生矛盾 |
-| 0-23 | `decide` | 计算并核对具体不等式 |
-| 0-24 | `interval_cases` | 枚举严格上下界之间的自然数 |
+| 0-23 | `decide` | 用余数判断整除 |
+| 0-24 | `interval_cases` | 枚举严格上下界之间的自然数，核对平方的余数 |
 | 0-25 | `unfold` | 展开偶数的定义，给出见证 |
 | 0-26 | `simp` 局部化简 | 只计算等式左边选中的一项 |
 
