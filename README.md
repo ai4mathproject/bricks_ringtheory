@@ -2,9 +2,22 @@
 
 [进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
 
-用 Lean4Bricks 练习环论证明。游戏从 1-1 开始，World 1–5 各四关，共 20 题，涵盖环与整环、理想与商环、同态与模、多项式与有限域、域扩张与自同构。
+游戏共 35 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题的存档单独保留。
 
-World 0 的五个基础练习暂时隐藏，原存档保留。将 `course/ring/graph.js` 中的 `showIntro` 设为 `true` 可恢复入口和地图节点。
+## World 0 · ITP introduction
+
+15 道自然数小题练习八种策略。每次只引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
+
+| 关卡 | 新策略 | 练习内容 |
+|---|---|---|
+| 0-1 至 0-2 | `rfl` | 比较相同的式子，核对 2 + 2 = 4 |
+| 0-3 至 0-4 | `rw` | 按等式正向和反向替换 |
+| 0-5 至 0-6 | `simp` | 分别化简目标和假设 |
+| 0-7 | `intro` | 任取一个数，再假设一条等式 |
+| 0-8 至 0-9 | `apply` | 从目标倒推，或从已知条件往前推 |
+| 0-10 至 0-11 | `use` | 自己给出自然数并验证 |
+| 0-12 至 0-13 | `obtain` | 从存在性条件中取出数和等式，合并两段增量 |
+| 0-14 至 0-15 | `induction` | 证明零加任意自然数不变，再证明计数器的读数 |
 
 ## 本地运行
 
@@ -28,7 +41,7 @@ World 0 的五个基础练习暂时隐藏，原存档保留。将 `course/ring/g
 
 [1-2 高斯整数成环](http://127.0.0.1:4185/?level=ring-1-2&lang=zh&mode=blocks) · [1-3 从素数范数到不可约元](http://127.0.0.1:4185/?level=ring-1-3&lang=zh&mode=blocks) · [1-4 分母为二的幂](http://127.0.0.1:4185/?level=ring-1-4&lang=zh&mode=blocks)
 
-## World 1 的提示与操作指南
+## World 0 和 World 1 的提示与操作指南
 
 积木模式下，第一次点「获取提示」只显示当前目标的数学思路。展开卡片里的「操作指南」，会高亮对应的积木。点「定位」可以跳到该控件。展开和定位都不会添加积木。做完一步后，两层提示都会收起。
 
@@ -70,8 +83,8 @@ World 0 的五个基础练习暂时隐藏，原存档保留。将 `course/ring/g
 ## 开发与验证
 
 - `npm test` 检查课程、积木、提示和存档。
-- 初次运行积木试玩测试前，执行 `npm ci --prefix editor-build` 安装测试依赖。运行 `npm run test:play`，会从空白存档逐关完成 World 1，每一步都由 Lean Wasm 判题。见[逐关试玩记录与设计清单](design/world-one-playtest.md)。
-- `npm run test:wasm` 使用游戏的 Lean 内核验证 20 个公开关卡、5 个已隐藏练习及对应替代证明。
+- 初次运行积木试玩测试前，执行 `npm ci --prefix editor-build` 安装测试依赖。运行 `npm run test:play`，会从空白存档逐关完成 World 0 和 World 1，每一步都由 Lean Wasm 判题。见[逐关试玩记录与设计清单](design/world-one-playtest.md)。
+- `npm run test:wasm` 使用游戏的 Lean 内核验证 35 个关卡及对应替代证明。
 - `npm run reference` 从课程定义生成[定理表](design/ring-reference.md)。
 - `npm run build` 生成可独立部署的静态网站 `dist/`。部署时保留 `_headers` 里的跨源隔离设置。
 
@@ -79,7 +92,7 @@ World 0 的五个基础练习暂时隐藏，原存档保留。将 `course/ring/g
 
 ## 发布
 
-推送到 `main` 后，GitHub Actions 运行课程测试、界面测试、Lean 证明验证和 World 1 试玩。全部通过后，只将 `dist/` 发布到 GitHub Pages。首次打开时，站点可能自动刷新一次以完成 Lean Wasm 所需的跨源隔离。
+推送到 `main` 后，GitHub Actions 运行课程测试、界面测试、Lean 证明验证以及 World 0 和 World 1 的试玩。全部通过后，只将 `dist/` 发布到 GitHub Pages。首次打开时，站点可能自动刷新一次以完成 Lean Wasm 所需的跨源隔离。
 
 ## 和 Lean4Bricks 同步开发
 

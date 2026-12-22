@@ -8,8 +8,9 @@ const lines = [
   '按题目整理，未指定教材版本或页码。相同名称在不同关卡可能有不同参数。','',
 ];
 for(const level of ringLevels){
-  lines.push('## '+level.id.slice(5)+'　'+level.title,'',...level.guide.definitions.map(d=>'**'+d.label+'**　'+d.signature),'',level.guide.example,'',level.intro,'',
-    '| 来源 | 名称 | 说明 | 形式 |','|---|---|---|---|');
+  lines.push('## '+level.id.slice(5)+'　'+level.title,'',...level.guide.definitions.map(d=>'**'+d.label+'**　'+d.signature),'',level.guide.example, '',level.intro,'');
+  if(!level.priorTheorems.length) continue;
+  lines.push('| 来源 | 名称 | 说明 | 形式 |','|---|---|---|---|');
   for(const rule of level.priorTheorems) {
     const source = rule.origin ? rule.origin.slice(5)+' 前提' :
       level.theoremHeader.includes('('+rule.declaration+')') ? '前提' : '证明规则';

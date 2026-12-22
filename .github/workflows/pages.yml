@@ -28,7 +28,7 @@ jobs:
       - run: npm run build
       - name: Verify proofs in the game runtime
         run: node test/ring-wasm.mjs
-      - name: Play World 1 from blank saves
+      - name: Play Worlds 0 and 1 from blank saves
         run: npm run test:play
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
