@@ -1,8 +1,8 @@
 import {controls,replaceExamples} from './walkthrough.js';
 import {bindings} from '../../ui/rewrite-scope.js';
 
-// Goal readings are always visible. Only the explicit help action uses the
-// reasoning question and, separately, the suggested Lean command.
+// The proof state contains just the reading. The mathematical hint and the
+// control walkthrough are revealed separately, both on request.
 export function move(label,text,zh,en,example) {
   return {label,text,zh,en,example};
 }
@@ -41,16 +41,15 @@ export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclu
     if(!state) return null;
     return {label:state.label,text:state.text};
   };
-  if(walkthrough) replaceExamples(level);
+  replaceExamples(level);
   level.stepHelp=({target,context},lang)=>{
     const goal=target.replace(/\s+/gu,' ').trim();
     const facts=bindings(context);
     const state=read(goal,facts);
     if (!state) return null;
-    const localized=items=>items?.map(pair=>pair[lang==='zh'?0:1]);
-    const operation=walkthrough?.(state,goal,facts,controls(level,lang));
+    const operation=walkthrough(state,goal,facts,controls(level,lang));
     return {operation,reason:lang==='zh'?state.zh||state.text:state.en||'Read the current goal and the local facts.',
-      details:localized(state.details),example:state.example,alternatives:localized(state.alternatives)};
+      example:state.example};
   };
   level.definitionsEn=en.map(([label,signature,description],i)=>{
     const def=level.guide.definitions[i];

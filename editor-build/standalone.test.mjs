@@ -140,3 +140,34 @@ for (const mode of ['blocks','lines','code']) test('1-1 '+mode+' never falls bac
   assert.equal(localStorage.getItem(key),JSON.stringify(old));
   assert.equal($('.step-row'),null);
 });
+
+for(const [index,op,expected] of [
+  [1,'apply',/应用定理.*子环判据.*作用于.*目标/],
+  [2,'intro',/引入.*下拉框.*hz.*证明状态/],
+  [3,'apply',/应用定理.*子环.*作用于.*目标/],
+]) test('World 1 level '+(index+1)+' replaces old example cards without changing the saved draft',async t=>{
+  const {localizeLevel}=await import('../i18n/courses/index.js');
+  const original=localizeLevel(levels[index],null,'zh');
+  const root=setup(t,'?level='+original.id+'&lang=zh&mode=blocks');
+  const old=[...original.hints,{trigger:'help',kind:'example',anchor:'toolbox',
+    sourcePrefix:'',text:original.fixtures.valid[0].split('\n')[0]}];
+  const level={...original,defaultHints:original.hints,hints:old};
+  mountGame(root,{levels:levels.map(l=>l.id===level.id?level:l),siteId:site.id,appliesCourseHint});
+  const $=s=>root.querySelector(s);
+  assert.equal($('.hint-card,.operation-target'),null);
+  $('[data-help]').click();
+  const idea=$('.hint-body').textContent;
+  assert.ok(idea);
+  assert.doesNotMatch(idea,/积木|下拉框|提示 · 示例|apply |intro /u);
+  assert.equal($('.operation-guide,.operation-target,.hint-card pre'),null);
+  $('.operation-toggle').click();
+  assert.equal($('.operation-target').dataset.proofOp,op);
+  assert.match($('.operation-guide').textContent,expected);
+  assert.equal($('.hint-body').textContent,idea);
+  $('.locate-operation').click();
+  $('.operation-toggle').click();
+  assert.equal($('.operation-guide,.operation-target'),null);
+  $('[data-help]').click();
+  assert.equal($('.hint-card,.step-row'),null);
+  assert.equal(level.hints,old);
+});

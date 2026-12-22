@@ -114,7 +114,20 @@ try {
         assert.ok(run.ok,level.id+' '+JSON.stringify(run.diagnostics));
         assert.ok(blocksFromSource(alternate,level.blocks).every(s=>s.kind==='brick'));
         for (const [index,states] of run.stepGoals.entries()) {
-          for(const state of states) assert.ok(level.guide.describe(state.target,state.context.join('\n')),state.target);
+          for(const state of states) {
+            assert.ok(level.guide.describe(state.target,state.context.join('\n')),state.target);
+            if(/^ring-1-[234]$/u.test(level.id)) {
+              for(const lang of ['zh','en']) {
+                const help=level.stepHelp(state,lang);
+                const message=level.id+' '+lang+' '+index+' '+state.target;
+                assert.ok(help?.reason && help.operation?.steps?.length,message);
+                const op=help.operation.op;
+                const block=level.blocks.find(b=>b.code.split(' ')[0]===op);
+                assert.ok(block && (!level.showBlock || level.showBlock(block,state)),message);
+                assert.doesNotMatch(help.reason,/下拉框|积木|点「|选「|\b(?:rw|intros|intro|exact|simp|have|apply|use)\b/u,message);
+              }
+            }
+          }
           if(steps[index]?.startsWith('use ')) assert.ok(witnessKind(states[0].target,level.blocks.find(b=>b.argumentKind==='witness')),states[0].target);
         }
       }
@@ -194,23 +207,17 @@ try {
             const hints=studyHints(level,prefix,{incomplete:true,goalStates:states},0,language);
             assert.ok(hints[0]?.text && hints[0].kind==='text',level.id+' missing explanation '+i);
             const action=level.blocks.find(b=>b.id===stack[i].id);
-            if(level.isLegacyHint) {
+            if(level.id.startsWith('ring-1-')) {
               assert.equal(hints.length,1);
               assert.ok(hints[0].operation?.steps?.length,'missing operation at '+i);
               const tactic=hints[0].operation.op;
               assert.ok(level.blocks.some(b=>b.code.split(' ')[0]===tactic),tactic);
-              if(action.argumentKind==='witness') {
-                const kind=witnessKind(states[0].target,action);
-                assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
-              }
-              continue;
+              if(action.argumentKind!=='witness') continue;
             }
-            if (action.argumentKind==='witness') {
+            if(action.argumentKind==='witness') {
               assert.ok(hints.every(h=>h.kind!=='example'),'student must choose the inputs');
-              if(action.argumentKind==='witness') {
-                const kind=witnessKind(states[0].target,action);
-                assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
-              }
+              const kind=witnessKind(states[0].target,action);
+              assert.equal(witnessStep(action,kind,stack[i].argument).text,stack[i].text);
               continue;
             }
             assert.deepEqual(hints.filter(h=>h.kind==='example').map(h=>h.text),[stack[i].text],level.id+' incorrect hint '+i);
