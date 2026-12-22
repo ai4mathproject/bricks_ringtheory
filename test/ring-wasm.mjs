@@ -47,6 +47,14 @@ try {
       assert.equal(result.stepGoals.length,stack.length+1);
       const initial = level.initialGoals ?? [{target:level.statement,context:level.context}];
       assert.equal(result.stepGoals[0].length,initial.length,level.id);
+      if(level.id==='ring-0-5') {
+        // The learner-facing explanation names the actual rewrite trace,
+        // including the logical simplification of the final equality.
+        const trace=await runtime.check('set_option trace.Meta.Tactic.simp.rewrite true in\n'+level.theoremHeader+'\n  simp',
+          {levelId:level.id,trustedPreludeLength:0});
+        const rules=trace.diagnostics.flatMap(d=>[...d.message.matchAll(/\[Meta\.Tactic\.simp\.rewrite\] (\S+?):/gu)].map(m=>m[1]));
+        assert.deepEqual(rules,level.priorTheorems.map(t=>t.name));
+      }
       if (level.id==='ring-1-1') {
         const branches = i=>result.stepGoals[i].map(s=>s.name);
         const suggestions=makeApplicationMatchChecker(runtime.check);

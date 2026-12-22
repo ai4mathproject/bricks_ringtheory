@@ -175,12 +175,12 @@ function buildIntro() {
     if(unlocked.includes('intros')) enableIntros(base);
     const level=withTacticBricks({...base,worldGraph,gameTitle:'Ring Theory',courseTitle:'Ring Theory',
       guidedPractice:true,teachTactics:true,simpleByDefault:true,createWitnessEditor:witnessEditor,
-      brickBudget:25,initialGoals:[{target:spec.goal,context:base.context}]});
+      brickBudget:25,initialGoals:[{target:spec.display??spec.goal,context:base.context}]});
     // Give a syntax example for the new tactic. In particular, introduce
     // plain simp before showing the version that acts on a hypothesis.
     level.tacticSamples={...samples,simp:spec.unlock==='simp'?'simp':'simp at h'};
     if(spec.unlock==='have') level.tacticSamples.have='have h1 := h 5';
-    if(spec.unlock==='exact') level.tacticSamples.exact='exact h1';
+    if(spec.unlock==='exact') level.tacticSamples.exact='exact hx';
     if(unlocked.includes('unfold')) level.tacticNotes.unfold=[
       '把一个定义换成它的具体含义。展开 Even 后，能看见需要给出的自然数和要验证的等式。',
       'Replace a definition by its meaning. Unfolding Even reveals a number to supply and an equation to check.',

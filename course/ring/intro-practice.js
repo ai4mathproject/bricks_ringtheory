@@ -4,7 +4,7 @@ export const practice=[
   {
     unlock:'exact',title:['指定一条已知条件','Cite a fact'],
     concept:['条件的名字','h1 : n = 2 表示有一条叫 h1 的已知等式。','Named facts','h1 : n = 2 names a proof of this equality.'],
-    example:'有几条条件时，找出内容和目标完全相同的那一条，直接引用它。',
+    example:'例如已知 hx : x = 1，目标也是 x = 1，就可以直接引用 hx。',
     task:['已知 n = 2 且 n 大于 0。请自己选出能直接证明 n = 2 的条件。','Given n = 2 and 0 < n, choose the fact that proves n = 2 directly.'],
     vars:'(n : Nat) (h1 : n = 2) (h2 : 0 < n)',goal:'n = 2',proof:'exact h1',others:['rw [h1]'],
   },{
@@ -24,7 +24,7 @@ export const practice=[
     concept:['连续引入','∀ a b 表示任取两个数。后面箭头左边的等式是可以假设的条件。','Introducing in bulk','Introduce the two arbitrary numbers and then assume the premise.'],
     example:'上一关已经给出了两个数和一条等式。这一关它们都写在目标里，需要先引入。',
     task:['证明对任意自然数 a、b，如果 a = b，那么 b = a。','Prove for all natural numbers a and b that a = b implies b = a.'],
-    goal:'∀ (a b : Nat) (h : a = b), b = a',proof:'intros\nsymm\nassumption',
+    display:'∀ a b : Nat, a = b → b = a',goal:'∀ (a b : Nat) (h : a = b), b = a',proof:'intros\nsymm\nassumption',
     others:['intro m\nintro n\nintro h1\nsymm\nexact h1'],
   },{
     unlock:'have',title:['给中间结论取名','Name an intermediate result'],
@@ -45,7 +45,7 @@ export const practice=[
     concept:['矛盾','False 表示不可能成立的命题。要证明这些条件不能同时成立，可以从中找出矛盾。','Contradiction','False represents an impossibility. Find a conflict in the assumptions.'],
     example:'一个数不可能严格小于它自己。例如，3 < 3 不成立。',
     task:['证明没有一个自然数既大于 0 又等于 0。先让两条条件中的数写成同一个值。','Show that a natural number cannot be both positive and equal to zero.'],
-    goal:'∀ (n : Nat) (hp : 0 < n) (hz : n = 0), False',
+    display:'∀ n : Nat, 0 < n → n = 0 → False',goal:'∀ (n : Nat) (hp : 0 < n) (hz : n = 0), False',
     proof:'intros\nrw [hz] at hp\ncontradiction',
     others:['intro x\nintro pos\nintro zeroEq\nrw [zeroEq] at pos\ncontradiction'],
   },{
@@ -59,7 +59,7 @@ export const practice=[
     concept:['严格上下界','0 < j 且 j < 3，表示 j 在 0 和 3 之间，两个端点都不包括。','Strict bounds','The two endpoints in 0 < j and j < 3 are excluded.'],
     example:'例如，严格介于 4 和 7 之间的自然数只有 5 和 6。要证明它们都满足条件，就要逐个检查。',
     task:['对任意满足 0 < j < 3 的自然数 j，证明 j + 1 ≤ 3。','Prove j + 1 ≤ 3 for every natural number j strictly between 0 and 3.'],
-    goal:'∀ (j : Nat) (lo : 0 < j) (hi : j < 3), j + 1 ≤ 3',
+    display:'∀ j : Nat, 0 < j → j < 3 → j + 1 ≤ 3',goal:'∀ (j : Nat) (lo : 0 < j) (hi : j < 3), j + 1 ≤ 3',
     proof:'intros\ninterval_cases j\ndecide\ndecide',
     others:['intro t\nintro lower\nintro upper\ninterval_cases t\ndecide\ndecide'],
   },{
