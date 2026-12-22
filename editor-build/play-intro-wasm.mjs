@@ -11,7 +11,7 @@ const routes=[
   ['simp'],
   ['simp at h','rw [h]'],
   ['intro b','intro h','rw [← undoAdd n a]','rw [h]','simp'],
-  ['apply h','rfl'],
+  ['apply h2','apply h1','apply hp'],
   ['apply h2 at h1','rw [h1]'],
   ['use 3','rfl'],
   ['intro n','use 0','rfl'],
@@ -49,6 +49,14 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     if(i===6 && j<2) {
       assert.equal(p.palette('intro').querySelector('select.argument').value,j===0?'b':'h');
       assert.match(guide,j===0?/选 b.*Nat/:/选 h.*条件/);
+    }
+    if(i===7) {
+      assert.equal(p.target(),['R','Q','P'][j]);
+      assert.ok(p.text().includes(['对角线等长','矩形','正方形'][j]));
+      assert.match(p.facts(),/hp : P已知 P 成立.*h1 : P → Q.*h2 : Q → R/);
+      assert.ok(guide.includes(['h2 : Q → R','h1 : P → Q','hp : P'][j]));
+      assert.match(guide,/作用于.*「目标」/);
+      assert.ok(guide.includes(['从 R 变成了 Q','从 Q 变成了 P','不会产生新目标'][j]));
     }
     if(i===9 && j===0) {
       await p.play('use 2');
@@ -119,6 +127,27 @@ test('ITP · 0-7 follows renamed hypotheses and also closes by rewriting',async 
   assert.match(p.guide(),/正向.*先加再减/);
   await p.play('rw [undoAdd]');
   p.done(7);
+});
+
+test('ITP · 0-8 rejects the wrong conclusion and follows the live proof of Q or R',async t=>{
+  const p=await playLevel(t,'0-8');
+  assert.match(p.hint(),/推出 R/);
+  await p.play('apply h1',{expectError:true});
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.play('apply h1 at hp');
+  assert.equal(p.target(),'R');
+  assert.match(p.facts(),/hp : Q已知 Q 成立/);
+  await p.play('apply h2');
+  assert.equal(p.target(),'Q');
+  assert.match(p.guide(),/hp : Q/);
+  await p.undo();
+  await p.play('apply h2 at hp');
+  assert.equal(p.target(),'R');
+  assert.match(p.facts(),/hp : R已知 R 成立/);
+  assert.match(p.guide(),/hp : R/);
+  await p.play('apply hp');
+  p.done(3);
 });
 
 test('ITP · a contradiction uses the learner’s variable and hypothesis names',async t=>{

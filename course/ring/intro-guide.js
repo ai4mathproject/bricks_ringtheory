@@ -12,6 +12,18 @@ function read(number,target,context,spec) {
   const step=(text,zh,en,command,label='当前目标')=>({text,zh,en,command,label});
   const invalid=()=>step('核对所选的数能否使等式成立。','比较等号两边的值。若不相等，回想一下刚才选的数。',
     'Check the proposed number against both sides of the equation.','undo');
+  if(spec.logic && ['P','Q','R'].includes(key)) {
+    // A learner may instead work forwards, changing hp while keeping the goal.
+    const proof=find(key);
+    const reading={P:'在例子中，要证这个四边形是正方形。',Q:'在例子中，要证这个四边形是矩形。',R:'在例子中，要证这个四边形的两条对角线等长。'}[key];
+    if(proof) return step(reading,'哪条已知条件本身就说明 '+key+' 成立，不需要再证明别的前提？',
+      'Which fact already proves '+key+' without requiring another premise?','apply '+proof);
+    if(key==='R') return step(reading,'看两条规则的箭头右边。哪一条能推出 R？要用它，需要先证明什么？',
+      'Which rule concludes R? What premise does it need?','apply h2');
+    if(key==='Q') return step(reading,'哪条规则能推出 Q？看看它的前提是否已经给出。',
+      'Which rule concludes Q? Is its premise already available?','apply h1');
+    return step(reading,'看看哪一步改变了原先证明 P 的条件。','Which step changed the original proof of P?','undo');
+  }
   if(!/[=≠∀∃<≤]/u.test(key) && !['False','Even4'].includes(key)) return null;
   if(number>15) return practiceStep(spec.practice??spec.unlock,{key,step,find,facts,invalid});
   switch(number) {
@@ -54,9 +66,6 @@ function read(number,target,context,spec) {
       return step('比较等号两边的式子。','回看上一步，能否保留两个和相等的条件，再去改写结论？',
         'Keep the equality of the two sums available as you work on the conclusion.','undo');
     }
-    case 8:
-      if(key==='n=3') return step('从已知条件推出 n = 3。','h 的结论正是要证的等式。要使用它，需要先证哪件事？','Your goal is the conclusion of h. What does h require?','apply h');
-      return step('核对这条规则的前提。','把左边两个 1 相加，和右边比较。','Compare the sum with the right-hand side.','rfl');
     case 9:
       if(find('b=2')) return step('证明 b 和 2 各加 1 后相等。','现在已经知道 b 的值。','Use the new equality for b.','rw ['+find('b=2')+']');
       return step('从关于 a 的已知条件得到关于 b 的结论。','h1 正好满足 h2 的前提，两条条件合起来能推出什么？','The premise of h2 is h1. What follows?','apply h2 at h1');
@@ -102,6 +111,10 @@ function read(number,target,context,spec) {
 function explanation(row) {
   const [name,...rest]=row.split(' : ');
   const type=rest.join(' : ');
+  if(type==='Prop') return name.split(' ').join('、')+' 各表示一个命题';
+  if(['P','Q','R'].includes(type)) return '已知 '+type+' 成立';
+  if(type==='P → Q') return '如果 P 成立，那么 Q 成立';
+  if(type==='Q → R') return '如果 Q 成立，那么 R 成立';
   if(name==='ih') return '归纳假设，即第 k 步的结论';
   if(name==='base') return '计数器的初始读数';
   if(name==='step') return '计数器每一步的变化规律';
@@ -181,6 +194,18 @@ export function teach(level,number,spec) {
       operation=guide('simp',command,
         say('在「策略」里找到「{simp}」积木，点「作用于」的下拉框，选「'+dest+'」。','In Tactics, set At on the {simp} block to “'+dest+'”.'),
         say('点一下「{simp}」积木。','Click {simp}. ')+(number===6?say('检查 h 是否变成 n = m，目标保持不变。','Check that h becomes n = m and the goal stays unchanged.'):say('看「证明状态」里是否还有目标。','Check whether any goals remain.')));
+    }
+    if(spec.logic && command.startsWith('apply ')) {
+      const name=command.slice(6);
+      const type=bindings(context).get(name) ?? bindings(level.context).get(name);
+      const next=type?.includes(' → ') && type.split(' → ')[0];
+      operation=guide('apply',command,
+        say('在「策略」里找到「{apply}」积木，点旁边的依据选择框。在浮窗里选「'+name+'」，核对 '+name+' : '+type+'。触屏上再点「选用」。',
+          'In Tactics, open the picker beside {apply}. Choose '+name+' and check '+name+' : '+type+'. On a touchscreen, tap Choose.'),
+        say('把「作用于」设为「目标」，再点一下「{apply}」积木。','Set At to Goal and click {apply}.'),
+        next?say('看「现在要证」，目标从 '+target+' 变成了 '+next+'。上面的条件没有改变。',
+          'The goal changes from '+target+' to '+next+'. The hypotheses stay the same.'):
+          say(name+' 已经证明了 '+target+'，所以这一步不会产生新目标。',name+' proves '+target+' directly. No further goals remain.'));
     }
     if(number===7) {
       if(command.startsWith('intro ')) {

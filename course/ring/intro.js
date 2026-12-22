@@ -67,11 +67,17 @@ const lessons=[
     takeaway:['两个和都至少是 n，所以两边都能减去 n。把这一步写成等式链，就得到 a = (n + a) − n = (n + b) − n = b。',
       'Both sums are at least n, so we can subtract n on each side. This gives a = (n + a) − n = (n + b) − n = b.'],
   },{
-    unlock:'apply',title:['从结论倒推','Work backwards'],
-    concept:['应用条件','已知 P → Q，想证明 Q，只要证明 P。','Using an implication','Given P → Q, you can prove Q by proving P.'],
-    example:'如果一条规则的结论就是当前目标，它的前提就成了下一步的目标。',
-    task:['已知 h 说“如果 1 + 1 = 2，那么 n = 3”。请用这条条件证明 n = 3。','Use h, which says that 1 + 1 = 2 implies n = 3, to prove n = 3.'],
-    vars:'(n : Nat) (h : 1 + 1 = 2 → n = 3)',goal:'n = 3',proof:'apply h\nrfl',apply:['h'],
+    unlock:'apply',logic:true,title:['从结论倒推','Work backwards'],
+    concept:['命题与推理','Prop 表示命题的类型。P 是一个命题，hp : P 表示已有一份名叫 hp 的证明。P → Q 表示如果 P 成立，那么 Q 也成立。',
+      'Propositions and implications','P : Prop declares a proposition. A hypothesis hp : P is a proof of P. The implication P → Q says that if P holds, then Q holds.'],
+    example:'例如，对同一个四边形，P 表示“它是正方形”，Q 表示“它是矩形”，R 表示“它的两条对角线等长”。',
+    task:['设 P、Q、R 是三个命题。已知 P 成立，还有两条规则 P → Q 和 Q → R。证明 R。用「'+tacticLabel('apply','zh')+'」从目标倒推。若规则的结论正好是目标，就只需证明它的前提。',
+      'For a quadrilateral, P could mean it is a square, Q that it is a rectangle and R that its diagonals are equal in length. For any propositions P, Q and R, given P, P → Q and Q → R, prove R. Use “'+tacticLabel('apply','en')+'” to work backwards by matching a conclusion to the goal.'],
+    vars:'(P Q R : Prop) (hp : P) (h1 : P → Q) (h2 : Q → R)',goal:'R',
+    apply:['hp','h1','h2'],proof:'apply h2\napply h1\napply hp',
+    others:['apply h1 at hp\napply h2\napply hp','apply h1 at hp\napply h2 at hp\napply hp'],
+    takeaway:['用 Q → R 把目标从 R 换成 Q，是因为证明 Q 就足够了。箭头的方向没有变。比如矩形的对角线等长，但对角线等长的四边形未必是矩形。',
+      'P implies Q, which implies R. When working backwards, proving Q is sufficient for R. This does not mean that R implies Q.'],
   },{
     title:['从条件往前推','Work forwards'],
     concept:['连续推理','如果已经有 P 和 P → Q，就能得到 Q。','Forward reasoning','From P and P → Q you can deduce Q.'],
@@ -138,7 +144,7 @@ function block(op,spec) {
   b.code+=' {arg}';
   b.args=[];
   if(op==='intro') b.args=['n','h','h1','k','a','b'];
-  if(op==='apply') b.args=[...(spec.apply??[]),'Eq.symm'];
+  if(op==='apply') b.args=spec.logic?spec.apply:[...(spec.apply??[]),'Eq.symm'];
   if(op==='use') b.witnessType='Nat';
   if(op==='rw' && spec.rule) b.args=spec.rewrites??['['+spec.rule[0]+']','[← '+spec.rule[0]+']'];
   if(op==='obtain') b.args=(spec.obtain ?? []).map(([h,k,hk])=>({
@@ -173,7 +179,7 @@ function buildIntro() {
     const title=spec.title.map(text=>spec.unlock?spec.unlock+' · '+text:text);
     const [base]=buildWorld({
       id:'ring-0',title:['0 · ITP introduction','0 · ITP introduction'],
-      description:['从自然数等式开始，练习环论第一世界用到的所有积木。','Practise all World 1 tactics on small natural-number examples.'],
+      description:['用自然数和命题逻辑小题，练习环论第一世界用到的所有积木。','Practise all World 1 tactics on short exercises in arithmetic and logic.'],
       lessons:[{number,title,intro:spec.task,hint:['',''],takeaway:spec.takeaway??[spec.concept[1],spec.concept[3]],
         binders:spec.vars||'',goal:spec.goal,steps:spec.proof.split('\n'),
         prelude:[unlocked.includes('use')?useTactic:'',unlocked.includes('induction')?induction:'',
@@ -197,6 +203,13 @@ function buildIntro() {
         'Choose a goal or hypothesis under At. Here simp can undo addition by subtraction, but the cancellation law you are proving is excluded from its rules.',
       ];
     }
+    if(spec.unlock==='apply') {
+      level.tacticSamples.apply='apply h1';
+      level.tacticNotes.apply=[
+        '若 h1 : P → Q，目标是 Q，应用 h1 后只需证明 P。若依据本身就是目标的证明，应用它就能完成目标。倒推时「作用于」选「目标」。',
+        'Given h1 : P → Q and a goal Q, applying h1 leaves P to prove. Applying a proof of the goal itself finishes it. Set At to Goal to work backwards.',
+      ];
+    }
     if(spec.unlock==='have') level.tacticSamples.have='have h1 := h 5';
     if(spec.unlock==='exact') level.tacticSamples.exact='exact hx';
     if(unlocked.includes('unfold')) level.tacticNotes.unfold=[
@@ -206,7 +219,7 @@ function buildIntro() {
     level.fixtures.valid.push(...spec.others??[]);
     const rules=[];
     if(spec.rule) rules.push(spec.rule);
-    if(unlocked.includes('apply')) rules.push(['Eq.symm','∀ {x y : Nat}, x = y → y = x','等式的对称性','Symmetry of equality']);
+    if(unlocked.includes('apply') && !spec.logic) rules.push(['Eq.symm','∀ {x y : Nat}, x = y → y = x','等式的对称性','Symmetry of equality']);
     for(const language of ['zh','en']) {
       const page=level.courseText[language];
       const zh=language==='zh';
