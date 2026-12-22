@@ -131,7 +131,9 @@ test('all Gaussian proof routes are selectable without typing a hidden rule',()=
   const target=lhs+' ∈ ℤ[ⅈ]';
   const before=['myEq : '+lhs+' = (r * u - s * v) + (r * v + s * u) ⅈ'];
   assert.equal(gaussian.stepHelp({target,context:before},'zh').example,'apply mem_of_coords at myEq');
-  assert.equal(gaussian.stepHelp({target,context:['myEq : '+target]},'zh').example,'assumption');
+  const done=gaussian.stepHelp({target,context:['myEq : '+target]},'zh');
+  assert.equal(done.example,'assumption');
+  assert.match(done.operation.steps.join(' '),/自动匹配假设.*myEq.*指定依据.*myEq/u);
 });
 
 test('1-2 gives every book choice a localized mathematical statement, independent of the proof route',()=>{

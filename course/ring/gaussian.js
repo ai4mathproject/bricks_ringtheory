@@ -130,7 +130,7 @@ function read(goal,facts) {
     const local=[...facts].filter(([name])=>!gaussian.referenceBindings.includes(name));
     const done=local.find(([,type])=>type===goal)?.[0];
     if(done) return {...move(label,result,'条件 '+done+' 已经与目标完全相同。','The local fact '+done+' matches the goal.','assumption'),
-      alternatives:[['也可以用 exact '+done+' 指定这条依据。','You can also use exact '+done+'.']]};
+      known:done};
     const equation=local.find(([,type])=>type.startsWith(lhs+' = ') && type.endsWith(' ⅈ'))?.[0];
     if(equation) return move(label,result,'等式 '+equation+' 已经把这个数写成了两个整数坐标。它满足哪个集合的定义？',
       'The equality '+equation+' supplies two integer coordinates. Which set contains this number?','apply mem_of_coords at '+equation);
