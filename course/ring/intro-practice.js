@@ -8,11 +8,14 @@ export const practice=[
     vars:'(a b : Nat) (h : a = b)',goal:'b = a',proof:'symm\nexact h',others:['symm\nassumption','rw [h]'],
   },{
     unlock:'intros',title:['一次引入变量和条件','Introduce everything at once'],
-    concept:['连续引入','∀ a b 表示任取两个数。后面箭头左边的等式是可以假设的条件。','Introducing in bulk','Introduce the two arbitrary numbers and then assume the premise.'],
-    example:'上一关已经给出了两个数和一条等式。这一关它们都写在目标里，需要先引入。',
-    task:['证明对任意自然数 a、b，如果 a = b，那么 b = a。','Prove for all natural numbers a and b that a = b implies b = a.'],
-    display:'∀ a b : Nat, a = b → b = a',goal:'∀ (a b : Nat) (h : a = b), b = a',proof:'intros\nsymm\nassumption',
-    others:['intro m\nintro n\nintro h1\nsymm\nexact h1'],
+    concept:['连续引入','∀ 后面的字母是任意给定的变量。连续几个箭头依次列出前提，最后才是结论。',
+      'Multiple introductions','The universal quantifier binds variables. The arrows list the premises before the conclusion.'],
+    example:'甲和乙一样高，乙比丙矮。要比较甲和丙，可以先把甲的身高换成乙的身高。',
+    task:['设 a、b、c 是自然数。证明如果 a = b 且 b < c，那么 a < c。试着一次引入三个变量和两个条件。',
+      'Prove that if a = b and b < c then a < c. Introduce the three numbers and both hypotheses together.'],
+    display:'∀ a b c : Nat, a = b → b < c → a < c',goal:'∀ (a b c : Nat) (h1 : a = b) (h2 : b < c), a < c',
+    proof:'intros\nrw [h1]\nexact h2',
+    others:['intros\nrw [← h1] at h2\nassumption','intro x\nintro y\nintro z\nintro same\nintro lt\nrw [same]\nexact lt'],
   },{
     unlock:'have',title:['给中间结论取名','Name an intermediate result'],
     concept:['代入','f k 是把 k 输入函数 f 得到的数。h 对任意 k 成立，所以可以选一个具体的数代入。','Specialization','A statement about every input can be used at a particular input.'],
@@ -21,12 +24,14 @@ export const practice=[
     vars:'(f : Nat → Nat) (h : ∀ k, f k = k + 1)',goal:'f 2 + f 2 = 6',
     proof:'have h1 := h 2\nrw [h1]',others:['have twice := h 2\nrw [twice]','rw [h]'],
   },{
-    unlock:'constructor',title:['分别证明两件事','Prove both parts'],
-    concept:['并且','P ∧ Q 表示 P 和 Q 都成立。','Conjunction','P ∧ Q requires proofs of both P and Q.'],
-    example:'要证明“两个数分别是 2 和 3”，可以先核对第一个数，再核对第二个数。',
-    task:['已知 m = 2 和 n = 3，把这两条等式合在一起，证明 m = 2 ∧ n = 3。','Combine the two given equalities into m = 2 ∧ n = 3.'],
-    vars:'(m n : Nat) (h1 : m = 2) (h2 : n = 3)',goal:'m = 2 ∧ n = 3',
-    proof:'constructor\nexact h1\nassumption',others:['constructor\nassumption\nexact h2'],
+    unlock:'constructor',title:['证明条件和它的推论','Prove a fact and its consequence'],
+    concept:['并且','P ∧ Q 表示 P 和 Q 都成立。要证明它，需要分别给出 P 和 Q 的证明。',
+      'Conjunction','To prove P ∧ Q, supply both a proof of P and a proof of Q.'],
+    example:'例如，已知一个四边形是正方形，还知道正方形都是矩形。我们可以同时断言它是正方形，并且是矩形。',
+    task:['已知 P 和 P → Q，证明 P ∧ Q。拆开后，哪一项能直接引用条件，哪一项还需要推理？',
+      'Given P and P → Q, prove P ∧ Q. Which part is given, and which needs a rule?'],
+    vars:'(P Q : Prop) (hp : P) (h : P → Q)',goal:'P ∧ Q',apply:['h'],
+    proof:'constructor\nexact hp\napply h\nexact hp',others:['constructor\nassumption\napply h\nassumption','constructor\nassumption\napply h at hp\nexact hp'],
   },{
     unlock:'contradiction',title:['从矛盾结束证明','Close a contradiction'],
     concept:['矛盾','False 表示不可能成立的命题。要证明这些条件不能同时成立，可以从中找出矛盾。','Contradiction','False represents an impossibility. Find a conflict in the assumptions.'],
@@ -36,17 +41,20 @@ export const practice=[
     proof:'intros\nrw [hz] at hp\ncontradiction',
     others:['intro x\nintro pos\nintro zeroEq\nrw [zeroEq] at pos\ncontradiction'],
   },{
-    unlock:'decide',title:['核对具体的不等式','Check a concrete inequality'],
-    concept:['计算判定','当数字都已确定时，可以直接算出一个等式或不等式是真是假。','Decidable propositions','A concrete comparison can be settled by computation.'],
-    example:'例如，比较 1 + 2 和 4 时，先求和，再判断大小。',
-    task:['先在心里算一算，再让 Lean 核对 2 + 1 < 5。','Evaluate the sum, then ask Lean to check 2 + 1 < 5.'],
-    goal:'2 + 1 < 5',proof:'decide',
+    unlock:'decide',title:['用余数判断整除','Test divisibility'],
+    concept:['余数与计算判定','a % b 表示自然数 a 除以正整数 b 的余数。余数非零，说明不能整除。decide 可以计算并验证这样的具体命题。',
+      'Remainders and decidability','For positive b, a % b is the remainder after division. A nonzero remainder rules out divisibility. Use decide to check a concrete claim.'],
+    example:'例如 8 = 3 × 2 + 2，所以 8 % 3 = 2。余数是 2，说明 3 不能整除 8。',
+    task:['证明 3 不能整除 7。先算出 7 除以 3 的余数，再让 Lean 核对。','Prove that 3 does not divide 7 by checking the remainder.'],
+    goal:'7 % 3 ≠ 0',proof:'decide',
   },{
-    unlock:'interval_cases',title:['列出区间内的自然数','List the possible numbers'],
-    concept:['严格上下界','0 < j 且 j < 3，表示 j 在 0 和 3 之间，两个端点都不包括。','Strict bounds','The two endpoints in 0 < j and j < 3 are excluded.'],
-    example:'例如，严格介于 4 和 7 之间的自然数只有 5 和 6。要证明它们都满足条件，就要逐个检查。',
-    task:['对任意满足 0 < j < 3 的自然数 j，证明 j + 1 ≤ 3。','Prove j + 1 ≤ 3 for every natural number j strictly between 0 and 3.'],
-    display:'∀ j : Nat, 0 < j → j < 3 → j + 1 ≤ 3',goal:'∀ (j : Nat) (lo : 0 < j) (hi : j < 3), j + 1 ≤ 3',
+    unlock:'interval_cases',title:['枚举平方的余数','Enumerate square remainders'],
+    concept:['严格上下界','0 < j 且 j < 3 表示 j 严格介于 0 和 3 之间。两个端点都不包括。',
+      'Strict bounds','The inequalities 0 < j and j < 3 exclude both endpoints.'],
+    example:'含有变量时，先找出所有可能的取值。只有逐一检查并且没有遗漏，才能证明每个取值都满足条件。',
+    task:['证明对每个满足 0 < j < 3 的自然数 j，j 的平方除以 3 都余 1。Lean 用 j * j 表示平方。',
+      'For each natural number strictly between 0 and 3, prove that its square leaves remainder 1 upon division by 3.'],
+    display:'∀ j : Nat, 0 < j → j < 3 → (j * j) % 3 = 1',goal:'∀ (j : Nat) (lo : 0 < j) (hi : j < 3), (j * j) % 3 = 1',
     proof:'intros\ninterval_cases j\ndecide\ndecide',
     others:['intro t\nintro lower\nintro upper\ninterval_cases t\ndecide\ndecide'],
   },{
@@ -70,12 +78,21 @@ export const practice=[
 export function practiceStep(topic,{key,step,find,facts,invalid}) {
   const intro=key.startsWith('∀')||key.includes('→');
   switch(topic) {
-    case 'intros':
+    case 'intros': {
+      if(intro) return step('证明把一个数换成相等的数后，严格不等式仍成立。',
+        '先分清哪些是变量，哪两条是可以使用的条件。','Separate the variables, the hypotheses and the conclusion.','intros');
+      const known=find(key);
+      if(known) return step('证明 '+key.split('<').join(' 小于 ')+'。','比较小于号两边，哪条条件与目标完全一致？',
+        'Which inequality matches the goal exactly?','exact '+known);
+      const [a,c]=key.split('<');
+      const same=[...facts].find(([,type])=>type.startsWith(a+' = '));
+      if(!same) return invalid();
+      return step('证明 '+a+' 小于 '+c+'。','已知哪个数和 '+a+' 相等？把它换进目标后，会得到哪条已知不等式？',
+        'Which number can replace '+a+' to give a known inequality?','rw ['+same[0]+']');
+    }
     case 'symm':
-      if(intro) return step('任取两个自然数，证明相等关系可以反过来。',
-        '先把任意给定的两个数和它们相等的条件放在一起考虑。','Start with two arbitrary numbers and the premise that they are equal.','intros');
       if(find(key)) return step('目标的方向已和条件一致。','现在可以直接引用已知的等式。',
-        'The given equality has exactly this orientation.',topic==='symm'?'exact '+find(key):'assumption');
+        'The given equality has exactly this orientation.','exact '+find(key));
       return step('证明反过来的等式。','把目标的左右两边交换后，能否认出一条已有的等式？',
         'Which known equality would you get by exchanging the two sides?','symm');
     case 'have': {
@@ -89,11 +106,11 @@ export function practiceStep(topic,{key,step,find,facts,invalid}) {
         'Which input to h gives the value of f 2?','have h'+i+' := h 2');
     }
     case 'constructor':
-      if(key.includes('∧')) return step('证明两个等式同时成立。','∧ 两边的等式都要成立。先分别看它们各自的依据。',
-        'Both equalities must hold. Which fact proves each one?','constructor');
-      return key.startsWith('m=')?
-        step('先证明 m = 2。','找一条关于 m 的已知等式。','Look for an equality about m.','exact h1','① m 的值'):
-        step('再证明 n = 3。','第二个等式也已经在条件里。','The second equality is also given.','assumption','② n 的值');
+      if(key==='P∧Q') return step('证明 P 和 Q 同时成立。','“并且”要求你交出几份证明？',
+        'How many proofs does “and” require?','constructor');
+      if(key==='P') return step('证明 P。','哪条条件本身已经证明了 P？','Which fact already proves P?','exact hp','① 证明 P');
+      if(find('Q')) return step('证明 Q。','条件中已有 Q 的证明。','One of the hypotheses now proves Q.','assumption','② 证明 Q');
+      return step('证明 Q。','哪条规则的结论是 Q？','Which rule concludes Q?','apply h','② 证明 Q');
     case 'contradiction': {
       if(intro) return step('证明这两个条件不可能同时成立。','假设同一个自然数大于 0，又等于 0。它能同时满足这两个条件吗？',
         'Suppose one number is both positive and zero. Can these conditions hold together?','intros');
@@ -105,15 +122,15 @@ export function practiceStep(topic,{key,step,find,facts,invalid}) {
       return step('从现有条件推出矛盾。','把 '+n+' 的值代入表示正数的条件，得到的不等式可能成立吗？',
         'Substitute the value of '+n+' into the positivity assumption. Is that inequality possible?','rw ['+zero+'] at '+positive);
     }
-    case 'decide':return step('判断左边的和是否小于 5。','先算出 2 加 1，再和 5 比较。',
-      'Add two and one before comparing the result with five.','decide');
+    case 'decide':return step('证明 7 除以 3 余数不为零。','从 7 中去掉尽可能多组 3，还剩多少？',
+      'How much is left after removing as many groups of three as possible?','decide');
     case 'interval_cases': {
-      if(intro) return step('任取一个满足上下界的自然数，再证明不等式。','上下界都很重要。特别注意两个端点都不能取。',
+      if(intro) return step('对区间内每个自然数，证明平方除以 3 余 1。','上下界都很重要。特别注意两个端点都不能取。',
         'Use both strict bounds. Neither endpoint is allowed.','intros');
-      const variable=key.split('+')[0];
-      if(/^\d+$/u.test(variable)) return step('检查 '+variable+' 加 1 是否不超过 3。','这个分支中的数已经确定，直接比较大小。',
+      const variable=key.replace(/^\(/u,'').split('*')[0];
+      if(/^\d+$/u.test(variable)) return step('检查 '+variable+' 的平方除以 3 的余数。','先平方，再求余数。',
         'The numbers in this case are concrete. Compare the two sides.','decide','取值 '+variable);
-      return step('证明 '+variable+' + 1 ≤ 3。','哪些自然数严格介于 0 和 3 之间？每一种可能都要核对。',
+      return step('证明 '+variable+' 的平方除以 3 余 1。','哪些自然数严格介于 0 和 3 之间？每一种可能都要核对。',
         'Which natural numbers are strictly between zero and three? Check each one.','interval_cases '+variable);
     }
     case 'unfold':

@@ -40,6 +40,9 @@ function read(number,target,context,spec) {
       'Which rule concludes Q? Is its premise already available?','apply h1');
     return step(reading,'回看哪一步改变了证明 P 的条件。','Which step changed the original proof of P?','undo');
   }
+  if(spec.unlock==='constructor' && ['P∧Q','P','Q'].includes(key)) {
+    return practiceStep('constructor',{key,step,find});
+  }
   if(!/[=≠∀∃<≤]/u.test(key) && !['False','Even4'].includes(key)) return null;
   if(number>17) return practiceStep(spec.practice??spec.unlock,{key,step,find,facts,invalid});
   switch(number) {

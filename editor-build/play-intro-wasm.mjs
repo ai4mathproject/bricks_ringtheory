@@ -22,9 +22,9 @@ const routes=[
   ['induction n with k ih','exact base','rw [step]','rw [ih]'],
   ['induction n with k ih','exact base','rw [left]','rw [right]','rw [ih]'],
   ['symm','exact h'],
-  ['intros','symm','assumption'],
+  ['intros','rw [h1]','exact h2'],
   ['have h1 := h 2','rw [h1]'],
-  ['constructor','exact h1','assumption'],
+  ['constructor','exact hp','apply h','exact hp'],
   ['intros','rw [hz] at hp','contradiction'],
   ['decide'],
   ['intros','interval_cases j','decide','decide'],
@@ -95,7 +95,10 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       if(j===2) assert.equal(p.target(),'n + a - n = b');
       if(j===3) assert.equal(p.target(),'n + b - n = b');
     }
-    if(op==='constructor') assert.deepEqual(p.labels(),['① m 的值','② n 的值']);
+    if(i===18 && j===0) assert.match(p.facts(),/h1 : a = b.*h2 : b < c/);
+    if(i===20 && j===1) assert.equal(p.target(),'Q');
+    if(i===23 && j===1) assert.match(p.target(),/1 \* 1.*% 3 = 1/);
+    if(op==='constructor') assert.deepEqual(p.labels(),['① 证明 P','② 证明 Q']);
     if(op==='interval_cases') assert.deepEqual(p.labels(),['取值 1','取值 2']);
     if(op==='unfold') assert.match(p.target(),/^∃ k, 4 = k \+ k/u);
     if(op==='have') assert.match(p.facts(),/h1 : f 2 = 2 \+ 1/u);
