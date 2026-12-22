@@ -36,13 +36,13 @@ test('the cancellation lesson keeps other drafts and archives the old 0-7 exactl
   const id='ring-0-7';
   const old={source:'intro n\nintro h\nrw [h]',passed:true};
   const before={current:id,drafts:{'ring-archive-itp-v1':{},'ring-0-6':{passed:true},
-    [id]:old,'ring-0-9':{source:'apply h2 at h1'}}};
+    [id]:old,'ring-0-18':{source:'symm'}}};
   const next=upgradeIntroProgress(before);
   assert.equal(next.current,id);
   assert.equal(before.drafts[id],old);
   assert.equal(next.drafts[id],undefined);
   assert.equal(next.drafts['ring-0-6'],before.drafts['ring-0-6']);
-  assert.equal(next.drafts['ring-0-9'],before.drafts['ring-0-9']);
+  assert.equal(next.drafts['ring-0-18'],before.drafts['ring-0-18']);
   const oldHint='lean4bricks.bricks_ringtheory.hints.v2.zh.'+id;
   localStorage.setItem(oldHint,JSON.stringify([{text:'n = 2'}]));
   assert.equal(loadHintOverrides(id,'zh'),null);
@@ -73,15 +73,43 @@ test('0-8 opens the implication exercise even after the previous arithmetic exer
   assert.equal(loadHintOverrides(id,'zh'),null);
   localStorage.setItem(key,JSON.stringify(saved));
   mountGame(root,{levels,siteId:site.id,appliesCourseHint});
-  assert.equal(root.querySelector('[data-goals]').textContent,'R');
-  assert.match(root.querySelector('[data-concepts]').textContent,/Prop.*hp : P.*正方形.*矩形.*对角线等长/);
+  assert.equal(root.querySelector('[data-goals]').textContent,'P → P');
+  assert.match(root.querySelector('[data-concepts]').textContent,/Prop.*hp : P.*命题/);
   assert.doesNotMatch(root.querySelector('[data-intro]').textContent,/1 \+ 1|n = 3|h2/);
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   const stored=JSON.parse(localStorage.getItem(key));
   assert.equal(stored.drafts['ring-archive-itp-v3'][id].passed,true);
   assert.ok(!stored.drafts[id]?.passed);
-  stored.drafts[id]={source:'apply h2'};
+  stored.drafts[id]={source:'intro hp'};
   assert.equal(upgradeIntroProgress(stored),stored);
+});
+
+test('ITP reorders solved lessons, saved proofs, settings and author hints once',t=>{
+  setup(t,'?lang=zh');
+  const drafts={'ring-archive-itp-v1':{},'ring-archive-itp-v2':{},'ring-archive-itp-v3':{}};
+  for(let n=1;n<=26;n++) drafts['ring-0-'+n]={source:'proof '+n,passed:true,savedProofs:['proof '+n]};
+  drafts['ring-1-1']={source:'intro n'};
+  const original={drafts,current:'ring-0-8',lastVisits:{ring:'ring-0-8','ring/ITP':'ring-0-13'},
+    difficulties:{'ring-0-12':'hard'},matchFilters:{'ring-0-15':true}};
+  const next=upgradeIntroProgress(original);
+  assert.equal(next.current,'ring-0-10');
+  assert.deepEqual(next.lastVisits,{ring:'ring-0-10','ring/ITP':'ring-0-15'});
+  assert.deepEqual(next.difficulties,{'ring-0-14':'hard'});
+  assert.deepEqual(next.matchFilters,{'ring-0-16':true});
+  for(const [from,to] of [[8,10],[12,14],[13,15],[15,16]]) {
+    assert.equal(next.drafts['ring-0-'+to],drafts['ring-0-'+from]);
+  }
+  for(const n of [9,10,11,14,16,17,19,21,23,24]) {
+    const id='ring-0-'+n;
+    assert.equal(next.drafts['ring-archive-itp-v4'][id],drafts[id]);
+  }
+  for(const n of [8,9,11,12,13,17,19,21,23,24]) assert.equal(next.drafts['ring-0-'+n],undefined);
+  for(const n of [1,2,3,4,5,6,7,18,20,22,25,26]) assert.equal(next.drafts['ring-0-'+n],drafts['ring-0-'+n]);
+  assert.equal(next.drafts['ring-1-1'],drafts['ring-1-1']);
+  assert.equal(upgradeIntroProgress(next),next);
+  localStorage.setItem('lean4bricks.bricks_ringtheory.hints.v3.zh.ring-0-8',JSON.stringify([{text:'旧的连锁推理提示'}]));
+  assert.equal(loadHintOverrides('ring-0-8','zh'),null);
+  assert.equal(loadHintOverrides('ring-0-10','zh')[0].text,'旧的连锁推理提示');
 });
 
 test('the interval control follows a renamed variable and distinguishes the resulting branches',async t=>{
@@ -247,19 +275,24 @@ test('new players see rfl, can skip to the ring questions, and can return to the
   };
   visit('[data-level]',4);
   assert.equal($('[data-new-tactics] code').textContent,'simp');
-  visit('[data-level]',9);
+  for(const [index,op] of [[7,'exact'],[8,'assumption'],[9,'apply']]) {
+    visit('[data-level]',index);
+    assert.equal($('[data-new-tactics] .new-tactic').dataset.tacticName,op);
+    assert.equal(Boolean($('.palette-entry .apply-rule')),op==='apply');
+  }
+  visit('[data-level]',11);
   assert.equal($('[data-new-tactics] code').textContent,'use w');
   assert.equal($('.witness-fields input').value,'');
-  visit('[data-level]',11);
+  visit('[data-level]',13);
   assert.equal($('[data-new-tactics] .new-tactic').dataset.tacticName,'obtain');
-  assert.equal(root.querySelectorAll('.palette-entry').length,7);
-  visit('[data-level]',14);
-  assert.equal(root.querySelectorAll('.palette-entry').length,8);
+  assert.equal(root.querySelectorAll('.palette-entry').length,9);
+  visit('[data-level]',16);
+  assert.equal(root.querySelectorAll('.palette-entry').length,10);
   assert.equal($('[data-new-tactics] .new-tactic'),null);
   visit('[data-world-select]',1);
   assert.equal($('[data-title]').textContent,'直积环中的加法周期');
   visit('[data-world-select]',0);
-  assert.equal($('[data-title]').textContent,levels[14].title);
+  assert.equal($('[data-title]').textContent,levels[16].title);
 });
 
 test('0-5 shows all three simp rules with their meanings and no automatic operation hint',t=>{

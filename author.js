@@ -1,3 +1,4 @@
+import { hintStorageKey } from './course/ring/tutorial-progress.js';
 import { activeLocale, languageNames, normalizeLanguage } from './i18n/ui.js';
 import { authorText, localizeAuthorTemplate } from './i18n/author-strings.js';
 import { hasGoalFilter } from './ui/stage.js';
@@ -11,8 +12,8 @@ const fields = {
 
 function keyFor(id, locale) {
   const language = normalizeLanguage(locale) || 'en';
-  const version=['ring-0-7','ring-0-8'].includes(id)?'v3':id.startsWith('ring-0-')?'v2':'v1';
-  return 'lean4bricks.bricks_ringtheory.hints.' + version + '.' + language + '.' + encodeURIComponent(id);
+  const [version,storageId]=hintStorageKey(id);
+  return 'lean4bricks.bricks_ringtheory.hints.' + version + '.' + language + '.' + encodeURIComponent(storageId);
 }
 
 function normalize(rule) {

@@ -1,5 +1,6 @@
 import {ringLevels} from './ring/index.js';
 import {showIntro} from './ring/graph.js';
+import {moveTutorials} from './ring/tutorial-progress.js';
 
 export const levels=ringLevels;
 
@@ -41,5 +42,5 @@ export function upgradeIntroProgress(saved={}) {
     const reset=key==='ring-archive-itp-v1' && /^ring-0-[1-5]$/u.test(result?.current);
     result={...result,current:reset?levels[0].id:result?.current,drafts};
   }
-  return result;
+  return moveTutorials(result,Boolean(saved?.drafts?.['ring-archive-itp-v3']));
 }
