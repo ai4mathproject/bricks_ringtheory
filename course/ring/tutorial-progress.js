@@ -44,6 +44,7 @@ export function hintStorageKey(level) {
   for(const [from,to] of moved) {
     if(id(to)===level) return [from===8?'v3':'v2',id(from)];
   }
+  if(level===id(8)) return ['v5',level];
   if(changed.some(n=>id(n)===level)) return ['v4',level];
   if(level===id(7)) return ['v3',level];
   return [level.startsWith('ring-0-')?'v2':'v1',level];

@@ -58,7 +58,7 @@ test('the cancellation lesson keeps other drafts and archives the old 0-7 exactl
   assert.equal(upgradeIntroProgress(stored),stored);
 });
 
-test('0-8 opens the implication exercise even after the previous arithmetic exercise was solved',t=>{
+test('0-8 starts with P as the goal even after the previous arithmetic exercise was solved',t=>{
   const id='ring-0-8';
   const root=setup(t,'?level='+id+'&lang=zh&mode=blocks');
   const saved=upgradeIntroProgress({current:id,drafts:{
@@ -73,15 +73,35 @@ test('0-8 opens the implication exercise even after the previous arithmetic exer
   assert.equal(loadHintOverrides(id,'zh'),null);
   localStorage.setItem(key,JSON.stringify(saved));
   mountGame(root,{levels,siteId:site.id,appliesCourseHint});
-  assert.equal(root.querySelector('[data-goals]').textContent,'P → P');
-  assert.match(root.querySelector('[data-concepts]').textContent,/Prop.*hp : P.*命题/);
-  assert.doesNotMatch(root.querySelector('[data-intro]').textContent,/1 \+ 1|n = 3|h2/);
+  assert.equal(root.querySelector('[data-goals]').textContent,'P');
+  assert.match(root.querySelector('[data-facts]').textContent,/h1 : Q.*h2 : P/);
+  assert.match(root.querySelector('[data-concepts]').textContent,/Prop.*h : P.*命题/);
+  assert.doesNotMatch(root.querySelector('[data-intro]').textContent,/1 \+ 1|n = 3|P → P|exact h2/);
+  assert.equal(root.querySelector('[data-new-tactics] .new-tactic').dataset.tacticName,'exact');
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   const stored=JSON.parse(localStorage.getItem(key));
   assert.equal(stored.drafts['ring-archive-itp-v3'][id].passed,true);
   assert.ok(!stored.drafts[id]?.passed);
-  stored.drafts[id]={source:'intro hp'};
+  stored.drafts[id]={source:'exact h2'};
   assert.equal(upgradeIntroProgress(stored),stored);
+});
+
+test('0-8 preserves the old identity proof separately and keeps the moved chain at 0-10',t=>{
+  setup(t,'?lang=zh');
+  const id='ring-0-8';
+  const old={source:'intro hp\nexact hp',passed:true};
+  const chain={source:'apply h2\napply h1\nexact hp',passed:true};
+  const drafts={'ring-archive-itp-v1':{},'ring-archive-itp-v2':{},'ring-archive-itp-v3':{},
+    'ring-archive-itp-v4':{},[id]:old,'ring-0-10':chain};
+  const next=upgradeIntroProgress({current:id,drafts});
+  assert.equal(next.current,id);
+  assert.equal(next.drafts[id],undefined);
+  assert.equal(next.drafts['ring-archive-itp-v5'][id],old);
+  assert.equal(next.drafts['ring-0-10'],chain);
+  localStorage.setItem('lean4bricks.bricks_ringtheory.hints.v4.zh.'+id,JSON.stringify([{text:'intro hp'}]));
+  assert.equal(loadHintOverrides(id,'zh'),null);
+  next.drafts[id]={source:'exact h2',passed:true};
+  assert.equal(upgradeIntroProgress(next),next);
 });
 
 test('ITP reorders solved lessons, saved proofs, settings and author hints once',t=>{
