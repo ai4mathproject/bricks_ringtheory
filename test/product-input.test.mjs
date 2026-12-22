@@ -147,3 +147,31 @@ test('successive abstract witnesses accept expressions and start blank for each 
   assert.equal(step,null);
   assert.equal(field.update('P (D a 0) (D b 0)'),false);
 });
+
+test('the product walkthrough teaches intro and follows student-selected names without supplying an answer',()=>{
+  const help=(target,context=[])=>level.stepHelp({target,context},'zh');
+  const first=help(level.initialGoals[0].target);
+  assert.doesNotMatch(first.reason,/引入|intro|积木|点击/u);
+  assert.match(first.operation.steps.join(' '),/∀.*intro.*变量.*n : Nat.*全部引入/);
+  const context=['m : Nat','pos : 0 < m','all : ∀ (x : R), m • x = (0,0)'];
+  const premise=help('0 < m → (∀ x : R, m • x = (0,0)) → False',context.slice(0,1));
+  assert.match(premise.operation.steps.join(' '),/箭头.*intro.*假设.*0 < m/);
+  const useFact=help('False',context);
+  assert.match(useFact.operation.steps.join(' '),/取名.*h1.*依据.*all.*代入/);
+  for (const occupied of [1,2,9]) {
+    const rows=Array.from({length:occupied},(_,i)=>'h'+(i+1)+' : True');
+    const name=help('False',[...context,...rows]).operation.steps[0];
+    assert.ok(name.includes('例如 h'+(occupied+1)+'。'),name);
+  }
+  assert.doesNotMatch(JSON.stringify(useFact.operation),/\(1,0\)/);
+  const simplified=help('False',[...context,'结果 : m • (2,3) = (0,0)']);
+  assert.equal(simplified.operation.command,'simp at 结果');
+  const rewrite=help('False',[...context,'结果 : m = 0']);
+  assert.equal(rewrite.operation.command,'rw [结果] at pos');
+  assert.match(rewrite.operation.steps.join(' '),/结果.*正向.*作用于.*pos/);
+  for(const {target} of level.initialGoals.slice(1)) {
+    const {operation}=help(target);
+    assert.equal(operation.op,'use');
+    assert.doesNotMatch(JSON.stringify(operation),/\(0,2\)|\(0,0\)|use 3|周期是 3/);
+  }
+});

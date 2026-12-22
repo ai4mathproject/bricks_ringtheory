@@ -124,10 +124,10 @@ export function productHelp(state,language) {
     return match ? [[match[1],compact(match[2])]] : [];
   });
   const find=type=>rows.find(([,value])=>value===type)?.[0];
-  const fresh=base=>{
-    let name=base;
-    for(let i=1;rows.some(([key])=>key===name);i++) name=base+i;
-    return name;
+  const fresh=(base,start=0)=>{
+    let i=start;
+    while(rows.some(([key])=>key===base+(i||''))) i++;
+    return base+(i||'');
   };
   const n=find('Nat') || 'n';
   const nameOf=type=>find(type.replaceAll('n',n));
@@ -138,57 +138,147 @@ export function productHelp(state,language) {
   const atPoint=rows.find(([,type])=>type.startsWith(n+'•(') && /^\(-?[1-9]\d*,\d+\)=\(0,0\)$/u.test(type.slice(n.length+1)))?.[0];
   const atZero=rows.some(([,type])=>type.startsWith(n+'•(0,') || type.startsWith(n+'=0∨'));
   const key=compact(state.target);
-  const make=(zh,en,example)=>({reason:language==='zh'?zh:en,example});
-  const split='apply And.intro';
-  if (key===common) return make('第一项按整数相加。任取一个自然数，想想第一项非零的元素反复相加会怎样。','How does a nonzero integer change after repeated addition? Start with an arbitrary natural number.','intro n');
-  if (key==='0<'+n+'→(∀x,'+n+'•x=(0,0))→False') return make('反证法的第一个条件是次数为正。给这个假设取个名字。','Name the assumption that the number of steps is positive.','intro '+fresh('hn'));
-  if (key==='(∀x,'+n+'•x=(0,0))→False') return make('再假设同一个次数能让每个元素回到零。这个条件稍后可以用于任意一个数对。','Assume that the same number of steps sends every pair to zero.','intro '+fresh('h'));
-  if (key==='False') {
-    if (find('0<0') || nameOf('n<n')) return make('任何数都不可能严格小于自身。现在可以直接推出矛盾。','No number is strictly less than itself. Close this branch by contradiction.','contradiction');
-    if (zero && pos) return make('要让矛盾显现出来，把等式 '+zero+' 代入正数条件 '+pos+'。在“改写”中选正向等式，再把“作用于”设为 '+pos+'。','Rewrite '+pos+' using '+zero+' to make the contradiction explicit.','rw ['+zero+'] at '+pos);
-    if (atPoint) return make('第一项是非零整数。要让它的倍数等于零，次数必须是多少？试着化简 '+atPoint+'。','The first coordinate is nonzero. Simplify '+atPoint+' to see which multiple could be zero.','simp at '+atPoint);
-    if (expanded) return make('假设已经按坐标展开，请分别代入整数和模 6 的剩余类。','Supply the two coordinates as separate arguments to the expanded assumption.');
-    if (all) return make(atZero ? '这个元素的第一项是零。换一个第一项非零的元素，仍然可以使用原来的全称假设。' : '全称假设对每个数对都成立。用“建立中间结论”自己选一个数对，让第一项提供有用的信息。','Choose a pair with a nonzero first coordinate. Apply the universal hypothesis to it using the new fact block.');
-
+  // Keep the first panel mathematical. Controls and Lean examples belong
+  // to the separately opened guide, using the student's actual local names.
+  const say=(zh,en)=>language==='zh'?zh:en;
+  const guide=(op,command,...steps)=>({op,command,steps});
+  const make=(zh,en,example,operation)=>({reason:say(zh,en),example,operation});
+  const introduce=(name,proposition,variable=false,shortcut=false)=>{
+    const steps=[
+      variable
+        ? say('∀ 表示「对任意」。intro 把这个变量引入证明。在「引入」旁选名字 '+name+'，不用填具体数值。',
+          '∀ means “for every”. Choose '+name+' as the variable name next to Introduce. Leave its value arbitrary.')
+        : say('箭头 → 左边是条件。intro 也能引入假设。在「引入」旁给这条条件取名，例如 '+name+'。列表里没有时选「自定名称」。',
+          'The premise is to the left of →. Use Introduce again, this time naming the assumption, for example '+name+'.'),
+      say('选好后点「引入」积木，工作区会增加一步。证明状态会多出 '+name+' : '+proposition+'。'+(variable?'Nat 表示自然数。':'以后可以用这个名字引用该条件。'),
+        'Click Introduce. Look for '+name+' : '+proposition+' in the proof state. '+(variable?'Nat means a natural number.':'Use this name to cite the fact later.')),
+    ];
+    if(shortcut) steps.push(say('想一次引入变量和后面的两个条件，可以直接点「全部引入」(intros)。','Alternatively, Introduce all (intros) adds the variable and both premises at once.'));
+    return guide('intro','intro '+name,...steps);
+  };
+  const split=(zh,en)=>make(zh,en,'apply And.intro',guide('constructor','constructor',
+    say('点「拆分目标」。符号 ∧ 表示两件事都要证明，这块积木把它们分成两个目标。',
+      'Click Split goal. The symbol ∧ means both parts are required. This creates two goals.'),
+    say('先完成当前目标，系统会自动切换到下一个。','Complete the current goal first. The next one will appear automatically.')));
+  const check=(zh,en,example='decide')=>make(zh,en,example,guide('decide','decide',
+    say('点「核对计算」。这里的数都已确定，Lean 会计算并核对当前目标。','Click Check computation. Lean evaluates the concrete numbers in the current goal.'),
+    say('每点一次只核对当前这一项。通过后会自动切换到下一个目标，或显示通关。','Check the new goal if one remains. Each click verifies one case.')));
+  const change=(zh,en)=>make(zh,en,undefined,{op:'undo'});
+  const give=(which,zh,en)=>make(zh,en,undefined,guide('use',null,
+    which==='k'
+      ? say('∃ 表示要找出一个满足条件的数。在「给出」的「周期 k」框填自己算出的正整数。','∃ asks for a value. Type your positive integer into Order k on the Supply block.')
+      : say('∃ 表示要找出符合条件的元素。在「元素 '+which+'」框填一个数对，格式为 (a,b)。把 a、b 都换成你选的整数。',
+        '∃ asks for an element. Enter your pair as (a,b) in Element '+which+', replacing both letters with integers.'),
+    say('填好后点「给出」积木。'+(which==='x'?'下一步会让你单独给出 y。':'接下来还要证明所填的值满足条件。'),
+      'Then click Supply. '+(which==='x'?'You will choose y separately.':'You still need to verify the conditions.'))));
+  if(key===common) return make(
+    '假设存在这样的正整数 n。第一项按整数相加，一个非零整数连续相加 n 次能变成零吗？',
+    'Suppose a positive n works for every element. Can n copies of a nonzero integer sum to zero?',
+    'intro n',introduce('n','Nat',true,true));
+  if(key==='0<'+n+'→(∀x,'+n+'•x=(0,0))→False') {
+    const name=fresh('hn');
+    return make('现在考虑正整数 '+n+'。先假设次数大于零，看看它与回到零的条件能否同时成立。',
+      'Assume the count is positive. Is that compatible with every element returning to zero?',
+      'intro '+name,introduce(name,'0 < '+n));
   }
-  if (key===n+'=0') {
-    if (zero) return make('已有假设直接给出了当前等式。','Cite the equality already in your assumptions.','exact '+zero);
-    if(all || expanded || atPoint) return make('把 (1,0) 加若干次，第一项就是相加的次数。应用第一坐标的性质。','Apply the first-coordinate lemma to the repeated sum of (1,0).','apply firstCoord');
+  if(key==='(∀x,'+n+'•x=(0,0))→False') {
+    const name=fresh('h');
+    return make('再假设同一个次数能让每个元素回到零。只要找到一个不可能回到零的元素，就有矛盾。',
+      'Assume this count works for every element. One exception will contradict that claim.',
+      'intro '+name,introduce(name,'∀ x, '+n+' • x = (0,0)'));
   }
-  if (key===n+'•(1,0)=(0,0)' && (all || expanded || atPoint)) return make('把全称假设中的元素取为 (1,0)，就得到了这个等式。','Specialize the universal hypothesis at (1,0).','exact '+(atPoint || (all ? all+' (1,0)' : expanded+' 1 0')));
-  if (key===period) return make('只看第二项。从 0 开始每次加 2，记录每次除以 6 的余数，直到第一次得到 0。','Start at zero. Add two repeatedly modulo six and count the steps to the first return.');
+  if(key==='False') {
+    if(find('0<0')||nameOf('n<n')) return make('一个数不可能严格小于自己，所以这些条件不能同时成立。',
+      'No number is strictly less than itself. The assumptions are inconsistent.','contradiction',
+      guide('contradiction','contradiction',say('False 表示要推出矛盾。直接点「推出矛盾」，Lean 会在已有条件中找出矛盾，第一问就完成了。',
+        'False asks for a contradiction. Click Contradiction to close the first question using the impossible inequality.')));
+    if(zero && pos) {
+      const command='rw ['+zero+'] at '+pos;
+      return make('既然 '+n+' = 0，把正数条件里的 '+n+' 换成 0，会得到什么不等式？',
+        'Substitute zero into the positivity assumption. What inequality do you get?',command,
+        guide('rw',command,
+          say('点「改写」旁的规则框。在浮窗选 '+zero+' 的正向等式，让 '+n+' 变成 0。触屏选好后点「选用」。',
+            'Open the rewrite rule picker. Choose '+zero+' in the direction '+n+' to 0. On touch screens, tap Choose.'),
+          say('把「作用于」选为 '+pos+'，再点「改写」。检查条件 '+pos+' 是否变成 0 < 0。','Set At to '+pos+', click Rewrite and look for '+pos+' : 0 < 0.')));
+    }
+    if(atPoint) return make('第一项是非零整数。它的 '+n+' 倍等于零，说明 '+n+' 只能是多少？',
+      'The first coordinate is nonzero. How many copies could sum to zero?', 'simp at '+atPoint,
+      guide('simp','simp at '+atPoint,
+        say('在「化简」旁找到「作用于」，从「目标」切换到刚建立的 '+atPoint+'。','In Simplify, change At from Goal to '+atPoint+'.'),
+        say('点「化简」。只会更新 '+atPoint+' 这条条件，目标仍是 False。','Click Simplify. Only '+atPoint+' changes. The goal is still False.')));
+    if(expanded || all) {
+      const fact=all || expanded;
+      const suggested=fresh('h',1);
+      return make(atZero?'刚选的数对第一项是零，不能限制相加的次数。换一个第一项非零的数对。':
+        '条件 '+fact+' 对所有数对都成立。选一个第一项非零的数对，看看它能告诉你什么。',
+        'The assumption '+fact+' applies to every pair. Choose one with a nonzero first coordinate.',undefined,
+        guide('have',null,
+          say('在「建立中间结论」的「取名」框填新名字，例如 '+suggested+'。','Give the new fact a fresh name such as '+suggested+'.'),
+          say('点「依据」，在浮窗选假设 '+fact+'。触屏选好后点「选用」。','Open Fact and choose '+fact+'. On touch screens, confirm with Choose.'),
+          all?say('出现「代入」框后，按 (a,b) 的格式填你选的两个整数，再点「建立中间结论」。新的等式会出现在条件中。',
+            'Enter your two integers as (a,b) in Input. Click Establish a fact and look for the resulting equality.')
+            :say('把两个坐标分别填入「参数 1」和「参数 2」，再点「建立中间结论」。','Fill Arg 1 and Arg 2 with the two coordinates, then click Establish a fact.')));
+    }
+  }
+  if(key===n+'=0') {
+    if(zero) return make('已有条件直接给出了当前等式。','A local fact already states this equality.','exact '+zero,
+      guide('exact','exact '+zero,say('在「恰好就是」里选「手动输入参数」，填 '+zero+'，确认后点积木。','Enter '+zero+' manually in Exact, confirm and click the block.')));
+    if(all || expanded || atPoint) return make('把 (1,0) 加若干次，第一项就是相加的次数。','The first coordinate of repeated sums of (1,0) is the count.',
+      'apply firstCoord',guide('apply','apply firstCoord',say('在「应用定理」中选「手动输入参数」，输入 firstCoord 并确认，再点积木。','Enter firstCoord manually in Apply a theorem, confirm and click the block.')));
+  }
+  if(key===n+'•(1,0)=(0,0)' && (all || expanded || atPoint)) {
+    const term=all?all+' (1,0)':expanded?expanded+' 1 0':atPoint;
+    return make('全称条件对这个数对也成立。','Apply the universal assumption to this pair.','exact '+term,
+      guide('exact','exact '+term,say('在「恰好就是」里选「手动输入参数」，输入 '+term+' 并确认，再点积木。','Enter '+term+' manually in Exact, confirm and click the block.')));
+  }
+  if(key===period) return give('k','只看第二项。从 0 开始每次加 2，记录除以 6 的余数，直到第一次得到 0。',
+    'Start at zero. Add two repeatedly modulo six. When do you first reach zero again?');
   const k=proposed.exec(key)?.[1];
-  if (k) {
-    if (periodIssue(k))
-      return make('回到“给出”积木修改周期。逐次记录余数，注意第一次得到零的位置。','Edit the proposed period. Track the remainders up to the first positive return.');
-    return make('一个周期要满足三个条件：次数为正、回到零、之前没有回到零。','Separate positivity, return, and minimality.','apply And.intro');
+  if(k) {
+    if(periodIssue(k)) return change('周期是第一次回到零的正步数。逐次写出余数，检查你选的次数。','Check the first positive return, not just any return.');
+    return split('要验证周期，需要说明次数为正、这一步回到零、此前没有回到零。','Prove positivity, a return, and the absence of any earlier positive return.');
   }
-  if (remaining.test(key)) return make('把“回到零”和“没有更早回到零”分别证明。','Separate the return from minimality.',split);
-  if (/^6∣\d+\*2$|^\d+\*2≤6$/u.test(key)) return make('这是一个具体的数值判断，先自行计算再核对。','Compute the concrete values, then check them.','decide');
-  if (/^0<\d+$/u.test(key)) return make('周期要从正整数中选。核对这个不等式。','Check that the proposed period is positive.','decide');
-  if (/^\d+•\(0,2\)=\(0,0\)$/u.test(key)) return make('把次数乘以 2，再求除以 6 的余数。','Multiply the number of steps by two and reduce modulo six.','rw [zero_iff_dvd]');
-  if (minimal.test(key)) return make('要排除所有更早的正整数步数，先任取一个步数。也可以用 belowModulus 比较它的两倍与 6 的大小。','Take an arbitrary earlier step. You can also use belowModulus to compare twice the step with six.','intro '+fresh('j'));
+  if(remaining.test(key)) return split('还要分别说明这一步回到零，以及之前每一步都没有回到零。','Separate return from minimality.');
+  if(/^6∣\d+\*2$|^\d+\*2≤6$/u.test(key)) return check('先计算式子两边的值，再判断这个条件是否成立。','Compute both sides before comparing them.');
+  if(/^0<\d+$/u.test(key)) return check('周期要从正整数中选。这个数大于零吗？','The order must be positive. Is the proposed number positive?');
+  if(/^\d+•\(0,2\)=\(0,0\)$/u.test(key)) return check('把次数乘以 2，再求除以 6 的余数。','Multiply the count by two and take the remainder modulo six.','rw [zero_iff_dvd]');
+  if(minimal.test(key)) {
+    const name=fresh('j');
+    return make('要排除所有更早的正步数，先任取一个小于所选周期的正整数。','Consider an arbitrary earlier positive step.',
+      'intro '+name,introduce(name,'Nat',true,true));
+  }
   const proper=bothBounds.exec(key);
-  if (proper) return make('先假设步数 '+proper[1]+' 为正。','Assume that the step number is positive.','intro '+fresh('h'+proper[1]));
-  const upper=upperBound.exec(key);
-  if (upper) return make('再引入 '+upper[1]+' < '+upper[2]+'，得到步数的上界。','Introduce the strict upper bound.','intro '+fresh('h'+upper[1]+'k'));
-  const variable=variableStep.exec(key)?.[1];
-  if (variable) return make('上下界之间有哪些自然数？对每个可能的步数分别验证。','Which natural numbers lie strictly between the two bounds? Split into cases.','interval_cases '+variable);
-  const step=concreteStep.exec(key)?.[1];
-  if (step) {
-    if (BigInt(step)*2n%6n===0n) return make('这一步已回到零。重新检查所选的周期是否最小。','This step already returns to zero. Reconsider the proposed order.');
-    return make('计算 '+step+' × 2 除以 6 的余数。它能说明这个数对不等于零吗？','Compute the remainder of '+step+' × 2 modulo six. Is the pair nonzero?','decide');
+  if(proper) {
+    const name=fresh('h'+proper[1]);
+    return make('更早的步数也要大于零。','The earlier step must be positive.','intro '+name,introduce(name,'0 < '+proper[1]));
   }
-  if (key===pair) return make('第一项是普通整数，第二项只记录余数。想想两个不同的数对在哪一项上可能有相同的三倍。','Which coordinate might give equal triples for distinct inputs?');
-  if (key.startsWith('∃y,')) return make('保持第一项不变。第二项要不同，而且两者之差乘以 3 后应是 6 的倍数。','Keep the first coordinate. Choose a different second coordinate so three times the difference is divisible by six.');
+  const upper=upperBound.exec(key);
+  if(upper) {
+    const name=fresh('h'+upper[1]+'k');
+    return make('还要用到 '+upper[1]+' 严格小于 '+upper[2]+' 这个上界。','Use the strict upper bound on '+upper[1]+'.',
+      'intro '+name,introduce(name,upper[1]+' < '+upper[2]));
+  }
+  const variable=variableStep.exec(key)?.[1];
+  if(variable) return make('上下界之间有哪些自然数？对每个可能的步数分别验证。','Which natural numbers lie strictly between the bounds?',
+    'interval_cases '+variable,guide('interval_cases','interval_cases '+variable,
+      say('在「区间枚举」的「变量」框选 '+variable+'。这块积木需要两个严格不等式给出上下界。',
+        'Select '+variable+' under Variable in Enumerate interval. Both strict bounds are required.'),
+      say('点「区间枚举」。每种可能的取值会产生一个目标，按顺序逐个完成。','Click Enumerate interval and prove each resulting case in turn.')));
+  const step=concreteStep.exec(key)?.[1];
+  if(step) {
+    if(BigInt(step)*2n%6n===0n) return change('这一步已经回到零，所选的周期过大。','This earlier step also returns to zero. Your proposed order is too large.');
+    return check('计算 '+step+' × 2 除以 6 的余数。它能说明这个数对不等于零吗？','Compute the remainder of '+step+' × 2 modulo six. Is the pair nonzero?');
+  }
+  if(key===pair) return give('x','第一项按整数相加，第二项只记录余数。两个不同的数对，哪一项可能有相同的三倍？',
+    'One coordinate is an integer and the other a residue. Which allows different values with equal triples?');
+  if(key.startsWith('∃y,')) return give('y','保持第一项不变。第二项要不同，而且两者之差乘以 3 后应是 6 的倍数。',
+    'Keep the first coordinate. The difference of the second coordinates must be nonzero and become zero after tripling modulo six.');
   const pairs=/^(3•)?\((-?\d+),(\d+)\)(≠|=)(?:3•)?\((-?\d+),(\d+)\)(∧.*)?$/u.exec(key);
-  if (!pairs) return null;
+  if(!pairs) return null;
   const [,triple,a,b,,c,d,both]=pairs;
-  if (a===c && Number(b)%6===Number(d)%6 && !triple)
-    return make('两个数对表示同一个元素。回到选择第二个元素的步骤，将第二项加 2 后取模 6。','The two elements coincide. Change the second witness by adding 2 to its second coordinate modulo 6.');
-  if ((both || triple) && (a!==c || Number(b)%2!==Number(d)%2))
-    return make('这两个元素的三倍不同。回到第二个见证，保持第一项相同，让第二项相差 2。','These triples differ. Revisit the second witness and keep the first coordinate while changing the second by 2.');
-  if (both) return make('分别检查元素互不相同、三倍相等。','Check distinctness and equality of the triples separately.',split);
-  return triple ? make('逐项算三倍。第二项的差是 6 的倍数，所以余数相同。','Triple both pairs. The second coordinates differ by a multiple of 6.','decide')
-    : make('比较两个数对的第二项，验证它们不同。','Compare the second coordinates to verify distinctness.','decide');
+  if(a===c && Number(b)%6===Number(d)%6 && !triple) return change('两个数对表示同一个元素。要使元素不同，至少一个坐标必须不同。','The two pairs coincide. At least one coordinate must differ.');
+  if((both || triple) && (a!==c || Number(b)%2!==Number(d)%2)) return change('这两个元素的三倍不同。检查第一项是否相同，以及第二项之差的三倍能否被 6 整除。','The triples differ. Compare the first coordinates and triple the difference in the second ones.');
+  if(both) return split('要否定消去律，既要两个元素不同，又要它们的三倍相等。','A counterexample needs distinct elements with equal triples.');
+  return triple ? check('逐项算三倍。第二项的差是 6 的倍数时，余数相同。','Compute both triples, reducing the second coordinates modulo six.')
+    : check('比较两个数对的第二项，验证它们不同。','Compare the second coordinates to verify distinctness.');
 }

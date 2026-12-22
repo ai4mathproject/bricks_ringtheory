@@ -56,10 +56,10 @@ theorem belowModulus {k : Nat} (bound : k*2 ≤ 6) :
   exact Nat.not_le_of_gt hlt (Nat.le_of_dvd (Nat.mul_pos hj (by decide)) hd)
 
 theorem firstCoord (n : Nat) (h : n • ((1,0) : R) = (0,0)) : n = 0 := by
-  have eq := congrArg Prod.fst h
-  change (↑n : Int) * 1 = 0 at eq
-  rw [Int.mul_one] at eq
-  exact Int.ofNat_inj.mp eq
+  have h1 := congrArg Prod.fst h
+  change (↑n : Int) * 1 = 0 at h1
+  rw [Int.mul_one] at h1
+  exact Int.ofNat_inj.mp h1
 
 theorem positive {n : Nat} (h : 0 < n) : n ≠ 0 := Nat.ne_of_gt h`;
 
@@ -132,11 +132,12 @@ productLesson.fixtures.valid.push(
 );
 productLesson.fixtures.valid.push(proof.replace(firstPart,'intros').replace('intro j\nintro hj\nintro hjk','intros'));
 const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
+block('constructor').labels={zh:'拆分目标',en:'Split goal'};
 Object.assign(block('interval_cases'),{
   label:'区间枚举', labels:{zh:'区间枚举',en:'Enumerate interval'}, argumentKind:'interval', args:[],
 });
 Object.assign(block('decide'),{label:'核对计算',labels:{zh:'核对计算',en:'Check computation'}});
-productLesson.tacticSamples = {apply:'apply And.intro',have:'have hx := h x',rw:'rw [e] at h',simp:'simp at h'};
+productLesson.tacticSamples = {apply:'apply And.intro',have:'have h1 := h x',rw:'rw [e] at h',simp:'simp at h'};
 productLesson.conclusion = productLesson.courseText.zh.conclusion =
   '第一项在整数中相加，非零整数加任意正整数次都不会变成零。第二项按模 6 相加，(0,2) 的第二项依次为 2、4、0，所以周期是 3。第三问正好用到了这个现象：3 • x = 3 • y 等价于 3 • (x−y) = 0。不同的元素也能有相同的三倍，因此这里不能消去 3。';
 productLesson.courseText.en.conclusion =
@@ -164,8 +165,8 @@ productLesson.tacticNotes = {
     'Use contradiction once an impossible hypothesis is explicit. Substitute n = 0 in 0 < n to get 0 < 0 first.',
   ],
   have:[
-    '给新结论取名。可以直接拖入“依据”，也可以把“依据”和“值”接入“代入”。用 + 增加参数，用 − 移除参数。',
-    'Name a new fact. Insert a Fact directly or plug a Fact and a Value into Apply. Use + and − to change the number of inputs.',
+    '先取名，再从「依据」选一条已有条件。若条件含有「对任意」，会出现「代入」框。填好后点「建立中间结论」，原条件仍会保留。',
+    'Name the result and choose a fact. A universal statement opens input fields. Supply the arguments and click Establish a fact. The original fact is kept.',
   ],
   simp:[
     '选“目标”时，simp 化简当前要证的式子。选一条假设时，simp at 加上它的名字，只化简这一条，其他条件保持不变。',
