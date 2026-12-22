@@ -1,3 +1,6 @@
+import {enableIntros} from '../../runtime/intros.js';
+import {intervalCases} from '../../runtime/interval-cases.js';
+import {practice} from './intro-practice.js';
 import {tacticLabel} from '../../ui/tactic-labels.js';
 import {buildWorld} from '../world.js';
 import {useTactic} from '../../runtime/use.js';
@@ -6,7 +9,7 @@ import {induction} from './lesson.js';
 import {withTacticBricks} from './tactics.js';
 import {createWitnessEditor} from './witness-editor.js';
 import {replaceExamples} from './walkthrough.js';
-import {teach} from './intro-guide.js';
+import {teach,explainSimp} from './intro-guide.js';
 
 // A lesson may unlock one new tactic. Review levels keep the entire toolbox.
 // None of the proof strings supply a value to a witness field.
@@ -35,11 +38,12 @@ const lessons=[
     task:['已知 a = b 和 c = b。试着从 a 走到 b，再从 b 走到 c，证明 a + 1 = c + 1。','Given a = b and c = b, prove a + 1 = c + 1 by going through b.'],
     vars:'(a b c : Nat) (h1 : a = b) (h2 : c = b)',goal:'a + 1 = c + 1',proof:'rw [h1]\nrw [← h2]',others:['rw [h2]\nrw [← h1]','rw [h1]\nrw [h2]'],
   },{
-    unlock:'simp',title:['去掉多余的零','Remove zeros'],
-    concept:['化简','自然数加上 0，或在它前面加 0，结果都不变。','Simplification','Adding zero on either side leaves a natural number unchanged.'],
-    example:'例如 0 + (5 + 0) 可以先化成 0 + 5，再化成 5。',
-    task:['n 是任意自然数。证明 0 + (n + 0) = n。','For any natural number n, prove 0 + (n + 0) = n.'],
+    unlock:'simp',title:['自动去掉多余的零','Simplify automatically'],
+    concept:['自动化简','simp 是 Lean 中自动证明的基本工具。用 rw 时，你自己选等式和方向。用 simp 时，Lean 会在已注册的化简规则里自动寻找匹配项，从里向外反复改写。下面的箭头表示化简方向。','Automatic simplification','With rw you choose the equality and direction. With simp, Lean searches its registered simplification rules and repeatedly rewrites from the inside out.'],
+    example:'把定理标上 @[simp] 就能将它注册为默认化简规则。能用 rw 的等式不一定已注册。化简后若还剩目标，就接着证明。',
+    task:['证明 0 + (n + 0) = n。先找出括号里能化简的部分，再观察整个等式怎样变成真命题。','Prove 0 + (n + 0) = n. What changes inside the parentheses first? Observe how the equation becomes True.'],
     vars:'(n : Nat)',goal:'0 + (n + 0) = n',proof:'simp',
+    others:['rw [Nat.add_zero]\nrw [Nat.zero_add]','rw [Nat.add_zero]\nsimp'],
   },{
     title:['先整理已知条件','Simplify a hypothesis'],
     concept:['作用位置','目标是要证明的结论，假设是已经知道的条件。两处都能化简。','Destination','A goal is what remains to prove. A hypothesis is a known fact. Either can be simplified.'],
@@ -107,14 +111,20 @@ const lessons=[
     vars:'(f : Nat → Nat) (base : f 0 = 0) (step : ∀ k, f (k + 1) = f k + 1) (n : Nat)',
     goal:'f n = n',proof:'induction n with k ih\nrw [base]\nrw [step]\nrw [ih]',
   },
+  ...practice,
 ];
 
 const samples={rfl:'rfl',rw:'rw [h]',simp:'simp',intro:'intro n',apply:'apply h',
-  use:'use w',obtain:'obtain ⟨k, hk⟩ := h',induction:'induction n with k ih'};
+  use:'use w',obtain:'obtain ⟨k, hk⟩ := h',induction:'induction n with k ih',
+  exact:'exact h',assumption:'assumption',symm:'symm',intros:'intros',
+  have:'have h1 := h x',constructor:'constructor',contradiction:'contradiction',
+  decide:'decide',interval_cases:'interval_cases j',unfold:'unfold Even'};
 
 function block(op,spec) {
   const b={id:'itp-'+op,code:op};
-  if(op==='rfl'||op==='simp') return b;
+  if(op==='simp' && spec.expressions) b.simpExpressions=spec.expressions;
+  if(['rfl','simp','assumption','symm','intros','constructor','contradiction','decide'].includes(op)) return b;
+  if(op==='unfold') return {...b,code:'unfold Even'};
   b.code+=' {arg}';
   b.args=[];
   if(op==='intro') b.args=['n','h','h1','k','a','b'];
@@ -126,7 +136,8 @@ function block(op,spec) {
   }));
   if(op==='induction') {
     b.code='induction {arg} with k ih';
-    b.args=['n'];
+    b.args=[...(spec.vars||'').matchAll(/\(([a-z ]+) : Nat\)/gu)].flatMap(m=>m[1].split(' '));
+    if(!b.args.length) b.args=['n','j','a','b'];
   }
   return b;
 }
@@ -152,18 +163,28 @@ function buildIntro() {
     const title=spec.title.map(text=>spec.unlock?spec.unlock+' · '+text:text);
     const [base]=buildWorld({
       id:'ring-0',title:['0 · ITP introduction','0 · ITP introduction'],
-      description:['从自然数等式开始，用积木练习八种证明策略。','Learn eight proof tactics with natural numbers.'],
+      description:['从自然数等式开始，练习环论第一世界用到的所有积木。','Practise all World 1 tactics on small natural-number examples.'],
       lessons:[{number,title,intro:spec.task,hint:['',''],takeaway:[spec.concept[1],spec.concept[3]],
         binders:spec.vars||'',goal:spec.goal,steps:spec.proof.split('\n'),
-        prelude:[unlocked.includes('use')?useTactic:'',unlocked.includes('induction')?induction:'',spec.prelude].filter(Boolean).join('\n\n')}],
+        prelude:[unlocked.includes('use')?useTactic:'',unlocked.includes('induction')?induction:'',
+          unlocked.includes('interval_cases')?intervalCases:'',
+          unlocked.includes('unfold')?'def Even (n : Nat) : Prop := ∃ k : Nat, n = k + k':'',
+          spec.prelude].filter(Boolean).join('\n\n')}],
     });
     base.blocks=unlocked.map(op=>block(op,spec));
+    if(unlocked.includes('intros')) enableIntros(base);
     const level=withTacticBricks({...base,worldGraph,gameTitle:'Ring Theory',courseTitle:'Ring Theory',
       guidedPractice:true,teachTactics:true,simpleByDefault:true,createWitnessEditor:witnessEditor,
       brickBudget:25,initialGoals:[{target:spec.goal,context:base.context}]});
     // Give a syntax example for the new tactic. In particular, introduce
     // plain simp before showing the version that acts on a hypothesis.
     level.tacticSamples={...samples,simp:spec.unlock==='simp'?'simp':'simp at h'};
+    if(spec.unlock==='have') level.tacticSamples.have='have h1 := h 5';
+    if(spec.unlock==='exact') level.tacticSamples.exact='exact h1';
+    if(unlocked.includes('unfold')) level.tacticNotes.unfold=[
+      '把一个定义换成它的具体含义。展开 Even 后，能看见需要给出的自然数和要验证的等式。',
+      'Replace a definition by its meaning. Unfolding Even reveals a number to supply and an equation to check.',
+    ];
     level.fixtures.valid.push(...spec.others??[]);
     const rules=[];
     if(spec.rule) rules.push(spec.rule);
@@ -182,6 +203,7 @@ function buildIntro() {
       page.rewriteLabels=Object.fromEntries(page.priorTheorems.map(r=>[r.name,r.label]));
       page.ruleLabels=page.rewriteLabels;
     }
+    if(spec.unlock==='simp') explainSimp(level);
     const {priorTheorems,ruleLabels,rewriteLabels}=level.courseText.zh;
     Object.assign(level,{priorTheorems,ruleLabels,rewriteLabels});
     teach(level,number,spec);

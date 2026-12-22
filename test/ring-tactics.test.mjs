@@ -6,7 +6,7 @@ import {tacticLabel,tacticNames} from '../ui/tactic-labels.js';
 import {restoreDraft,blocksFromSource,serializeSteps} from '../ui/model.js';
 import {simpSpans,parseFocusedSimp} from '../ui/focused-simp.js';
 
-test('Ring Theory gives each tactic one bilingual name and one editor across its 35 lessons',()=>{
+test('Ring Theory gives each tactic one bilingual name and one editor across its 46 lessons',()=>{
   const expected={simp:'化简',use:'给出',rfl:'自反',decide:'核对计算',exact:'指定依据',unfold:'展开定义'};
   const seen=new Map();
   for (const level of allRingLevels) for(const b of level.blocks) {
@@ -29,7 +29,7 @@ test('Ring Theory gives each tactic one bilingual name and one editor across its
 
 test('all lessons that teach simp round-trip a goal, a student-named hypothesis and a chosen expression',()=>{
   const lessons=allRingLevels.filter(l=>l.blocks.some(b=>b.code.startsWith('simp')));
-  assert.deepEqual(lessons.map(l=>l.id),[...Array.from({length:11},(_,i)=>'ring-0-'+(i+5)),'ring-1-1','ring-1-2','ring-1-3']);
+  assert.deepEqual(lessons.map(l=>l.id),[...Array.from({length:22},(_,i)=>'ring-0-'+(i+5)),'ring-1-1','ring-1-2','ring-1-3']);
   for(const l of lessons) {
     const b=l.blocks.find(b=>b.argumentKind==='location');
     assert.equal(l.tacticSamples.simp,l.id==='ring-0-5'?'simp':'simp at h');

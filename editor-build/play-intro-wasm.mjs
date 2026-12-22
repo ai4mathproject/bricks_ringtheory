@@ -19,14 +19,26 @@ const routes=[
   ['obtain ⟨a, ha⟩ := h1','obtain ⟨b, hb⟩ := h2','use (a+b)','rw [← Nat.add_assoc]','rw [ha]','rw [hb]'],
   ['induction n with k ih','rfl','rw [nextAdd]','rw [ih]'],
   ['induction n with k ih','rw [base]','rw [step]','rw [ih]'],
+  ['exact h1'],
+  ['assumption'],
+  ['symm','exact h'],
+  ['intros','symm','assumption'],
+  ['have h1 := h 2','rw [h1]'],
+  ['constructor','exact h1','assumption'],
+  ['intros','rw [hz] at hp','contradiction'],
+  ['decide'],
+  ['intros','interval_cases j','decide','decide'],
+  ['unfold Even','use 2','rfl'],
+  ['conv at h in (0 + n) => simp','exact h'],
 ];
 
+const tactic=s=>s.startsWith('conv ')?'simp':s.split(' ')[0];
 for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},async t=>{
   const p=await playLevel(t,'0-'+(i+1));
-  const unlocked=new Set(routes.slice(0,i+1).flat().map(s=>s.split(' ')[0]));
+  const unlocked=new Set(routes.slice(0,i+1).flat().map(tactic));
   for(const op of unlocked) assert.ok(p.palette(op));
   for(const [j,command] of steps.entries()){
-    const op=command.split(' ')[0];
+    const op=tactic(command);
     const name=p.palette(op).querySelector('.piece-caption').textContent;
     const guide=p.guide();
     assert.ok(guide.includes('「'+name+'」'),command+' '+guide);
@@ -46,13 +58,41 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     }
     if(op==='rw' && command.includes('←')) assert.match(guide,/左箭头/);
     if(command==='simp at h') assert.match(guide,/作用于.*「h」/);
-    await p.play(command);
+    if(op==='have') assert.match(guide,/取名.*依据.*代入.*建立中间结论/);
+    if(op==='interval_cases') assert.match(guide,/变量.*j.*区间枚举/);
+    if(command.startsWith('conv ')) {
+      assert.match(guide,/证明状态.*0 \+ n.*作用于.*化简/);
+      await p.focusSimp('0 + n',command,'h');
+      assert.match(p.facts(),/h : n = 0 \+ m/);
+    } else await p.play(command);
+    if(op==='constructor') assert.deepEqual(p.labels(),['① m 的值','② n 的值']);
+    if(op==='interval_cases') assert.deepEqual(p.labels(),['取值 1','取值 2']);
+    if(op==='unfold') assert.match(p.target(),/^∃ k, 4 = k \+ k/u);
+    if(op==='have') assert.match(p.facts(),/h1 : f 2 = 2 \+ 1/u);
     if(op==='induction') assert.deepEqual(p.labels(),['① 起点','② 递推']);
     if(op==='induction' || command==='apply h2 at h1') assert.ok(p.target());
     if(command==='apply h2 at h1') assert.match(p.facts(),/h1 : b = 2/);
     if(command==='simp at h') assert.match(p.facts(),/h : n = m/);
     if(command==='obtain ⟨k, hk⟩ := h') assert.match(p.facts(),/hk : n = k \+ 1/);
-    if(i>=13 && j===1) assert.match(p.facts(),/ih : .* = k/);
+    if((i===13 || i===14) && j===1) assert.match(p.facts(),/ih : .* = k/);
   }
   p.done(steps.length);
+});
+
+test('ITP · 0-5 can be solved by replaying both arithmetic rewrites',async t=>{
+  const p=await playLevel(t,'0-5');
+  assert.match(p.guide(),/右边加零.*左边加零/);
+  await p.play('rw [Nat.add_zero]');
+  assert.equal(p.target(),'0 + n = n');
+  assert.match(p.guide(),/左边加零/);
+  await p.play('rw [Nat.zero_add]');
+  p.done(2);
+});
+
+test('ITP · a contradiction uses the learner’s variable and hypothesis names',async t=>{
+  const p=await playLevel(t,'0-22');
+  await p.sequence(['intro x','intro pos','intro zeroEq']);
+  assert.match(p.guide(),/zeroEq.*作用于.*pos/);
+  await p.sequence(['rw [zeroEq] at pos','contradiction']);
+  p.done(5);
 });

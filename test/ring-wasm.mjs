@@ -29,7 +29,7 @@ async function verifyField(level,block,target,prefix) {
   assert.ok(lean && mathematicalTypes[lean],level.id+' missing Lean type at '+target);
   assert.equal(expected,mathematicalTypes[lean],level.id+' '+field.caption+' at '+target);
 }
-assert.equal(ringLevels.length,35);
+assert.equal(ringLevels.length,46);
 let failed = 0;
 try {
   await checkIntervalCases(check);

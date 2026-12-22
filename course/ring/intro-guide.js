@@ -1,17 +1,19 @@
+import {practiceStep} from './intro-practice.js';
 import {bindings} from '../../ui/rewrite-scope.js';
 import {tacticLabel} from '../../ui/tactic-labels.js';
 import {witnessField} from '../../ui/witness-types.js';
 import {controls} from './walkthrough.js';
 
 // Read the live statement and local facts, not a prefix of the sample proof.
-function read(number,target,context) {
+function read(number,target,context,spec) {
   const facts=bindings(context);
   const key=target.replace(/\s+/gu,'');
   const find=type=>[...facts].find(([,value])=>value.replace(/\s+/gu,'')===type)?.[0];
   const step=(text,zh,en,command,label='当前目标')=>({text,zh,en,command,label});
   const invalid=()=>step('核对所选的数能否使等式成立。','比较等号两边的值。若不相等，回想一下刚才选的数。',
     'Check the proposed number against both sides of the equation.','undo');
-  if(!/[=≠∀∃]/u.test(key)) return null;
+  if(!/[=≠∀∃<≤]/u.test(key) && !['False','Even4'].includes(key)) return null;
+  if(number>15) return practiceStep(spec.practice??spec.unlock,{key,step,find,facts,invalid});
   switch(number) {
     case 1: return step('证明一个数等于它自己。','从左到右逐项比较等号两边，需要知道 n 的值吗？','Do you need to know n if both sides are identical?','rfl');
     case 2: return step('核对左边的和与右边的数。','先算出左边的和。两个式子算完后是否相同？','Evaluate the sum. Do the results match?','rfl');
@@ -20,7 +22,9 @@ function read(number,target,context) {
       if(key==='b+1=c+1') return step('证明 b 和 c 加 1 的结果相同。','h2 把 c 和 b 联系起来。试着从 b 走回 c。','Use the equality between c and b in reverse.','rw [← h2]');
       if(key==='a+1=b+1') return step('证明 a 和 b 加 1 的结果相同。','哪条已知等式把 a 和 b 联系起来？','Which fact connects a and b?','rw [h1]');
       return step('证明 a + 1 和 c + 1 相等。','a 和 c 都等于同一个数，先把 a 换成那个数。','Both equal the same number. Replace a first.','rw [h1]');
-    case 5: return step('证明加上两个零仍得到 n。','先看括号里，再看外面。加上零会改变原来的数吗？','What does each zero contribute to the sum?','simp');
+    case 5:
+      if(key==='0+n=n') return step('核对左边的 0 + n。','右边的零已经去掉了。还剩哪个零？','Which zero remains?','rw [Nat.zero_add]');
+      return step('证明加上两个零仍得到 n。','先看 n + 0，再看 0 加上这个结果。两次加法是否改变了 n？','Look at n + 0, then at zero plus that result. Does either addition change n?','simp');
     case 6:
       if(find('n=m')) return step('证明 n 和 m 各加 1 后相等。','现在有了 n = m，两边可以写成一样的式子。','Use the simplified equality to make both sides identical.','rw [h]');
       return step('证明 n + 1 = m + 1。','多余的零在条件 h 里。去掉它，n 和 m 有什么关系？','The zero is in h. What does h say without it?','simp at h');
@@ -83,11 +87,53 @@ function explanation(row) {
   if(name==='base') return '计数器的初始读数';
   if(name==='step') return '计数器每一步的变化规律';
   if(type==='Nat') return name.includes(' ')?'给定的自然数':'一个自然数';
-  if(type==='Nat → Nat') return '输入步数，输出计数器读数';
+  if(type==='Nat → Nat') return '输入和输出都是自然数的函数';
+  if(type.startsWith('∀')) return '对每个自然数都成立的规则';
+  if(type==='0 < 0') return '零不可能小于自己';
+  if(type.includes('<')) return '已知的严格不等式';
   if(type.startsWith('∃')) return '存在一个满足等式的自然数';
   if(type.includes('→')) return '从箭头左边的条件可以推出右边的结论';
   if(type.includes('=')) return '已知的等式';
   return '已知条件';
+}
+
+// These are the three rewrites in the game's Lean trace, in application
+// order. The first two are the arithmetic lemmas reported by simp?.
+const zeroRules=[
+  ['Nat.add_zero','∀ n : Nat, n + 0 = n','n + 0','n',
+    '右边加零','先看括号。一个自然数加上 0，仍是原来的数。',
+    'Add zero on the right','Start inside the parentheses. Adding zero leaves the number unchanged.'],
+  ['Nat.zero_add','∀ n : Nat, 0 + n = n','0 + n','n',
+    '左边加零','括号化简后，左边只剩 0 + n。把 0 加到 n 上，结果仍然是 n。',
+    'Add zero on the left','After the inner rewrite the left side is 0 + n, which simplifies to n.'],
+  ['eq_self','∀ n : Nat, (n = n) = True','n = n','True',
+    '自己等于自己','等号两边已经相同。这个等式化成真命题 True，证明自动完成。',
+    'Equality with itself','The two sides now agree. The equality simplifies to True and the proof closes.'],
+];
+export function explainSimp(level) {
+  for(const lang of ['zh','en']) {
+    const page=level.courseText[lang];
+    const zh=lang==='zh';
+    for(const [name,type,left,right,cn,why,en,reason] of zeroRules) {
+      const label=zh?cn:en;
+      const signature=name+' : '+type;
+      page.priorTheorems.push({name,label,signature,declaration:signature,
+        description:zh?why:reason,descriptionLang:lang,
+        given:left,conclusion:right,group:zh?'本关化简规则':'Simplification rules'});
+      page.ruleLabels[name]=page.rewriteLabels[name]=label;
+    }
+  }
+  level.tacticNotes.simp=[
+    'simp 自动查找适用的化简规则，按规则的方向反复改写。能把目标化成 True 时，证明就完成了。在「作用于」中选择目标或假设。',
+    'Lean applies matching simplification rules in their registered direction. If the goal reduces to True, the proof is complete.',
+  ];
+}
+function ruleReadings(zh) {
+  return zeroRules.map(([name,,left,right,cn,why,en,reason],i)=>({
+    id:name,label:(i+1)+' · '+(zh?cn:en)+' ('+name+')',
+    signature:(name==='eq_self'?'('+left+')':left)+'  →  '+right+(zh?'。':'. ')+(zh?why:reason),
+    description:zh?why:reason,
+  }));
 }
 
 export function teach(level,number,spec) {
@@ -96,11 +142,16 @@ export function teach(level,number,spec) {
   level.definitionsEn=[{...definition,label:enLabel,signature:enSignature,description:spec.task[1]}];
   level.guide={definitions:[definition],example:spec.example,explainBinding:explanation,
     describe(target,context='') {
-      const state=read(number,target,context.split('\n'));
+      const state=read(number,target,context.split('\n'),spec);
       return state && {text:state.text,label:state.label};
     }};
+  if(spec.unlock==='simp') {
+    level.guide.definitions.push(...ruleReadings(true));
+    level.definitionsEn.push(...ruleReadings(false));
+    level.definitionsEn[0].description='The @[simp] attribute registers default simplification rules. Other goals may still require more steps.';
+  }
   level.stepHelp=({target,context=[]},lang)=>{
-    const state=read(number,target,context);
+    const state=read(number,target,context,spec);
     if(!state) return null;
     const {say,guide,standard,click}=controls(level,lang);
     const {command}=state;
@@ -112,6 +163,9 @@ export function teach(level,number,spec) {
         say('在「策略」里找到「{simp}」积木，点「作用于」的下拉框，选「'+dest+'」。','In Tactics, set At on the {simp} block to “'+dest+'”.'),
         say('点一下「{simp}」积木。','Click {simp}. ')+(number===6?say('检查 h 是否变成 n = m，目标保持不变。','Check that h becomes n = m and the goal stays unchanged.'):say('看「证明状态」里是否还有目标。','Check whether any goals remain.')));
     }
+    if(number===5 && command==='simp') operation.steps.push(
+      say('想逐步观察时，也可以先用「{rw}」选「右边加零」，再用「{rw}」选「左边加零」，两次都作用于「目标」。',
+        'To see the arithmetic rewrites separately, use {rw} on Goal with Add zero on the right, then Add zero on the left.'));
     if(command==='use') {
       const block=level.blocks.find(b=>b.argumentKind==='witness');
       const {caption}=witnessField(target,block,say);
@@ -129,6 +183,31 @@ export function teach(level,number,spec) {
     if(command==='induction') operation=guide('induction',null,
       say('在「策略」里找到「{induction}」积木，选择 n，再点「{induction}」。','In Tactics, select n beside {induction}, then click the block.'),
       say('看「目标」下拉框。先证起点，再证递推。第二个目标中会出现假设 ih。','Check the two goals. Prove the base first, then use ih in the step case.'));
+    if(command==='symm') operation=click('symm',say('看「现在要证」，等号两边交换了位置。上方的条件没有改变。',
+      'The goal has exchanged sides. The hypotheses are unchanged.'));
+    if(command==='decide') operation=click('decide',say('不用填写参数。它会核对当前这一项，如果还有目标，再检查下一项。',
+      'No input is needed. Check the next case if one remains.'));
+    if(command.startsWith('have ')) {
+      const name=command.split(' ')[1];
+      operation=guide('have',null,
+        say('在「策略」里找到「{have}」积木，在下方的「取名」框填新名字，例如 '+name+'。','Under {have}, enter a new name such as '+name+'.'),
+        say('点「依据」的选择框，在浮窗中选 h。触屏上再点「选用」。','Open Fact and select h. On touchscreens, tap Choose.'),
+        say('在新出现的「代入」框填 2，再点上方的「{have}」积木。「证明状态」里会多出一条关于 f 2 的等式。',
+          'Enter 2 in Input and click {have}. Look for a new equality about f 2.'));
+    }
+    if(command.startsWith('interval_cases ')) {
+      const name=command.split(' ')[1];
+      operation=guide('interval_cases',command,
+        say('在「策略」里找到「{interval_cases}」积木。在「变量」下拉框里选 '+name+'。','In Tactics, choose '+name+' under Variable on the {interval_cases} block.'),
+        say('点一下「{interval_cases}」。看「目标」下拉框里有几个取值，先核对第一项，再核对下一项。',
+          'Click {interval_cases}. Check the cases in the goal list one at a time.'));
+    }
+    if(command==='unfold Even') operation=click('unfold',say('看「现在要证」，Even 4 会变成以 ∃ 开头的目标。接下来由你选一个自然数。',
+      'Even 4 becomes an existence claim. Next choose a natural number.'));
+    if(command.startsWith('conv ')) operation=guide('simp',command,
+      say('在「证明状态」找到 h 这一行，点左边带下划线的「0 + n」。','In the proof state, select the underlined 0 + n on the left of h.'),
+      say('在「策略」里找到「{simp}」。确认「作用于」显示「h · 0 + n」，再点「{simp}」积木。','Under {simp}, check that At reads “h · 0 + n”, then click {simp}.'),
+      say('检查 h 是否变成 n = 0 + m，右边的式子应该保留。','Check that the right side of h has not changed.'));
     if(command==='undo') operation={op:'undo'};
     return {reason:lang==='zh'?state.zh:state.en,operation};
   };

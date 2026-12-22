@@ -19,13 +19,13 @@ test('ITP opens at 0-1 and archives old exercises without changing exam saves',t
   assert.equal(root.querySelector('.identity strong').textContent,'Ring Theory');
   assert.equal(root.querySelector('[data-game]'),null);
   assert.equal(root.querySelector('[data-world-select]').options.length,6);
-  assert.equal(root.querySelector('[data-level]').options.length,15);
+  assert.equal(root.querySelector('[data-level]').options.length,26);
   const stored=JSON.parse(localStorage.getItem(key));
   assert.equal(stored.current,'ring-0-1');
   assert.equal(stored.drafts['ring-0-1']?.passed,undefined);
   assert.deepEqual(stored.drafts['ring-archive-itp-v1']['ring-0-3'],old);
   assert.equal(stored.drafts['ring-archive-itp-v1']['ring-0-1'].passed,true);
-  assert.match(root.querySelector('[data-count]').textContent,/0\/35/u);
+  assert.match(root.querySelector('[data-count]').textContent,/0\/46/u);
   assert.match(root.querySelector('[data-world-select]').textContent,/ITP introduction/);
   assert.equal(localStorage.getItem('lean4game.natural-number-bricks.v1'),'{"current":"ring-1-1"}');
 });
@@ -206,4 +206,15 @@ test('new players see rfl, can skip to the ring questions, and can return to the
   assert.equal($('[data-title]').textContent,'直积环中的加法周期');
   visit('[data-world-select]',0);
   assert.equal($('[data-title]').textContent,levels[14].title);
+});
+
+test('0-5 shows all three simp rules with their meanings and no automatic operation hint',t=>{
+  const root=setup(t,'?level=ring-0-5&lang=zh&mode=blocks');
+  mountGame(root,{levels,siteId:site.id,appliesCourseHint});
+  const concepts=root.querySelector('[data-concepts]').textContent;
+  assert.match(concepts,/自动证明.*注册.*从里向外.*Nat.add_zero.*n \+ 0.*Nat.zero_add.*0 \+ n.*eq_self.*True.*@\[simp\]/u);
+  for(const rule of ['Nat.add_zero','Nat.zero_add','eq_self']) {
+    assert.ok(root.querySelector('[data-inventory-item="'+rule+'"]'),rule);
+  }
+  assert.equal(root.querySelector('.operation-guide,.hint-card'),null);
 });

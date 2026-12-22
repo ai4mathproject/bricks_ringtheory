@@ -124,6 +124,8 @@ export async function playLevel(t,number) {
         assert.equal(slots[index].value,'','witness or coordinate was pre-filled');
         set(slots[index],value);
       }
+    } else if(op==='interval_cases') {
+      set(field('.interval-variable'),arg);
     } else if(op==='simp' && field('.simp-location')) {
       set(entry.querySelector('.simp-location'),arg ? arg.slice(3) : '⊢');
     } else if(op==='use') {
@@ -158,12 +160,12 @@ export async function playLevel(t,number) {
     if(level.isLegacyHint) guide();
     const span=[...root.querySelectorAll('.simp-subterm')].find(b=>b.textContent===expression && b.dataset.simpCommand===command);
     assert.ok(span,'missing clickable expression '+expression);
-    const previous=draft().source;
+    const previous=draft()?.source;
     const panel=palette('simp');
     span.click();
     assert.equal(span.getAttribute('aria-pressed'),'true');
     assert.equal(panel.querySelector('.simp-location').value,command);
-    assert.equal(draft().source,previous);
+    assert.equal(draft()?.source,previous);
     span.click();
     assert.equal(span.getAttribute('aria-pressed'),'false');
     span.click();
