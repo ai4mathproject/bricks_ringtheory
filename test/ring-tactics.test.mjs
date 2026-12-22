@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {allRingLevels} from '../course/ring/index.js';
+import {tacticLabel,recoverSimpSteps} from '../course/ring/tactics.js';
+import {restoreDraft,blocksFromSource,serializeSteps} from '../ui/model.js';
+import {simpSpans,parseFocusedSimp} from '../ui/focused-simp.js';
+
+test('Ring Theory gives each tactic one bilingual name and one editor across its 25 lessons',()=>{
+  const expected={simp:'化简',use:'给出',rfl:'自反',decide:'核对计算',exact:'指定依据',unfold:'展开定义'};
+  const seen=new Map();
+  for (const level of allRingLevels) for(const b of level.blocks) {
+    const op=b.code.split(' ')[0];
+    assert.equal(b.label,tacticLabel(op));
+    for(const lang of ['zh','en']) assert.equal(b.labels[lang],tacticLabel(op,lang));
+    if(seen.has(op)) assert.deepEqual(b.labels,seen.get(op));
+    seen.set(op,b.labels);
+    if(op==='simp') assert.equal(b.argumentKind,'location');
+    if(op==='rw') assert.equal(b.selectLocation,true);
+    if(op==='apply') assert.equal(b.applyAt,true);
+    if(op==='exact') assert.equal(b.liveFacts,true);
+    if(op==='have') assert.equal(b.argumentKind,'have');
+    if(op==='intro') assert.equal(b.argumentKind,'name');
+    if(op==='use') assert.equal(b.argumentKind,'witness');
+  }
+  for(const [op,caption] of Object.entries(expected)) assert.equal(seen.get(op).zh,caption);
+});
+
+test('all lessons that teach simp round-trip a goal, a student-named hypothesis and a chosen expression',()=>{
+  const lessons=allRingLevels.filter(l=>l.blocks.some(b=>b.code.startsWith('simp')));
+  assert.deepEqual(lessons.map(l=>l.id),['ring-1-1','ring-1-2','ring-1-3']);
+  for(const l of lessons) {
+    const b=l.blocks.find(b=>b.argumentKind==='location');
+    assert.equal(l.tacticSamples.simp,'simp at h');
+    assert.match(l.tacticNotes.simp[0],/作用于.*目标.*假设/);
+    const expression=b.simpExpressions[0];
+    const [choice]=simpSpans(b,expression,'结果');
+    assert.equal(parseFocusedSimp(b,choice.command).location,'结果');
+    const source=['simp','simp at 结果',choice.command].join('\n');
+    const steps=blocksFromSource(source,l.blocks);
+    assert.ok(steps.every(step=>step.kind==='brick' && step.id===b.id));
+    assert.equal(serializeSteps(steps),source);
+    assert.equal(parseFocusedSimp(b,'conv at h in (other) => simp'),null);
+  }
+});
+
+test('old 1-2 free-code saves regain the simp picker without touching other steps or the proof text',()=>{
+  const id='ring-1-2';
+  const source='intros\nhave h1 := coordSub a b c d\nsimp at h1';
+  const old={source,steps:[{kind:'code',text:source}],passed:false};
+  const saved={drafts:{[id]:old,'ring-1-1':old},current:id};
+  const upgraded=recoverSimpSteps(saved,allRingLevels);
+  assert.equal(upgraded.drafts['ring-1-1'],old);
+  assert.equal(old.steps[0].kind,'code');
+  const draft=restoreDraft(upgraded.drafts[id],allRingLevels.find(l=>l.id===id));
+  assert.equal(draft.source,source);
+  assert.ok(draft.steps.every(step=>step.kind==='brick'));
+  assert.equal(draft.steps.at(-1).argument,'h1');
+  assert.equal(recoverSimpSteps(upgraded,allRingLevels),upgraded);
+  const comment='-- preserve this\n'+source;
+  const noted={drafts:{[id]:{source:comment,steps:[{kind:'code',text:comment}]}}};
+  assert.equal(recoverSimpSteps(noted,allRingLevels),noted);
+});

@@ -1,3 +1,4 @@
+import {recoverSimpSteps} from './course/ring/tactics.js';
 import {levels,visibleURL} from './course/levels.js';
 import { check, dispose } from './runtime/lean.mjs';
 import { prepareRuntime } from './runtime/preparation.mjs';
@@ -16,10 +17,17 @@ const language = preferredLanguage(location.search, storage, navigator.languages
 configureUI(language);
 const siteId = document.querySelector('meta[name="lean4bricks-game"]')?.content;
 const stateKey = 'lean4bricks.' + siteId + '.v1';
-let initialLevel = new URLSearchParams(location.search).get('level');
-if (!initialLevel) {
-  try { initialLevel = JSON.parse(storage?.getItem(stateKey) || '{}').current; } catch { /* Fresh session. */ }
+let saved=history.state?.brickLanguageDrafts;
+if(!saved) {
+  try { saved=JSON.parse(storage?.getItem(stateKey) || '{}'); } catch { /* Fresh session. */ }
 }
+const upgraded=recoverSimpSteps(saved,levels);
+if(upgraded!==saved) {
+  // Use the same in-memory handoff as a language change. The normal save
+  // path clears it once the game has successfully stored the restored draft.
+  history.replaceState({...history.state,brickLanguageDrafts:upgraded},'');
+}
+const initialLevel=new URLSearchParams(location.search).get('level') || saved?.current;
 const runtime = prepareRuntime(check, dispose);
 runtime.warm(levels.find(level => level.id === initialLevel) || levels[0]);
 const app = document.getElementById('app');

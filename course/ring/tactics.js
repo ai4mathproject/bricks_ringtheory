@@ -1,3 +1,4 @@
+import {blocksFromSource,serializeSteps} from '../../ui/model.js';
 import {enableApplyAt} from '../../runtime/apply-at.js';
 
 // One caption and editor per tactic throughout Ring Theory. Individual
@@ -16,8 +17,8 @@ const titles={
 };
 
 export function tacticLabel(op,language='zh') {
+  if(!Object.hasOwn(titles,op)) throw new Error('Unknown Ring Theory tactic: '+op);
   const labels=titles[op];
-  if(!labels) throw new Error('Unknown Ring Theory tactic: '+op);
   return labels[language==='zh'?0:1];
 }
 
@@ -54,4 +55,24 @@ export function withTacticBricks(level) {
     ]};
   }
   return level;
+}
+
+// Before 1-2 had a location picker, a single simp-at could cause a whole
+// draft to be stored as code. Upgrade only losslessly recognized groups.
+export function recoverSimpSteps(saved,levels) {
+  const id='ring-1-2';
+  const draft=saved?.drafts?.[id];
+  if(!Array.isArray(draft?.steps) || !draft.steps.some(s=>s?.kind==='code')) return saved;
+  const level=levels.find(l=>l.id===id);
+  if(!level) return saved;
+  let changed=false;
+  const steps=draft.steps.flatMap(step=>{
+    if(step?.kind!=='code' || typeof step.text!=='string' || !/^simp at /mu.test(step.text)) return [step];
+    const parsed=blocksFromSource(step.text,level.blocks);
+    if(!parsed.length || parsed.some(s=>s.kind!=='brick')) return [step];
+    changed=true;
+    return parsed;
+  });
+  if(!changed || steps.some(s=>!s) || serializeSteps(steps)!==draft.source) return saved;
+  return {...saved,drafts:{...saved.drafts,[id]:{...draft,steps}}};
 }

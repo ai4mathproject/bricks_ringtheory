@@ -134,7 +134,7 @@ productLesson.fixtures.valid.push(
 );
 productLesson.fixtures.valid.push(proof.replace(firstPart,'intros').replace('intro j\nintro hj\nintro hjk','intros'));
 const block = op => productLesson.blocks.find(b=>b.code.split(' ')[0]===op);
-productLesson.tacticSamples = {apply:'apply And.intro',have:'have h1 := h x',rw:'rw [e] at h',simp:'simp at h'};
+productLesson.tacticSamples = {...productLesson.tacticSamples,apply:'apply And.intro',have:'have h1 := h x',rw:'rw [e] at h'};
 productLesson.conclusion = productLesson.courseText.zh.conclusion =
   '第一项在整数中相加，非零整数加任意正整数次都不会变成零。第二项按模 6 相加，(0,2) 的第二项依次为 2、4、0，所以周期是 3。第三问正好用到了这个现象：3 • x = 3 • y 等价于 3 • (x−y) = 0。不同的元素也能有相同的三倍，因此这里不能消去 3。';
 productLesson.courseText.en.conclusion =
@@ -142,6 +142,7 @@ productLesson.courseText.en.conclusion =
 // These terms become selectable only after they occur in the live state.
 block('simp').simpExpressions=['n • (1, 0) = (0, 0)'];
 productLesson.tacticNotes = {
+  ...productLesson.tacticNotes,
   interval_cases:[
     '选择已有严格上下界的自然数变量。若有 a < j 和 j < b，interval_cases j 会为区间内每个自然数各生成一个目标。每种情形都要单独证明。',
     'Select a natural number with strict bounds. Given a < j and j < b, interval_cases j creates one goal for each possible value. Prove each case separately.',

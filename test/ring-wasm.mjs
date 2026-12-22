@@ -211,7 +211,10 @@ try {
               assert.equal(hints.length,1);
               assert.ok(hints[0].operation?.steps?.length,'missing operation at '+i);
               const tactic=hints[0].operation.op;
-              assert.ok(level.blocks.some(b=>b.code.split(' ')[0]===tactic),tactic);
+              const caption=level.blocks.find(b=>b.code.split(' ')[0]===tactic)?.labels?.[language];
+              const instructions=hints[0].operation.steps.join(' ');
+              assert.ok(caption && instructions.includes(caption),level.id+' '+language+' missing '+caption+' at '+i+': '+instructions);
+              assert.doesNotMatch(instructions,/\{[a-z_]+\}/u);
               if(action.argumentKind!=='witness') continue;
             }
             if(action.argumentKind==='witness') {
