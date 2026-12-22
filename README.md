@@ -2,7 +2,7 @@
 
 [进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
 
-游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题的存档单独保留。
+游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题和更换前的 0-7 存档单独保留。
 
 ## World 0 · ITP introduction
 
@@ -13,7 +13,7 @@
 | 0-1 至 0-2 | `rfl` | 比较相同的式子，核对 2 + 2 = 4 |
 | 0-3 至 0-4 | `rw` | 按等式正向和反向替换 |
 | 0-5 至 0-6 | `simp` | 分别化简目标和假设 |
-| 0-7 | `intro` | 任取一个数，再假设一条等式 |
+| [0-7](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-7&lang=zh&mode=blocks) | `intro` | 先任取 b，再假设 n + a = n + b，证明加法左消去律 |
 | 0-8 至 0-9 | `apply` | 从目标倒推，或从已知条件往前推 |
 | 0-10 至 0-11 | `use` | 自己给出自然数并验证 |
 | 0-12 至 0-13 | `obtain` | 从存在性条件中取出数和等式，合并两段增量 |
