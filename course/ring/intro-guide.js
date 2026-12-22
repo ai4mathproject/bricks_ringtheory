@@ -83,14 +83,19 @@ function read(number,target,context,spec) {
         'Keep the equality of the two sums available as you work on the conclusion.','undo');
     }
     case 12:
-      if(key.startsWith('∃')) return step('找一个自然数，加 1 后是 4。','在数轴上，哪个数往右走一步到 4？','Which number lies one step before 4?','use');
-      if(/^\d+\+1=4$/u.test(key) && key!=='3+1=4') return invalid();
-      return step('验证你给出的自然数满足等式。','算出左边，再比较两个结果。','Evaluate the left side and compare.','rfl');
-    case 13:
-      if(key.startsWith('∀')) return step('对任意 n，证明存在满足条件的 k。','先考虑一个任意的自然数，再选加数。','Take an arbitrary natural number before choosing the addend.','intro n');
-      if(key.startsWith('∃')) return step('选一个加数，使原来的数不变。','哪一个自然数加到任何数上，都不会改变它？','Which addend leaves every number unchanged?','use');
-      if(/\+[1-9]\d*=/u.test(key)) return invalid();
-      return step('验证加法结果没有变化。','右边的加数是零时，和等于原来的数。','Compare the sum with the original number.','rfl');
+      if(key.startsWith('∃')) return step('找出每组的颗数。','把六颗棋子一对一对地分到两边。每边会有几颗？','How many counters would go into each of the two equal groups?','use');
+      if(/^2\*\d+=6$/u.test(key) && key!=='2*3=6') return invalid();
+      return step('核对两组加起来是否有六颗。','算出左边的乘积，再与总数比较。','Evaluate the product and compare it with the total.','rfl');
+    case 13: {
+      if(key.startsWith('∀')) return step('对任意起始颗数，证明都能重新平分。','先让每组原来的颗数任意给定。','Start with an arbitrary initial group size.','intro n');
+      const n=[...facts].find(([,type])=>type==='Nat')?.[0] ?? 'n';
+      if(key.startsWith('∃')) return step('用 '+n+' 表示新的每组颗数。','新来的两颗要平分。每一组比原来多了几颗？',
+        'How many of the two new counters does each group receive?','use');
+      if(/^2\*\d+=/u.test(key) || key.startsWith('2*'+n+'=')) return step('检查这个选择能否适用于任意起始颗数。',
+        '试着改变起始颗数。新的每组颗数会随之发生怎样的变化？','Vary the initial group size. How should your choice change?','undo');
+      return step('核对两组的新总数。','乘法按第二个因子递推。第二个因子增加 1 时，乘积就增加第一个因子。',
+        'Multiplication recurses on the second factor. Increasing it by one adds the first factor to the product.','rfl');
+    }
     case 14:
       if(facts.has('h')) return step('证明 n 不等于零。','条件 h 保证存在一个自然数，知道它与 n 的关系就够了。','Use the number and the equality supplied by h.','obtain h');
       if(key==='n≠0') {
@@ -108,13 +113,15 @@ function read(number,target,context,spec) {
       return invalid();
     case 16:
     case 17: {
-      const count=number===17;
-      if(facts.has('n')) return step(count?'证明走 n 步后的读数是 n。':'证明对每个自然数 n 都有 0 + n = n。',
-        '从 0 开始。如果结论对某一步成立，能否推出它对下一步也成立？','Start at zero and consider how the claim passes to the next number.','induction');
-      if(!facts.has('ih')) return step(count?'核对第 0 步的读数。':'证明 0 + 0 = 0。',count?'初始读数已经给出。':'这是一个具体的加法等式。',
-        count?'Use the given initial value.':'Evaluate both sides.',count?'rw [base]':'rfl','① 起点');
-      if(key.startsWith('f(k+1)')||key.startsWith('0+(k+1)')) return step('假设第 k 步成立，证明第 k + 1 步也成立。',
-        '先用递推关系，把下一步写成上一步的结果加 1。','Write the next value as the previous one plus one.',count?'rw [step]':'rw [nextAdd]','② 递推');
+      const pair=number===17;
+      if(facts.has('n')) return step(pair?'证明任意一步的两个读数相等。':'证明走 n 步后的读数是 n。',
+        '从起点开始。若第 k 步的结论成立，下一步会怎样？','Start at zero. If the claim holds at k, what happens at the next step?','induction');
+      if(!facts.has('ih')) return step(pair?'核对两个计数器的起点。':'核对第 0 步的读数。',
+        '哪条条件给出了初始读数？','Which fact gives the initial reading?','exact base','① 起点');
+      if(key.includes('f(k+1)')) return step('证明第 k + 1 步的结论。','怎样用第 k 步的读数来表示 f (k + 1)？',
+        'How is f (k + 1) related to f k?',pair?'rw [left]':'rw [step]','② 递推');
+      if(key.includes('g(k+1)')) return step('把两个读数都写成与第 k 步有关的式子。','第二个计数器从上一步到这一步增加了多少？',
+        'How much does the second counter increase in one step?','rw [right]','② 递推');
       return step('利用第 k 步的结论核对等式。','归纳假设 ih 正好给出了上一步的结果。','The induction hypothesis gives the preceding value.','rw [ih]','② 递推');
     }
     default: return null;
@@ -129,10 +136,11 @@ function explanation(row) {
   if(type==='P → Q') return '如果 P 成立，那么 Q 成立';
   if(type==='Q → R') return '如果 Q 成立，那么 R 成立';
   if(name==='ih') return '归纳假设，即第 k 步的结论';
-  if(name==='base') return '计数器的初始读数';
+  if(name==='base') return type==='f 0 = g 0'?'两个计数器的初始读数相同':'计数器的初始读数';
+  if(name==='left' || name==='right') return (name==='left'?'第一个':'第二个')+'计数器每步增加 2';
   if(name==='step') return '计数器每一步的变化规律';
   if(type==='Nat') return name.includes(' ')?'给定的自然数':'一个自然数';
-  if(type==='Nat → Nat') return '输入和输出都是自然数的函数';
+  if(type==='Nat → Nat') return name==='f g'?'两个计数器各自的读数函数':'输入和输出都是自然数的函数';
   if(type.startsWith('∀')) return '对每个自然数都成立的规则';
   if(type==='0 < 0') return '零不可能小于自己';
   if(type.includes('<')) return '已知的严格不等式';

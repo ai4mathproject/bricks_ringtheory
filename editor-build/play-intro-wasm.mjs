@@ -16,11 +16,11 @@ const routes=[
   ['apply h2','apply h1','exact hp'],
   ['intro hp','apply h1 at hp','apply h2 at hp','assumption'],
   ['use 3','rfl'],
-  ['intro n','use 0','rfl'],
+  ['intro n','use (n+1)','rfl'],
   ['obtain ⟨k, hk⟩ := h','rw [hk]','simp'],
   ['obtain ⟨a, ha⟩ := h1','obtain ⟨b, hb⟩ := h2','use (a+b)','rw [← Nat.add_assoc]','rw [ha]','rw [hb]'],
-  ['induction n with k ih','rfl','rw [nextAdd]','rw [ih]'],
-  ['induction n with k ih','rw [base]','rw [step]','rw [ih]'],
+  ['induction n with k ih','exact base','rw [step]','rw [ih]'],
+  ['induction n with k ih','exact base','rw [left]','rw [right]','rw [ih]'],
   ['symm','exact h'],
   ['intros','symm','assumption'],
   ['have h1 := h 2','rw [h1]'],
@@ -67,6 +67,11 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.match(p.guide(),/撤销/);
       await p.undo();
     }
+    if(i===12 && j===1) {
+      await p.play('use 3');
+      assert.match(p.guide(),/撤销/);
+      await p.undo();
+    }
     if(op==='obtain') {
       assert.match(guide,/证明状态.*等式/);
       const option=[...p.palette('obtain').querySelector('select.argument').options].find(o=>o.value===command.slice(7));
@@ -102,7 +107,8 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     }
     if(command==='simp at h') assert.match(p.facts(),/h : n = m/);
     if(command==='obtain ⟨k, hk⟩ := h') assert.match(p.facts(),/hk : n = k \+ 1/);
-    if((i===15 || i===16) && j===1) assert.match(p.facts(),/ih : .* = k/);
+    if(i===15 && j===1) assert.match(p.facts(),/ih : f k = k/);
+    if(i===16 && j===1) assert.match(p.facts(),/ih : f k = g k/);
   }
   p.done(steps.length);
 });
