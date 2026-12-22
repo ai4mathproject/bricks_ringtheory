@@ -8,7 +8,12 @@ test('1-2 · compute the coordinates and correct the sign of i squared',{timeout
   assert.equal(p.target(),'subring ℤ[ⅈ]');
   await p.play('apply subringTest');
   assert.deepEqual(p.labels(),['零元','单位元','差的坐标','积的坐标']);
-  await p.sequence(['unfold Gaussian','use 0','use 0']);
+  await p.play('unfold Gaussian');
+  assert.equal(p.palette('use').querySelector('.witness-fields label span').textContent,'两个整数');
+  await p.play('use 0');
+  assert.equal(p.palette('use').querySelector('.witness-fields label span').textContent,'整数 s');
+  assert.match(p.guide(),/整数 s.*只填.*虚部/);
+  await p.play('use 0');
   assert.equal(p.target(),'(0, 0) = (0, 0)');
   await p.sequence(['decide','use 1','use 0','decide']);
   const coords=['intros'];
@@ -184,9 +189,9 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
   assert.deepEqual(p.labels(),['① 子环','② 逆元','③ 分式域的像']);
   await p.play('apply subringSubMul');
   assert.deepEqual(p.labels(),['① 单位元','① 差','① 积','② 逆元','③ 分式域的像']);
-  assert.match(p.guide(),/给出.*分子 m.*整数分子/);
+  assert.match(p.guide(),/给出.*整数 m.*整数分子/);
   await p.play('use 2');
-  assert.match(p.guide(),/指数 k.*整个分母/);
+  assert.match(p.guide(),/自然数 k.*整个分母/);
   await p.play('use 1');
   assert.match(p.guide(),/改写.*分数等于 1 的判据.*作用于.*目标/);
   await p.sequence(['rw [oneD]','decide','intros']);
@@ -209,7 +214,7 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
   assert.match(p.guide(),/全部引入.*通过包含所有整数证明覆盖/);
   await p.play('intros');
   assert.match(p.facts(),/hb : Z b ≠ 0/);
-  for(const [caption,step] of [['x 分子 m','use a'],['x 指数 k','use 0'],['y 分子 n','use b'],['y 指数 l','use 0']]) {
+  for(const [caption,step] of [['整数 m','use a'],['自然数 k','use 0'],['整数 n','use b'],['自然数 l','use 0']]) {
     assert.ok(p.guide().includes('「'+caption+'」'),caption);
     assert.equal(p.palette('use').querySelector('.witness-fields label span').textContent,caption);
     await p.play(step);

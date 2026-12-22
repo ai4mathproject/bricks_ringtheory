@@ -84,6 +84,7 @@ rw [integer]
 constructor
 exact hb
 rfl`,dyadicDefinitions,{
+  witnessType:({target})=>dyadicField(target)?.type,
   intro:['m','k','a','b','hb'],apply:['And.intro','zeroMem','viaIntegers','sumD','negD'],exact:['zeroD'],assumption:[''],have:['fact := hb'],symm:[''],rw:['diff','prodD','oneD'],
 });
 dyadic.theoremHeader+=`
@@ -200,12 +201,12 @@ function walkthrough(state,goal,facts,{say,guide,standard,click,label}) {
       say('在「策略」里找到「{use}」积木。确认输入框旁写的是「'+field.caption+'」。',
         'In Tactics, find {use}. Check that the field is labelled “'+field.caption+'”.'),
       field.numerator?
-        say('只填你算出的整数分子或分子表达式，不用写分数线。再点一下「{use}」积木。','Enter just the integer numerator or its expression, without a fraction bar. Then click {use}.'):
-        say('只填 2 上面的指数，可以是非负整数或式子。不要把整个分母填进去。填好点「{use}」积木。','Enter only the exponent of 2, as a natural number or expression. Leave out the base and click {use}.'),
+        say('只填'+(field.part?field.part+' 的':'')+'整数分子或分子表达式，不用写分数线。再点一下「{use}」积木。','Enter just the integer numerator or its expression, without a fraction bar. Then click {use}.'):
+        say('只填'+(field.part?field.part+' 分母中':'')+' 2 的指数，可以是自然数或式子。不要把整个分母填进去。填好点「{use}」积木。','Enter only the exponent of 2, as a natural number or expression. Leave out the base and click {use}.'),
       field.numerator?
-        say('下一步仍用「{use}」，但输入框会换成指数。','The next {use} field asks for the exponent.'):
+        say('下一步仍用「{use}」，在自然数框里填分母的指数。','Next supply the denominator exponent as a natural number.'):
         field.part==='x'?
-          say('x 已经填完。接下来的输入框会改为 y 的分子。','This finishes x. Next supply the numerator of y.'):
+          say('x 已经填完。接下来在整数框里填 y 的分子。','This finishes x. Next supply the numerator of y.'):
           say('看「证明状态」里刚写出的分数，核对分子和指数。','Check the proposed fraction in the proof state.'));
     if(state.label===zero && field.numerator)
       next.steps.push(say('也可以直接在「{apply}」里选「零属于 S」，把「作用于」设为「目标」，点「{apply}」积木。','Alternatively, choose zeroMem in {apply}, set At to Goal and click the block.'));

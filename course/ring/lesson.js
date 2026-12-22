@@ -27,7 +27,7 @@ const logic = [
 
 export function lesson(id, title, english, intro, en, hint, hintEn, variables, book, goal, proof, prelude='', options={}) {
   const [world, number] = id.split('-').map(Number);
-  const {definesUse=false,...paletteOptions}=options;
+  const {definesUse=false,witnessType,...paletteOptions}=options;
   const [zhWorld,enWorld,...description] = chapters[world];
   const rules = book.trim().split('\n').filter(Boolean).map(line => {
     const [declaration, description] = line.trim().split(' # ');
@@ -56,6 +56,7 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
     if (op==='use') {
       // A witness is always entered by the player. Never seed a menu or a
       // hint from the solution. Keep the input format specific to the lesson.
+      block.witnessType=witnessType;
       if(!definesUse) level.prelude = useTactic+'\n\n'+level.prelude;
       if (id==='1-1') Object.assign(block,{id:'ring-product-witness',pairInput:true});
       if (id==='1-2') Object.assign(block,{id:'ring-gaussian-coordinate',coordinate:true});

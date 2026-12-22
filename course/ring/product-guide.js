@@ -1,3 +1,5 @@
+import {witnessField} from '../../ui/witness-types.js';
+import {productType} from './witness-editor.js';
 import {instruction} from './walkthrough.js';
 export const productDefinitions = [
   ['R','直积环 R','R = ℤ × (ℤ/6ℤ)。元素是数对 (a,b)，第一项是整数，第二项用 0 到 5 表示。零元是 (0,0)。','两个坐标分别运算，只有第二项取模 6。','abbrev R'],
@@ -168,13 +170,17 @@ export function productHelp(state,language) {
     say('在「策略」里点一下「{decide}」积木。这一步不用填任何框。','Click {decide}. Lean evaluates the concrete numbers in the current goal.'),
     say('看「证明状态」。如果又出现一个具体的算式，就再点一次「{decide}」。','Check the new goal if one remains. Each click verifies one case.')));
   const change=(zh,en)=>make(zh,en,undefined,{op:'undo'});
-  const give=(which,zh,en)=>make(zh,en,undefined,guide('use',null,
-    which==='k'
-      ? say('在「策略」里找到「{use}」积木。在「周期 k」框里只填你算出的正整数，不用写 k =。','∃ asks for a value. Type your positive integer into Order k on the {use} block.')
-      : say('在「策略」里找到「{use}」积木。在「元素 '+which+'」框填一个数对，格式为 (a,b)。把 a、b 都换成你选的整数。',
-        '∃ asks for an element. Enter your pair as (a,b) in Element '+which+', replacing both letters with integers.'),
-    say('填好后点一下「{use}」积木。'+(which==='x'?'「证明状态」会显示你选的 x，接着再填 y。':'「证明状态」里会出现用你填的数写出的条件。'),
-      'Then click {use}. '+(which==='x'?'You will choose y separately.':'You still need to verify the conditions.'))));
+  const give=(which,zh,en)=>{
+    const {caption}=witnessField(state.target,{witnessType:productType},say);
+    return make(zh,en,undefined,guide('use',null,
+      say('在「策略」里找到「{use}」积木，点旁边的「'+caption+'」输入框。',
+        'In Tactics, find {use} and click the “'+caption+'” field.'),
+      which==='k'
+        ? say('只填你算出的步数，不用写 k =。填完还要证明这个数大于零。','Enter the step count without k =. Positivity is checked separately.')
+        : say('填一个数对，格式为 (a,b)。把 a、b 换成你选的两个整数。','Enter a pair in the form (a,b), replacing both letters with integers.'),
+      say('填好后点一下「{use}」积木。'+(which==='x'?'「证明状态」会显示你选的 x，接着再填 y。':'「证明状态」里会出现用你填的数写出的条件。'),
+        'Then click {use}. '+(which==='x'?'You will choose y separately.':'You still need to verify the conditions.'))));
+  };
   if(key===common) return make(
     '假设存在这样的正整数 n。第一项按整数相加，一个非零整数连续相加 n 次能变成零吗？',
     'Suppose a positive n works for every element. Can n copies of a nonzero integer sum to zero?',

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {allRingLevels} from '../course/ring/index.js';
-import {tacticLabel,recoverSimpSteps} from '../course/ring/tactics.js';
+import {recoverSimpSteps} from '../course/ring/tactics.js';
+import {tacticLabel,tacticNames} from '../ui/tactic-labels.js';
 import {restoreDraft,blocksFromSource,serializeSteps} from '../ui/model.js';
 import {simpSpans,parseFocusedSimp} from '../ui/focused-simp.js';
 
@@ -10,6 +11,7 @@ test('Ring Theory gives each tactic one bilingual name and one editor across its
   const seen=new Map();
   for (const level of allRingLevels) for(const b of level.blocks) {
     const op=b.code.split(' ')[0];
+    assert.equal(b.labels,tacticNames[op]);
     assert.equal(b.label,tacticLabel(op));
     for(const lang of ['zh','en']) assert.equal(b.labels[lang],tacticLabel(op,lang));
     if(seen.has(op)) assert.deepEqual(b.labels,seen.get(op));

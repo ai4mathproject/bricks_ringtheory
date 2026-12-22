@@ -24,7 +24,7 @@ apply False.elim
 obtain he | lt := hr
 exact hz he
 apply incompatible lt
-exact minimal r hz hf`),
+exact minimal r hz hf`,'',{witnessType:'Polynomial'}),
 lesson('5-2','素数次扩张','Prime degree extensions',
 '设 E 是 F 的扩域，扩张次数 [E:F] 是素数。任取 E 中不属于 F 的元素 u，证明只把 u 加入 F 就能生成整个 E，即 F(u)=E。',
 'Suppose E is an extension of F of prime degree. Prove that every element u of E outside F generates the whole extension, so E=F(u).',
@@ -149,5 +149,5 @@ intro a b c d
 rw [composeX,mulComm c a,mulComm c b]
 exact ⟨inv,composeX⟩`,induction + `
 
-theorem establish (A : Prop) {B : Prop} (proof : A) (next : A → B) : B := next proof`),
+theorem establish (A : Prop) {B : Prop} (proof : A) (next : A → B) : B := next proof`,{witnessType:'Int'}),
 ];

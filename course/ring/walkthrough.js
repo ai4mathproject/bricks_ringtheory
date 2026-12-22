@@ -1,4 +1,4 @@
-import {tacticLabel} from './tactics.js';
+import {tacticLabel} from '../../ui/tactic-labels.js';
 // Step suggestions are private metadata. The player sees only the mathematical
 // reason and, on a second click, instructions for the actual visible controls.
 export function replaceExamples(level) {

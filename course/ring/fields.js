@@ -60,7 +60,7 @@ apply And.intro
 exact oneMul 1
 apply And.intro
 rw [hv,dist,mulOne,modulus]
-rw [comm v u,hv,dist,mulOne,modulus]`),
+rw [comm v u,hv,dist,mulOne,modulus]`,'',{witnessType:'FieldElement'}),
 lesson('4-3','三次商域','A cubic quotient',
 '证明 x³−2 在 ℚ[x] 中不可约。再证明每个有理系数多项式按 x³−2 取余后，都能写成 a+bx+cx²，其中 a、b、c 是有理数。',
 'Prove that x³−2 is irreducible over ℚ. Show that each element of ℚ[x]/(x³−2) has a representative a+bx+cx² with rational coefficients.',
@@ -86,7 +86,7 @@ use a
 use b
 use c
 rw [h,reduceMod,hc]`,
-'def primeNat (n : Nat) := 1 < n ∧ ∀ d, d ∣ n → d=1 ∨ d=n'),
+'def primeNat (n : Nat) := 1 < n ∧ ∀ d, d ∣ n → d=1 ∨ d=n',{witnessType:'Rat'}),
 lesson('4-4','有限域上的根','Roots over a finite field',
 '设有限域 F 有 q 个元素。把每个元素 a 对应的因子 x−a 各乘一次，证明所得多项式恰好等于 x^q−x。',
 'Let F be a finite field of size q. Prove that the product of x−a over all a in F is the polynomial x^q−x.',

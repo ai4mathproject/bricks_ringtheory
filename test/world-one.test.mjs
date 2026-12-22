@@ -185,7 +185,7 @@ test('1-4 names the actual input field and directs the zero equality to an avail
   assert.equal(equation.op,'exact');
   assert.match(equation.steps.join(' '),/指定依据.*零的表示/);
   assert.ok(dyadic.blocks.find(b=>b.code==='exact {arg}').args.includes('zeroD'));
-  for (const [names,caption] of [['m k n l','x 分子 m'],['k n l','x 指数 k'],['n l','y 分子 n'],['l','y 指数 l']]) {
+  for (const [names,caption] of [['m k n l','整数 m'],['k n l','自然数 k'],['n l','整数 n'],['l','自然数 l']]) {
     const op=help('∃ '+names+', D n l ≠ 0 ∧ Z a / Z b = D m k / D n l').operation;
     assert.equal(op.op,'use');
     assert.ok(op.steps[0].includes(caption));

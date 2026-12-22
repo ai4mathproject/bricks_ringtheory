@@ -1,3 +1,4 @@
+import {witnessField,witnessBinder,witnessCaption} from '../../ui/witness-types.js';
 import {groupEnd} from '../../ui/lean-words.js';
 import {asArgument} from '../../ui/term-bricks.js';
 import {msg} from '../../i18n/ui.js';
@@ -48,16 +49,26 @@ export function witnessStep(block,kind,text) {
   return builtInStep(block,'('+a+','+((b%6n+6n)%6n)+')',true);
 }
 
-// The field and the walkthrough must agree on which fraction is being built.
-// Lean may rename a bound variable if the player has reused a name.
+// These goals use local notation or hide the types of their binders. Supply
+// only the mathematical type. The shared UI is responsible for its wording.
+export function productType({name}) {
+  if(name==='k') return 'Nat';
+  if(name==='x'||name==='y') return 'Prod';
+}
+
+export function coordinateType({target}) {
+  const kind=witnessKind(target,{coordinate:true});
+  return kind==='real'?['Int','Int']:'Int';
+}
+
 export function dyadicField(target,translate=msg) {
-  const binder=/^∃\s*([mnkl](?:_\d+)?)(?=[\s,:])/u.exec(target ?? '')?.[1];
-  if(!binder) return null;
+  const {name}=witnessBinder(target);
+  if(!name || !/^[mnkl](?:_\d+)?$/u.test(name)) return null;
   const quotient=target.includes(' / ');
-  const numerator=binder[0]==='m' || (quotient && binder[0]==='n');
-  const part=quotient ? ('mk'.includes(binder[0])?'x':'y') : '';
-  const label=numerator?translate('分子','Numerator'):translate('指数','Exponent');
-  return {numerator,part,caption:[part,label,binder].filter(Boolean).join(' ')};
+  const numerator=name[0]==='m' || (quotient && name[0]==='n');
+  const part=quotient ? ('mk'.includes(name[0])?'x':'y') : '';
+  const type=numerator?'Int':'Nat';
+  return {numerator,part,type,caption:witnessCaption(type,name,translate)};
 }
 
 export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
@@ -80,11 +91,6 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
   if (initial) node.append(save);
   const fallback=block.coordinate ? 'coordinate'
     : block.pairInput ? (/^\d+$/u.test(initial?.argument) ? 'period' : 'pair') : 'term';
-  const captions={
-    real:msg('坐标','Coordinates'), imag:msg('虚部','Imaginary part'),
-    coordinate:msg('坐标','Coordinate'), period:msg('周期 k','Period k'),
-    pair:msg('元素','Element'), x:msg('元素 x','Element x'), y:msg('元素 y','Element y'),
-  };
   let kind, next, lastTarget;
   function paint() {
     next=witnessStep(block,kind,field.value);
@@ -109,17 +115,16 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     if (!initial && (kind!==stage || target!==lastTarget)) field.value='';
     lastTarget=target;
     kind=stage;
-    const binder=/^∃\s*([^,:\s]+)/u.exec(target ?? '')?.[1];
-    caption.textContent=kind==='term' ? msg('元素','Element')+(binder?' '+binder:'') : captions[kind] ?? '';
-    field.placeholder=kind==='term' ? msg('变量或表达式','Variable or expression')
+    const input=witnessField(target,block);
+    // A single-coordinate step remains editable as one integer on the canvas.
+    const single=initial && kind==='real' && !initial.argument.includes(',');
+    caption.textContent=single ? witnessCaption('Int',input.name) : input.caption;
+    field.placeholder=kind==='period' ? msg('自然数','Natural number')
+      : block.pairInput ? '(a,b)'
       : kind==='real' ? msg('实部, 虚部（可分两次填）','Real, imaginary (or one at a time)')
-      : block.coordinate ? msg('整数或表达式','Integer or term')
-      : kind==='period' ? msg('正整数','Positive integer') : '(a,b)';
-    const dyadic=block.dyadic && dyadicField(target);
-    if(dyadic) {
-      caption.textContent=dyadic.caption;
-      field.placeholder=dyadic.numerator?msg('整数或表达式','Integer or term'):msg('非负整数或表达式','Natural number or term');
-    }
+      : input.type==='Nat' ? msg('自然数或表达式','Natural number or term')
+      : input.type==='Int' ? msg('整数或表达式','Integer or term')
+      : msg('变量或表达式','Variable or expression');
     field.inputMode=kind==='period'?'numeric':'text';
     paint();
     return !!kind;

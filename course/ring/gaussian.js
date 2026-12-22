@@ -1,3 +1,5 @@
+import {coordinateType} from './witness-editor.js';
+import {witnessField} from '../../ui/witness-types.js';
 import {slotParams} from '../../ui/term-types.js';
 import {useForEmbedding} from '../../runtime/use.js';
 import {nameGaussianRules,gaussianLabels as rules,gaussianRewrites as rewrites} from './gaussian-theorems.js';
@@ -72,7 +74,7 @@ intros
 unfold Gaussian
 use (a*c-b*d), (a*d+b*c)
 simp`,gaussDefinitions,{
-  definesUse:true,assumption:[''],exact:['h'],rfl:[''],symm:[''],apply:[...Object.keys(formulas),'mem_of_coords','Eq.symm'],
+  definesUse:true,witnessType:coordinateType,assumption:[''],exact:['h'],rfl:[''],symm:[''],apply:[...Object.keys(formulas),'mem_of_coords','Eq.symm'],
   rw:Object.keys(formulas),have:['h := coordSub'],intro:['a','b','c','d'],
 });
 
@@ -202,14 +204,17 @@ function walkthrough(state,goal,facts,{say,standard,click,guide,label}) {
     }
     return guide('unfold',state.example,...steps);
   }
-  if(state.coordinate) return guide('use',null,
-    state.coordinate==='both'?
-      say('在「策略」里找到「{use}」。在「坐标」框按「实部, 虚部」的顺序填你算出的两个整数或式子，中间用逗号隔开。',
-        'In Tactics, enter your real and imaginary parts in Coordinates on the {use} block. Separate them with a comma.'):
-      say('实部已经填好。在「策略」里找到「{use}」，在「虚部」框只填你算出的虚部。',
-        'The real part is set. Enter just the imaginary part under {use}.'),
-    say('点一下「{use}」积木。∃ 表示存在，给出一组整数后，接下来要核对它们是否满足等式。',
-      'Click {use}. To prove existence, it remains to check the equation for your chosen integers.'));
+  if(state.coordinate) {
+    const {caption}=witnessField(goal,{witnessType:coordinateType},say);
+    return guide('use',null,
+      say('在「策略」里找到「{use}」积木，点「'+caption+'」输入框。','In Tactics, click the “'+caption+'” field beside {use}.'),
+      state.coordinate==='both'?
+        say('按「实部, 虚部」的顺序填写，中间用逗号隔开。也可以先填实部，下一步再填虚部。',
+          'Enter the real and imaginary parts separated by a comma. You can also supply just the real part and enter the imaginary part next.'):
+        say('实部已经填好，这次只填你算出的虚部。','The real part is set. Enter only the imaginary part.'),
+      say('点一下「{use}」积木。∃ 表示存在，给出一组整数后，接下来要核对它们是否满足等式。',
+        'Click {use}. To prove existence, it remains to check the equation for your chosen integers.'));
+  }
   if(state.example==='decide') return click('decide',
     say('这里不用输入参数。两个坐标都相同就会进入下一项。','No input is needed. Equal pairs close this goal.'));
   if(state.example==='simp') return guide('simp','simp',
@@ -260,7 +265,6 @@ gaussian.blocks.find(b=>b.code==='exact {arg}').args=Object.entries(formulas)
 gaussian.tacticSamples.use='use w';
 gaussian.tacticNotes={...gaussian.tacticNotes,
   unfold:['展开 ℤ[ⅈ] 的集合定义。z ∈ ℤ[ⅈ] 的意思是存在整数 r、s，使 z = r + sⅈ。','Unfold membership to see the two integers required by the definition.'],
-  use:['存在量词 ∃ 要求给出一组满足条件的数。use r, s 选定实部和虚部，等式还需要验证。若两边都已经写成坐标，就直接比较数对。','Supply two integers for the existential goal. An equality remains to check, in coordinates when both sides have them.'],
   decide:['逐项比较两个具体的整数数对。含任意变量的坐标公式还需要代数运算。','Compare two concrete integer pairs, coordinate by coordinate.'],
 };
 gaussian.priorTheorems.push({name:'Eq.symm',signature:'Eq.symm : x = y → y = x',

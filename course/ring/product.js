@@ -1,3 +1,4 @@
+import {productType} from './witness-editor.js';
 import {replaceExamples} from './walkthrough.js';
 import {intervalCases} from '../../runtime/interval-cases.js';
 import {lesson} from './lesson.js';
@@ -104,7 +105,7 @@ export const productLesson = lesson('1-1','直积环中的加法周期','Orders 
 'In ℤ × (ℤ/6ℤ), add the first coordinates as integers and reduce the second modulo 6. Write n • x for the sum of n copies of x.\n1. Can one positive n satisfy n • x = (0,0) for every x? Explain.\n2. Find the least positive k with k • (0,2) = (0,0). Justify both the return and its minimality.\n3. Find distinct x and y with 3 • x = 3 • y.',
 '两个坐标的加法有什么不同？','How do the two coordinates differ under repeated addition?',
 '', '', statement, proof, prelude, {
-  apply:['positive hn','belowModulus'],
+  witnessType:productType,apply:['positive hn','belowModulus'],
   exact:['positive hn'], rfl:[''], constructor:[''],
 });
 

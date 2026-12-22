@@ -146,7 +146,9 @@ for (const bulk of [false,true]) test('play Ring 1-1 with '+(bulk?'intros':'indi
     await play('引入','intro '+name);
   };
   const supply=async value=>{
-    inspectGuide('use',value.startsWith('(')?/元素.*格式.*给出/:/周期 k.*给出/);
+    const caption=$('.palette-entry .witness-fields label span').textContent;
+    assert.equal(caption,value.startsWith('(')?($('[data-goals]').textContent.startsWith('∃ y,')?'数对 y':'数对 x'):'自然数 k');
+    inspectGuide('use',value.startsWith('(')?/数对.*格式.*给出/:/自然数 k.*给出/);
     assert.equal($('.palette-entry .witness-fields input').value,'');
     const entry=brick('给出');
     assert.equal(entry.querySelector('.palette-code').textContent,'use');
