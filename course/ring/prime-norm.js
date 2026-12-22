@@ -116,7 +116,7 @@ function read(goal,facts) {
     const unit=find(/^unitz$/u);
     const normOne=find(/^Nz=1$/u);
     if (hp==='False') return move(label,'局部条件 hp 已经给出矛盾。',
-      '当前目标是 False，hp 也正是 False。用自动匹配假设即可。','The hypothesis hp now proves False. Use assumption.','assumption');
+      '条件 hp 已经给出了当前要证的矛盾。','The hypothesis hp already proves False.','assumption');
     if (hp==='prime0'||hp==='prime1') {
       const n=hp.at(-1);
       const rule=n==='0'?'zero_not_prime':'one_not_prime';
@@ -124,38 +124,26 @@ function read(goal,facts) {
       if (negated) return move(label,'条件 hp 和 '+negated+' 不能同时成立。',
         'hp 断言 '+n+' 是素数，'+negated+' 断言它不是素数。现在两条条件都已在当前分支，直接推出矛盾。',
         'hp and '+negated+' assert opposite propositions. Close the branch by contradiction.','contradiction');
-      let name='h'+n;
-      while(facts.has(name)) name+="'";
+      let i=1;
+      while(facts.has('h'+i)) i++;
+      const name='h'+i;
       const help=move(label,'从“'+n+' 是素数”这一结论推出矛盾。',
-        '素数必须大于 1。hp 说 '+n+' 是素数。你还需要哪一条相反的事实？',
+        '素数必须大于 1。hp 说 '+n+' 是素数。这与哪条已知事实矛盾？',
         'A prime is greater than one. Which fact contradicts hp, the claim that '+n+' is prime?',
         'have '+name+' := '+rule);
-      help.details=[
-        ['在「建立中间结论」中取名 '+name+'，依据选 '+rule+'。这条定理不需要参数。这样就有了 '+name+' : ¬prime '+n+'，再点「推出矛盾」。',
-         'In Have, name the fact '+name+' and choose '+rule+'. It takes no arguments. Then use Contradiction.'],
-      ];
-      help.alternatives=[
-        ['也可以用 apply '+rule+'。因为 ¬P 就是 P → False，目标会变成 prime '+n+'。hp 恰好是这个目标，用 assumption 自动找到它，或用 exact hp 指定它。',
-         'Alternatively, apply '+rule+'. Since ¬P means P → False, the remaining goal is prime '+n+'. Use assumption to find hp or exact hp to cite it.'],
-        ['还可以直接用 simp at hp。这里选择整条 hp，化简会用到“'+n+' 不是素数”并结束当前分支。',
-         'You can also simplify the whole hypothesis with simp at hp, using the theorem that '+n+' is not prime.'],
-      ];
+      help.nonprime={name,rule,n};
       return help;
     }
-    if(hp==='prime(N0)') return {
-      ...move(zero,'判断零的范数能否是素数。','零对应数对 (0,0)。把两个坐标分别平方再相加，得到多少？',
-        'Zero is the pair (0,0). What is the sum of the squares of these coordinates?','conv at hp in (N 0) => simp'),
-      details:[['点选 hp 里带下划线的 N 0，再点「化简」。只计算这个范数，保留外层的 prime。',
-        'Select the underlined N 0 in hp, then Simplify. This computes the norm and preserves the outer prime.']],
-    };
+    if(hp==='prime(N0)') return move(zero,'判断零的范数能否是素数。','零对应数对 (0,0)。把两个坐标分别平方再相加，得到多少？',
+        'Zero is the pair (0,0). What is the sum of the squares of these coordinates?','conv at hp in (N 0) => simp');
     if(intro) return move(zero,'从 z = 0 和范数是素数推出矛盾。','在素数条件里用零替换 z。','Substitute zero for z in hp.','rw ['+intro+'] at hp');
     if(unit) return move(one,'说明单位的范数不可能是素数。','把可逆性改写成范数条件。','Express invertibility as an equality of norms.','rw [normUnit] at '+unit);
     if(normOne) return move(one,'从范数等于 1 和范数是素数推出矛盾。','把范数的值代入素数条件。','Substitute the value of the norm in hp.','rw ['+normOne+'] at hp');
     return move(label,'证明这些条件不能同时成立。');
   }
   if(/^prime [01]$/u.test(goal)) return move(goal.endsWith('0')?zero:one,'这个目标正是反设导出的条件 hp。',
-    '刚才用的定理把这个命题变成了推出 False 的前提。用「自动匹配假设」找到 hp，或者用 exact hp 指出它。',
-    'The negative theorem asks for the premise already given by hp. Use assumption or exact hp.','assumption');
+    '要从一个命题的否定推出矛盾，只差这个命题本身。它与已有条件 hp 相同。',
+    'The premise needed for the contradiction already appears as hp.','assumption');
   if(firstName(goal)) return move(factor,'任取分解 z = ab，证明两个因子中至少有一个是单位。',
     '把两个因子和分解等式引入当前分支。','Introduce both factors and their factorization.','intros');
   if(goal.includes(' → ') && goal.includes(' ∨ ')) return move(factor,'假设左边的等式给出 z 的一个分解，证明一个因子可逆。',
@@ -172,17 +160,12 @@ function read(goal,facts) {
     if (eq && hp==='prime(Nz)') return move(factor,text,'用分解等式改写 z 的范数。','Substitute the factorization in hp.','rw ['+eq+'] at hp');
     if (hp.startsWith('prime(N(')) return move(factor,text,'乘积的范数能写成哪两个自然数的积？','Rewrite the norm of a product in hp.','rw [normMul] at hp');
     if(hp.includes('∨') && hp.includes('=1') && !goal.includes('N ')){
-      return {...move(factor,text,'范数为 1 对应什么性质？把 hp 中的一个等式改写成因子可逆。',
-        'Convert a norm-one equality in hp to a unit condition.','rw [← normUnit] at hp'),
-        details:[['选「改写」中的反向单位判据，作用于 hp。析取的两边要分别改写。','Choose the reverse norm criterion at hp. Rewrite each side of the disjunction.']]};
+      return move(factor,text,'范数为 1 恰好对应可逆。看看 hp 的两种可能中，哪一边还写着范数？',
+        'Which side of the disjunction still states that a norm is one?','rw [← normUnit] at hp');
     }
     if(hp.startsWith('prime(N') && hp.includes('*N') && !goal.includes('N ')){
-      return {...move(factor,text,'已知两个自然数的乘积是素数，能推出哪一个关于因子的结论？',
-        'What follows when a product of two natural numbers is prime?','apply primeFactors at hp'),
-        details:[
-          ['在「应用定理」中选「素数的乘积分解」，把「作用于」从目标改为 hp。','Select primeFactors and change Apply to from Goal to hp.'],
-          ['这一步保留目标，把 hp 替换为两个范数至少有一个等于 1 的结论。这里是“或”，并不要求两个都等于 1。','This replaces hp with a disjunction. At least one norm is one. The goal stays the same.'],
-        ],alternatives:[['也可以先改写目标中的两处可逆性，再对目标应用素数的乘积分解。若要保留原条件，可用 have 另取名字。','Alternatively rewrite the goal twice before applying primeFactors. Use have to retain the original fact.']]};
+      return move(factor,text,'已知两个自然数的乘积是素数，能推出哪一个关于因子的结论？',
+        'What follows when a product of two natural numbers is prime?','apply primeFactors at hp');
     }
     if(goal.includes('unit ')) return move(factor,text,'把一个因子的可逆性改写成它的范数为 1。等价式可以用在目标上。','Rewrite a unit condition in the goal using the norm criterion.','rw [normUnit]');
     return move(factor,text,'利用素数在自然数中的分解性质。','Use the factorization property of primes.','apply primeFactors');
@@ -195,7 +178,50 @@ function read(goal,facts) {
 
 const rewrites={normUnit:'可逆与范数为 1 等价',normMul:'乘积的范数'};
 norm.propositionHeads=['prime','unit'];
+function walkthrough(state,goal,facts,{say,standard,guide,label,tap}) {
+  const cmd=state.example;
+  if(state.nonprime) {
+    const {name,rule,n}=state.nonprime;
+    return guide('have',cmd,
+      say('在「策略」里找到「建立中间结论」积木，在下方的「取名」框填一个新名字，例如 '+name+'。',
+        'Find Establish a fact in Tactics. Enter a fresh name such as '+name+' in Name.'),
+      say('点「依据」右边的选择框，选「'+label(rule)+'」。'+tap+'这条定理不用填参数。',
+        'Open Fact and select “'+label(rule)+'”. '+tap+' No inputs are needed.'),
+      say('点上方的「建立中间结论」积木。「证明状态」里会多出一条条件，说明 '+n+' 不是素数。',
+        'Click Establish a fact. You should see a new fact saying '+n+' is not prime.'),
+      say('也可以在「应用定理」旁选同一条定理，把「作用于」设为「目标」。先点「应用定理」，再点「自动匹配假设」。想直接化简时，在「作用于」里选整条 hp，再点「化简」。',
+        'Alternatively apply the same theorem to Goal, then click Match assumption. Simplifying all of hp also works.'));
+  }
+  if(cmd==='conv at hp in (N 0) => simp') return guide('simp',cmd,
+    say('在「证明状态」找到 hp 那一行，点带下划线的「N 0」。','In the proof state, click the underlined N 0 in hp.'),
+    say('在「策略」里找到「化简」。确认「作用于」显示「hp · N 0」，再点「化简」积木。',
+      'Under Simplify in Tactics, check that At reads “hp · N 0”, then click Simplify.'),
+    say('看 hp 是否变成「prime 0」。如果选错了，再点一次带下划线的式子可以取消选择。',
+      'Look for prime 0 in hp. Clicking an underlined expression again clears the selection.'));
+  const action=standard(cmd);
+  if(!action) return {op:'undo'};
+  if(cmd==='intro hz' || cmd==='intro hu') {
+    const zero=cmd==='intro hz';
+    action.steps[1]=say('点一下「引入」积木。在「证明状态」确认多出了假设「'+(zero?'hz : z = 0':'hu : unit z')+'」。目标变成 False，接下来要找矛盾。',
+      'Click Introduce. Check the new assumption '+(zero?'hz : z = 0':'hu : unit z')+'. The new goal False asks for a contradiction.');
+  }
+  if(cmd==='apply primeFactors at hp') {
+    action.steps[2]=say('看 hp，新的条件是两个范数至少有一个等于 1。「现在要证」仍然是两个因子至少有一个可逆。',
+      'The new hp states that at least one norm is one. The goal still asks for at least one unit.');
+  }
+  if(cmd==='rw [← normUnit] at hp') {
+    action.steps[2]=facts.get('hp')?.includes('unit ')?
+      say('上次已经改好了一边。这一次改另一边，看看 hp 是否与目标完全相同。','Rewrite the remaining side and check that hp matches the goal.'):
+      say('这一步只改 ∨ 的一边。另一边仍有范数时，在下一步重复同样的操作。','Only one side of ∨ changes. Repeat for the other side if it still contains a norm.');
+  }
+  if(cmd==='assumption' && goal.startsWith('prime ')) {
+    action.steps.push(say('也可以点「指定依据」旁的选择框，选 hp，再点「指定依据」积木。','Or select hp next to Specify proof and click that block.'));
+  }
+  return action;
+}
+
 prepare(norm,{
+  walkthrough,
   setup:[],
   goals:[['nonzero','z ≠ 0'],['nonunit','¬unit z'],
     ['factors','∀ (a b : ℤ[ⅈ]), z = a * b → unit a ∨ unit b']],

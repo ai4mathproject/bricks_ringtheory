@@ -37,7 +37,9 @@ test('rewrites and optional help follow user names even away from a sample prefi
   const {locations}=rewriteScope(norm,context);
   assert.ok(locations.has('myUnit') && locations.has('hp') && !locations.has('z'));
   const help=studyHints(norm,'intro myUnit',{incomplete:true,goalStates:[{target:'False',context}]},0,'zh');
-  assert.equal(help.at(-1).text,'rw [normUnit] at myUnit');
+  assert.equal(help.length,1);
+  assert.equal(help[0].operation.command,'rw [normUnit] at myUnit');
+  assert.match(help[0].operation.steps.join(' '),/可逆与范数为 1 等价.*作用于.*myUnit/);
   const target='∃ r_1 s_1, (r + s ⅈ) * (u + v ⅈ) = r_1 + s_1 ⅈ';
   assert.equal(witnessKind(target,gaussian.blocks.find(b=>b.coordinate)),'real');
   assert.match(gaussian.guide.describe(target).text,/实部/);
@@ -71,21 +73,22 @@ test('Gaussian integers use pair notation and primality rules live in the book',
   assert.ok(stack.steps.every(s=>s.kind==='brick'));
 });
 
-test('primality help reveals the idea, the have control and the short alternatives in order',()=>{
-  for(const [number,theorem] of [['0','zero_not_prime'],['1','one_not_prime']]){
+test('1-3 explains the negation first and gives a named, optional route through the fact picker',()=>{
+  for(const number of ['0','1']){
     const context=['hp : prime '+number];
-    const hints=(target='False')=>studyHints(norm,'a noncanonical prefix',{incomplete:true,goalStates:[{target,context}]},0,'zh');
-    const steps=hints();
-    assert.deepEqual(steps.map(h=>h.kind),['text','text','example','text','text']);
-    assert.ok(!steps[0].text.includes(theorem));
-    assert.ok(steps[1].text.includes(theorem));
-    assert.equal(steps[2].text,'have h'+number+' := '+theorem);
-    assert.match(steps[3].text,/assumption/);
-    assert.match(steps[4].text,/simp at hp/);
-    assert.equal(hints('prime '+number).at(-1).text,'assumption');
+    const hint=(target='False')=>studyHints(norm,'a noncanonical prefix',{incomplete:true,goalStates:[{target,context}]},0,'zh')[0];
+    const first=hint();
+    assert.doesNotMatch(first.text,/点|积木|依据|not_prime/);
+    assert.equal(first.operation.op,'have');
+    const guide=first.operation.steps.join(' ');
+    assert.ok(guide.includes('「'+number+' 不是素数」'));
+    assert.match(guide,/取名.*h1.*依据.*自动匹配假设.*化简/);
+    assert.equal(hint('prime '+number).operation.op,'assumption');
+    context.push('h1 : True');
+    assert.match(hint().operation.steps[0],/h2/);
     context.push('myFact : ¬prime '+number);
-    assert.match(hints()[0].text,/myFact/);
-    assert.equal(hints().at(-1).text,'contradiction');
+    assert.match(hint().text,/myFact/);
+    assert.equal(hint().operation.op,'contradiction');
   }
 });
 
