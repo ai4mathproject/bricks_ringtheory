@@ -1,3 +1,4 @@
+import {controls,replaceExamples} from './walkthrough.js';
 import {bindings} from '../../ui/rewrite-scope.js';
 
 // Goal readings are always visible. Only the explicit help action uses the
@@ -9,7 +10,7 @@ export function firstName(target) {
   return /^∀\s*\(?\s*([^\s,:]+)/u.exec(target)?.[1];
 }
 
-export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclusion}) {
+export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclusion,walkthrough}) {
   const book=level.priorTheorems.map(r=>r.name);
   level.referenceBindings=[...setup,...book];
   level.simpleByDefault=true;
@@ -40,11 +41,15 @@ export function prepare(level,{setup,goals,read,explain,rules,rewrites,en,conclu
     if(!state) return null;
     return {label:state.label,text:state.text};
   };
+  if(walkthrough) replaceExamples(level);
   level.stepHelp=({target,context},lang)=>{
-    const state=read(target.replace(/\s+/gu,' ').trim(),bindings(context));
+    const goal=target.replace(/\s+/gu,' ').trim();
+    const facts=bindings(context);
+    const state=read(goal,facts);
     if (!state) return null;
     const localized=items=>items?.map(pair=>pair[lang==='zh'?0:1]);
-    return {reason:lang==='zh'?state.zh||state.text:state.en||'Read the current goal and the local facts.',
+    const operation=walkthrough?.(state,goal,facts,controls(level,lang));
+    return {operation,reason:lang==='zh'?state.zh||state.text:state.en||'Read the current goal and the local facts.',
       details:localized(state.details),example:state.example,alternatives:localized(state.alternatives)};
   };
   level.definitionsEn=en.map(([label,signature,description],i)=>{

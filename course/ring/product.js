@@ -1,3 +1,4 @@
+import {replaceExamples} from './walkthrough.js';
 import {intervalCases} from '../../runtime/interval-cases.js';
 import {lesson} from './lesson.js';
 import {productHelp,productDefinitionsEn} from './product-guide.js';
@@ -121,16 +122,7 @@ productLesson.ruleLabels = {
   belowModulus:'用不等式排除提前返回',zero_iff_dvd:'回到零与整除等价',
 };
 productLesson.stepHelp = productHelp;
-// This lesson teaches the controls themselves. Never present a generated
-// solution line in place of its walkthrough, including in old local snapshots.
-const replacedHints=new Set();
-const hintKey=hint=>JSON.stringify([hint.kind,hint.sourcePrefix ?? '',hint.text]);
-for(const page of Object.values(productLesson.courseText)) {
-  for(const hint of page.hints) replacedHints.add(hintKey(hint));
-  page.hints=page.hints.filter(hint=>hint.kind!=='example');
-}
-productLesson.hints=productLesson.courseText.zh.hints;
-productLesson.isLegacyHint=hint=>replacedHints.has(hintKey(hint));
+replaceExamples(productLesson);
 productLesson.definitionsEn=productDefinitionsEn;
 productLesson.initialGoals = questions.map(([name,target])=>({id:name,name,target,context:[]}));
 // Keep previously saved proofs playable without suggesting the old closing term.

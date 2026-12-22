@@ -58,7 +58,7 @@ test('the local rules, hints and step palettes agree with both lesson languages'
       for(const step of solution) {
         const hints=local.hints.filter(h=>h.kind==='example' && appliesCourseHint(h,prefix));
         const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && step.startsWith('use ');
-        assert.deepEqual(hints.map(h=>h.text),level.id==='ring-1-1'||privateInput?[]:[step],level.id);
+        assert.deepEqual(hints.map(h=>h.text),level.isLegacyHint||privateInput?[]:[step],level.id);
         prefix=[prefix,step].filter(Boolean).join('\n');
       }
     }

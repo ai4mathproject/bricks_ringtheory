@@ -99,6 +99,7 @@ export async function playLevel(t,number) {
     t.diagnostic(step+' → '+(result.ok?'完成':text()));
   }
   async function play(command,{typed,expectError=false}={}) {
+    if(level.isLegacyHint) guide();
     const [op,...xs]=command.split(' ');
     const arg=xs.join(' ');
     const entry=palette(op);
@@ -145,6 +146,7 @@ export async function playLevel(t,number) {
   }
   async function sequence(steps) {for(const step of steps) await play(step);}
   async function focusSimp(expression,command) {
+    if(level.isLegacyHint) guide();
     const span=[...root.querySelectorAll('.simp-subterm')].find(b=>b.textContent===expression);
     assert.ok(span,'missing clickable expression '+expression);
     const previous=draft().source;
@@ -160,7 +162,40 @@ export async function playLevel(t,number) {
     await click(panel.querySelector('.brick-face'));
     assert.equal(calls.at(-1).source.split('\n').at(-1),command);
   }
+  function guide() {
+    const previous=draft()?.source, start=calls.length;
+    const math=hint();
+    const toggle=$('.operation-toggle');
+    assert.ok(toggle,'missing operations for '+target()+' '+math);
+    if(toggle.getAttribute('aria-expanded')==='false') toggle.click();
+    const panel=$('.operation-guide');
+    assert.equal($('.hint-body').textContent,math);
+    assert.ok(panel?.querySelector('li'),target());
+    assert.equal($('.hint-card pre,.hint-card code'),null);
+    const active=$('.operation-target');
+    assert.ok(active && !active.closest('[hidden]'),'missing highlighted control for '+target());
+    if(active.matches('.palette-entry')) {
+      const label=active.querySelector('.piece-caption').textContent;
+      assert.ok(panel.querySelector('ol').textContent.includes('「'+label+'」'),label+' missing in '+panel.textContent);
+    }
+    panel.querySelector('.locate-operation')?.click();
+    assert.equal(draft()?.source,previous);
+    assert.equal(calls.length,start);
+    return panel.textContent;
+  }
   function hint(){
+    if(level.isLegacyHint) {
+      if(!$('.hint-card')) {
+        const button=$('[data-help]');
+        assert.ok(!button.hidden && !button.disabled,'missing hint at '+target());
+        button.click();
+        assert.equal($('.operation-target,.operation-guide'),null);
+        assert.equal($('.hint-card strong')?.textContent,'数学思路',target());
+      }
+      const idea=$('.hint-body').textContent;
+      assert.doesNotMatch(idea,/点「|积木|下拉框|选择框|\b(?:apply|use|simp|rw|assumption|intro|intros|exact|have|decide|rfl)\b/);
+      return idea;
+    }
     const button=$('[data-help]');
     assert.ok(!button.hidden && !button.disabled,'no more hints');
     const before=root.querySelectorAll('.hint-card').length;
@@ -171,6 +206,7 @@ export async function playLevel(t,number) {
   }
   function done(count) {
     assert.ok(calls.at(-1).result.ok && draft().passed);
+    assert.equal($('.hint-card,.operation-target'),null);
     assert.equal(draft().steps.length,count);
     assert.ok(count<=level.brickBudget && draft().steps.every(s=>s.kind==='brick'));
     assert.equal($('[data-next]').hidden,false);
@@ -178,5 +214,5 @@ export async function playLevel(t,number) {
   }
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   inspect();
-  return {play,sequence,focusSimp,hint,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
+  return {play,sequence,focusSimp,hint,guide,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
 }

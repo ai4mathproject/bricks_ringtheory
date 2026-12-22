@@ -194,7 +194,7 @@ try {
             const hints=studyHints(level,prefix,{incomplete:true,goalStates:states},0,language);
             assert.ok(hints[0]?.text && hints[0].kind==='text',level.id+' missing explanation '+i);
             const action=level.blocks.find(b=>b.id===stack[i].id);
-            if(level.id==='ring-1-1') {
+            if(level.isLegacyHint) {
               assert.equal(hints.length,1);
               assert.ok(hints[0].operation?.steps?.length,'missing operation at '+i);
               const tactic=hints[0].operation.op;
