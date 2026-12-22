@@ -43,7 +43,6 @@ const glossary = {
 };
 
 const concepts = {
-  '0-1':['pair'], '0-2':['eq'], '0-3':['ideal'], '0-4':['em'], '0-5':['sum','ideal'],
   '1-2':['gauss','gaussianMap','gaussianSubring'], '1-3':['gaussianNorm','gaussianUnit','irreducible'], '1-4':['dyadic','subring','unit','fractionImage'],
   '2-1':['prime','maximal','ideal'], '2-2':['maximal','quotient','field'],
   '2-3':['eval','maximal'], '2-4':['product','comax','sum'],

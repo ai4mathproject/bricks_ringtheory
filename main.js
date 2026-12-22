@@ -1,5 +1,5 @@
 import {recoverSimpSteps} from './course/ring/tactics.js';
-import {levels,visibleURL} from './course/levels.js';
+import {levels,visibleURL,upgradeIntroProgress} from './course/levels.js';
 import { check, dispose } from './runtime/lean.mjs';
 import { prepareRuntime } from './runtime/preparation.mjs';
 import { makeProofChecker } from './proof.js';
@@ -21,13 +21,13 @@ let saved=history.state?.brickLanguageDrafts;
 if(!saved) {
   try { saved=JSON.parse(storage?.getItem(stateKey) || '{}'); } catch { /* Fresh session. */ }
 }
-const upgraded=recoverSimpSteps(saved,levels);
+const upgraded=upgradeIntroProgress(recoverSimpSteps(saved,levels));
 if(upgraded!==saved) {
   // Use the same in-memory handoff as a language change. The normal save
   // path clears it once the game has successfully stored the restored draft.
   history.replaceState({...history.state,brickLanguageDrafts:upgraded},'');
 }
-const initialLevel=new URLSearchParams(location.search).get('level') || saved?.current;
+const initialLevel=new URLSearchParams(location.search).get('level') || upgraded?.current;
 const runtime = prepareRuntime(check, dispose);
 runtime.warm(levels.find(level => level.id === initialLevel) || levels[0]);
 const app = document.getElementById('app');

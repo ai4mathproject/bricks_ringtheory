@@ -7,7 +7,7 @@ import {buildWorld} from '../world.js';
 import {makeGuide} from './guide.js';
 
 const chapters = [
-  ['ITP introduction','ITP introduction','读目标、选择定理、分类讨论与归纳。','Read goals, select rules, split cases and use induction.'],
+  ['ITP introduction','ITP introduction','用自然数学八种证明策略。','Learn eight proof tactics with natural numbers.'],
   ['环与整环','Rings and integral domains','从坐标运算到分式域。','From coordinates to fractions.'],
   ['理想与商环','Ideals and quotients','用商环理解极大性与求值。','Maximality, evaluation and quotients.'],
   ['同态与模','Homomorphisms and modules','从核与像理解单模。','Study simple modules using kernels and images.'],

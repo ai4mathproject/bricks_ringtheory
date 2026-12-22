@@ -15,3 +15,22 @@ export function visibleURL(href) {
   }
   return url.href;
 }
+
+// The former five tutorials used the same public URLs for different
+// challenges. Preserve their drafts under a dormant key that the studio
+// retains across saves, without granting credit on the new exercises.
+export function upgradeIntroProgress(saved={}) {
+  const key='ring-archive-itp-v1';
+  if(!showIntro || saved?.drafts?.[key]) return saved;
+  const drafts={...saved?.drafts};
+  const previous={};
+  for(let i=1;i<=5;i++) {
+    const id='ring-0-'+i;
+    if(!Object.hasOwn(drafts,id)) continue;
+    previous[id]=drafts[id];
+    delete drafts[id];
+  }
+  drafts[key]=previous;
+  const current=/^ring-0-[1-5]$/u.test(saved?.current)?levels[0].id:saved?.current;
+  return {...saved,current,drafts};
+}

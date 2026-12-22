@@ -6,7 +6,7 @@ import {tacticLabel,tacticNames} from '../ui/tactic-labels.js';
 import {restoreDraft,blocksFromSource,serializeSteps} from '../ui/model.js';
 import {simpSpans,parseFocusedSimp} from '../ui/focused-simp.js';
 
-test('Ring Theory gives each tactic one bilingual name and one editor across its 25 lessons',()=>{
+test('Ring Theory gives each tactic one bilingual name and one editor across its 35 lessons',()=>{
   const expected={simp:'化简',use:'给出',rfl:'自反',decide:'核对计算',exact:'指定依据',unfold:'展开定义'};
   const seen=new Map();
   for (const level of allRingLevels) for(const b of level.blocks) {
@@ -29,11 +29,14 @@ test('Ring Theory gives each tactic one bilingual name and one editor across its
 
 test('all lessons that teach simp round-trip a goal, a student-named hypothesis and a chosen expression',()=>{
   const lessons=allRingLevels.filter(l=>l.blocks.some(b=>b.code.startsWith('simp')));
-  assert.deepEqual(lessons.map(l=>l.id),['ring-1-1','ring-1-2','ring-1-3']);
+  assert.deepEqual(lessons.map(l=>l.id),[...Array.from({length:11},(_,i)=>'ring-0-'+(i+5)),'ring-1-1','ring-1-2','ring-1-3']);
   for(const l of lessons) {
     const b=l.blocks.find(b=>b.argumentKind==='location');
     assert.equal(l.tacticSamples.simp,'simp at h');
     assert.match(l.tacticNotes.simp[0],/作用于.*目标.*假设/);
+    const basic=blocksFromSource('simp\nsimp at 结果',l.blocks);
+    assert.ok(basic.every(s=>s.id===b.id));
+    if(!b.simpExpressions) continue;
     const expression=b.simpExpressions[0];
     const [choice]=simpSpans(b,expression,'结果');
     assert.equal(parseFocusedSimp(b,choice.command).location,'结果');
@@ -63,7 +66,7 @@ test('old 1-2 free-code saves regain the simp picker without touching other step
   assert.equal(recoverSimpSteps(noted,allRingLevels),noted);
 });
 
-test('all seven lessons with use describe types independently of the exercise',async()=>{
+test('lessons with use describe types independently of the exercise',async()=>{
   const {witnessField}=await import('../ui/witness-types.js');
   const cases=[
     ['1-1','∃ k : Nat, 0 < k','自然数 k'],

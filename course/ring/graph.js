@@ -1,6 +1,5 @@
 // A single switch controls the public catalog, graph and legacy links.
-// Intro IDs stay stable so their local drafts survive an exam-only release.
-export const showIntro=false;
+export const showIntro=true;
 
 export function graphFor(includeIntro) {
   const start=includeIntro?1:0;

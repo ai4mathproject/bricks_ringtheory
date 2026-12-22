@@ -1,26 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {setup,site,key} from './game-fixture.mjs';
-import {levels} from '../course/levels.js';
+import {levels,upgradeIntroProgress} from '../course/levels.js';
 import {mountGame} from '../ui/game.js';
 import {appliesCourseHint} from '../i18n/courses/index.js';
 
-test('a fresh Ring Theory session opens at 1-1 and preserves hidden chapter saves',t=>{
+test('ITP opens at 0-1 and archives old exercises without changing exam saves',t=>{
   const root=setup(t,'?lang=zh');
   localStorage.setItem('lean4game.natural-number-bricks.v1','{"current":"ring-1-1"}');
   const old={source:'intro s',passed:false,steps:[{kind:'code',text:'intro s'}]};
-  localStorage.setItem(key,JSON.stringify({current:'ring-0-3',drafts:{'ring-0-3':old,'ring-0-1':{passed:true}}}));
+  const previous={current:'ring-0-3',drafts:{'ring-0-3':old,'ring-0-1':{passed:true},'ring-1-2':{source:'apply subringSubMul'}}};
+  const next=upgradeIntroProgress(previous);
+  assert.equal(upgradeIntroProgress(next),next);
+  assert.equal(upgradeIntroProgress({...previous,current:'ring-1-2'}).current,'ring-1-2');
+  assert.deepEqual(next.drafts['ring-1-2'],previous.drafts['ring-1-2']);
+  localStorage.setItem(key,JSON.stringify(next));
   mountGame(root,{levels,siteId:site.id,appliesCourseHint});
   assert.equal(root.querySelector('.identity strong').textContent,'Ring Theory');
   assert.equal(root.querySelector('[data-game]'),null);
-  assert.equal(root.querySelector('[data-world-select]').options.length,5);
-  assert.equal(root.querySelector('[data-level]').options.length,4);
+  assert.equal(root.querySelector('[data-world-select]').options.length,6);
+  assert.equal(root.querySelector('[data-level]').options.length,15);
   const stored=JSON.parse(localStorage.getItem(key));
-  assert.equal(stored.current,'ring-1-1');
-  assert.deepEqual(stored.drafts['ring-0-3'],old);
-  assert.equal(stored.drafts['ring-0-1'].passed,true);
-  assert.match(root.querySelector('[data-count]').textContent,/0\/20/u);
-  assert.doesNotMatch(root.querySelector('[data-world-select]').textContent,/ITP introduction/);
+  assert.equal(stored.current,'ring-0-1');
+  assert.equal(stored.drafts['ring-0-1']?.passed,undefined);
+  assert.deepEqual(stored.drafts['ring-archive-itp-v1']['ring-0-3'],old);
+  assert.equal(stored.drafts['ring-archive-itp-v1']['ring-0-1'].passed,true);
+  assert.match(root.querySelector('[data-count]').textContent,/0\/35/u);
+  assert.match(root.querySelector('[data-world-select]').textContent,/ITP introduction/);
   assert.equal(localStorage.getItem('lean4game.natural-number-bricks.v1'),'{"current":"ring-1-1"}');
 });
 
@@ -112,7 +118,7 @@ for (const mode of ['blocks','lines','code']) test('1-1 '+mode+' never falls bac
   const {loadHintOverrides}=await import('../author.js');
   const {localizeLevel}=await import('../i18n/courses/index.js');
   const root=setup(t,'?level=ring-1-1&lang=zh&mode='+mode);
-  const original=localizeLevel(levels[0],null,'zh');
+  const original=localizeLevel(levels.find(l=>l.id==='ring-1-1'),null,'zh');
   const old=[
     {trigger:'help',anchor:'stage',kind:'text',text:'两个坐标的加法有什么不同？'},
     {trigger:'help',anchor:'toolbox',kind:'example',text:'intro n',sourcePrefix:''},
@@ -121,7 +127,7 @@ for (const mode of ['blocks','lines','code']) test('1-1 '+mode+' never falls bac
   localStorage.setItem(key,JSON.stringify(old));
   const level={...original,defaultHints:original.hints,hints:loadHintOverrides(original.id,'zh')};
   assert.equal(level.hints[1].text,'intro n');
-  mountGame(root,{levels:[level,...levels.slice(1)],siteId:site.id,appliesCourseHint});
+  mountGame(root,{levels:levels.map(l=>l.id===level.id?level:l),siteId:site.id,appliesCourseHint});
   const $=s=>root.querySelector(s);
   if(mode==='code') {
     await import('../ui/vendor/lean-editor.mjs');
@@ -147,7 +153,7 @@ for(const [index,op,expected] of [
   [3,'apply',/应用定理.*子环.*作用于.*目标/],
 ]) test('World 1 level '+(index+1)+' replaces old example cards without changing the saved draft',async t=>{
   const {localizeLevel}=await import('../i18n/courses/index.js');
-  const original=localizeLevel(levels[index],null,'zh');
+  const original=localizeLevel(levels.find(l=>l.id==='ring-1-'+(index+1)),null,'zh');
   const root=setup(t,'?level='+original.id+'&lang=zh&mode=blocks');
   const old=[...original.hints,{trigger:'help',kind:'example',anchor:'toolbox',
     sourcePrefix:'',text:original.fixtures.valid[0].split('\n')[0]}];

@@ -29,7 +29,7 @@ async function verifyField(level,block,target,prefix) {
   assert.ok(lean && mathematicalTypes[lean],level.id+' missing Lean type at '+target);
   assert.equal(expected,mathematicalTypes[lean],level.id+' '+field.caption+' at '+target);
 }
-assert.equal(ringLevels.length,25);
+assert.equal(ringLevels.length,35);
 let failed = 0;
 try {
   await checkIntervalCases(check);
@@ -128,7 +128,7 @@ try {
         for (const [index,states] of run.stepGoals.entries()) {
           for(const state of states) {
             assert.ok(level.guide.describe(state.target,state.context.join('\n')),state.target);
-            if(/^ring-1-[234]$/u.test(level.id)) {
+            if(/^ring-(?:1-[234]|0-\d+)$/u.test(level.id)) {
               for(const lang of ['zh','en']) {
                 const help=level.stepHelp(state,lang);
                 const message=level.id+' '+lang+' '+index+' '+state.target;
@@ -219,7 +219,7 @@ try {
             const hints=studyHints(level,prefix,{incomplete:true,goalStates:states},0,language);
             assert.ok(hints[0]?.text && hints[0].kind==='text',level.id+' missing explanation '+i);
             const action=level.blocks.find(b=>b.id===stack[i].id);
-            if(level.id.startsWith('ring-1-')) {
+            if(/^ring-[01]-/u.test(level.id)) {
               assert.equal(hints.length,1);
               assert.ok(hints[0].operation?.steps?.length,'missing operation at '+i);
               const tactic=hints[0].operation.op;
@@ -249,7 +249,8 @@ try {
       const prefix = stack.slice(0,-1).map(s=>s.text);
       const open = await check(level,prefix.join('\n'),undefined,{steps:prefix});
       assert.equal(open.ok,false,level.id);
-      assert.ok(open.goalStates?.length,level.id+' must still have a pending last goal');
+      if(prefix.length) assert.ok(open.goalStates?.length,level.id+' must still have a pending last goal');
+      else assert.deepEqual(open.goals,[level.statement],level.id+' starts at its statement');
       console.log(level.id,'✓');
     }
   }

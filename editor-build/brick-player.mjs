@@ -86,7 +86,16 @@ export async function playLevel(t,number) {
   }
   async function click(el,expectError=false) {
     const start=calls.length;
+    const backToStart=el.hasAttribute('data-undo') && draft()?.steps?.length===1;
     el.click();
+    if(backToStart) {
+      // An empty proof reuses the initial goals without calling Lean.
+      assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
+      assert.equal(target(),level.initialGoals[0].target);
+      assert.equal(calls.length,start);
+      inspect();
+      return;
+    }
     for(let i=0;i<1800 && calls.length===start;i++) await delay(10);
     assert.equal(calls.length,start+1,'check did not run once at '+target());
     const {source,result}=calls.at(-1);

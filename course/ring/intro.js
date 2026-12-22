@@ -1,87 +1,179 @@
-import {lesson, induction} from './lesson.js';
+import {buildWorld} from '../world.js';
+import {useTactic} from '../../runtime/use.js';
+import {worldGraph} from './graph.js';
+import {induction} from './lesson.js';
+import {withTacticBricks} from './tactics.js';
+import {createWitnessEditor} from './witness-editor.js';
+import {replaceExamples} from './walkthrough.js';
+import {teach} from './intro-guide.js';
 
-export const intro = [
-lesson('0-1','看懂目标','Reading goals',
-'完成三次小检查。先确认 (0,2) 的第一坐标是 0，再用已知条件 h 证明 P，最后检查 3×2 除以 6 的余数是 0。用 apply And.intro 分开任务，再分别试试 rfl、exact 和 decide。',
-'Check that (0,2) starts with 0, use the given proof h of P, and verify that 3×2 is divisible by 6. Split each pair with apply And.intro, then try rfl, exact and decide.',
-'先用 apply And.intro 把并列任务拆开。每做完左边就会进入右边。','Use apply And.intro to split each pair of goals.',
-'(P : Prop) (h : P)', '',
-'((0,2) : Nat × Nat).1 = 0 ∧ P ∧ (3 * 2) % 6 = 0',
-`apply And.intro
-rfl
-apply And.intro
-exact h
-decide`),
-lesson('0-2','等式改写','Rewriting',
-'已知 a+b=1。证明 x=x·(a+b) 和 x·1=x·(a+b)。试着一次把 a+b 换成 1，另一次用 ← 把 1 换回 a+b。',
-'Given a+b=1, prove x=x·(a+b) and x·1=x·(a+b). Rewrite in opposite directions.',
-'用 apply And.intro 分开两个目标。rw [← h] 将 1 换回 a + b。','Split the goals. Use rw [← h] to replace one by the sum.',
-'(R : Type) [Add R] [Mul R] [OfNat R 1] (x a b : R) (h : a + b = 1)',
-'mulOne : ∀ y : R, y * 1 = y # 乘法右单位律',
-'x = x * (a + b) ∧ x * 1 = x * (a + b)',
-`apply And.intro
-rw [h]
-rw [mulOne]
-rw [← h]`, '', {rfl:[''],apply:['Eq.symm'],exact:['mulOne x','h']}),
-lesson('0-3','用 intro 引入变量和假设','Introducing variables and hypotheses',
-'设 I 是环 R 的理想。证明对任意 s、t，若 s∈I 且 t∈I，则 s+t∈I。先用同一块 intro 引入两个变量和两条假设，再用 apply 应用加法封闭性，最后用 exact 引用假设。',
-'For any s and t in a ring R, show that if both belong to an ideal I, then so does s+t. Use intro twice for variables and twice for hypotheses. Then use apply and exact.',
-'先读 ∀ s t，依次用 intro s、intro t。再读两个箭头的前提，依次用 intro hs、intro ht。','Use intro s and intro t for the variables, then intro hs and intro ht for the hypotheses.',
-'(R : Type) [Add R] (I : R → Prop)',
-'addMem : ∀ {a b : R}, I a → I b → I (a + b) # 理想对加法封闭',
-'∀ s t : R, I s → I t → I (s + t)',
-`intro s
-intro t
-intro hs
-intro ht
-apply addMem
-exact hs
-exact ht`),
-lesson('0-4','逻辑连接词与排中律','Connectives and excluded middle',
-'证明“Q 成立，且 P 和 ¬P 中至少一个成立”等价于“Q 成立”。用 Iff.intro 分开两个方向。需要分类时用 by_cases，选择证明哪一边时用 Or.inl 或 Or.inr。',
-'Prove that Q ∧ (P ∨ ¬P) is equivalent to Q. Use Iff.intro for both directions, by_cases to split on P, and Or.inl or Or.inr to choose a side.',
-'正向只需从合取取出第一项。反向引入 h，再按 P 分情况。','Project the first component, then split on P in the reverse direction.',
-'(P Q : Prop)', '',
-'(Q ∧ (P ∨ ¬ P)) ↔ Q',
-`apply Iff.intro
-intro pair
-exact pair.1
-intro h
-apply And.intro
-exact h
-by_cases hp : P
-apply Or.inl
-exact hp
-apply Or.inr
-exact hp`),
-lesson('0-5','有限和归纳','Induction on partial sums',
-'数列 t 的每一项都在理想 I 中。证明对任意自然数 n，前 n 项的和 S(n) 也在 I 中。用 induction 把任务分成空和与再加一项两步。',
-'Every term of t belongs to an ideal I. Use induction to prove that the sum S(n) of the first n terms belongs to I for every natural number n.',
-'零支改写 S 0。后继支改写 S (k+1)，再用加法封闭。','Rewrite each defining equation and use closure in the successor case.',
-'(R : Type) [Add R] [OfNat R 0] (I : R → Prop) (S t : Nat → R) (n : Nat) (terms : ∀ k, I (t k))',
-`emptySum : S 0 = 0 # 空和为零
-nextSum : ∀ k, S (k+1) = S k + t k # 前缀和递推
-zeroMem : I 0 # 理想含零
-addMem : ∀ {a b : R}, I a → I b → I (a+b) # 理想对加法封闭`,
-'I (S n)',
-`induction n with k ih
-rw [emptySum]
-exact zeroMem
-rw [nextSum]
-apply addMem
-exact ih
-exact terms k`,induction),
+// A lesson may unlock one new tactic. Review levels keep the entire toolbox.
+// None of the proof strings supply a value to a witness field.
+const lessons=[
+  {
+    unlock:'rfl',title:['等号两边一样','Identical sides'],
+    concept:['目标','⊢ 右边是要证明的命题。Nat 表示自然数，包含 0。','Goal','The statement after ⊢ is the goal. Nat includes zero.'],
+    example:'例如 7 = 7，左右两边写的是同一个数。这叫等式的自反性。',
+    task:['n 是任意自然数。证明 n + 1 等于它自己。','For any natural number n, show that n + 1 equals itself.'],
+    vars:'(n : Nat)',goal:'n + 1 = n + 1',proof:'rfl',
+  },{
+    title:['算一算 2 + 2','Compute 2 + 2'],
+    concept:['按定义计算','两个式子写法不同，算完也可能是同一个数。','Computation','Different expressions may compute to the same number.'],
+    example:'例如 1 + 2 和 3 表示同一个自然数。',
+    task:['证明 2 + 2 = 4。','Prove 2 + 2 = 4.'],goal:'2 + 2 = 4',proof:'rfl',
+  },{
+    unlock:'rw',title:['把相等的数换进去','Replace equals'],
+    concept:['等式改写','h : a = b 表示有一条名叫 h 的等式。相等的数可以互相替换。','Rewriting','The name h refers to the equality a = b. Equal values can replace one another.'],
+    example:'例如知道 x = 5，就能把 x + 2 中的 x 换成 5。',
+    task:['已知 a = b。证明给两边各加 1，结果仍然相等。','Given a = b, prove that adding one preserves equality.'],
+    vars:'(a b : Nat) (h : a = b)',goal:'a + 1 = b + 1',proof:'rw [h]',others:['rw [← h]'],
+  },{
+    title:['反过来用等式','Rewrite backwards'],
+    concept:['方向','同一条等式可以从左往右用，也可以从右往左用。← 表示反向。','Direction','The arrow ← means using an equality from right to left.'],
+    example:'若 c = b，把 b 换成 c 就是在反向使用这条等式。',
+    task:['已知 a = b 和 c = b。试着从 a 走到 b，再从 b 走到 c，证明 a + 1 = c + 1。','Given a = b and c = b, prove a + 1 = c + 1 by going through b.'],
+    vars:'(a b c : Nat) (h1 : a = b) (h2 : c = b)',goal:'a + 1 = c + 1',proof:'rw [h1]\nrw [← h2]',others:['rw [h2]\nrw [← h1]','rw [h1]\nrw [h2]'],
+  },{
+    unlock:'simp',title:['去掉多余的零','Remove zeros'],
+    concept:['化简','自然数加上 0，或在它前面加 0，结果都不变。','Simplification','Adding zero on either side leaves a natural number unchanged.'],
+    example:'例如 0 + (5 + 0) 可以先化成 0 + 5，再化成 5。',
+    task:['n 是任意自然数。证明 0 + (n + 0) = n。','For any natural number n, prove 0 + (n + 0) = n.'],
+    vars:'(n : Nat)',goal:'0 + (n + 0) = n',proof:'simp',
+  },{
+    title:['先整理已知条件','Simplify a hypothesis'],
+    concept:['作用位置','目标是要证明的结论，假设是已经知道的条件。两处都能化简。','Destination','A goal is what remains to prove. A hypothesis is a known fact. Either can be simplified.'],
+    example:'已知 0 + x = 5，可以先把这条条件整理成 x = 5。',
+    task:['已知 0 + n = m。证明 n + 1 = m + 1。','Given 0 + n = m, prove n + 1 = m + 1.'],
+    vars:'(n m : Nat) (h : 0 + n = m)',goal:'n + 1 = m + 1',proof:'simp at h\nrw [h]',others:['simp at h\nrw [← h]'],
+  },{
+    unlock:'intro',title:['任取一个数，再假设','Introduce a number and a fact'],
+    concept:['全称与蕴含','∀ 表示「对任意」。P → Q 表示「如果 P 成立，那么 Q 成立」。','For all and if','∀ means “for every”. P → Q means “if P then Q”.'],
+    example:'先任取一个自然数，再把“它等于 2”当作已知条件。两步都用同一块「引入」。',
+    task:['证明对任意自然数 n，如果 n = 2，那么 n + 1 = 2 + 1。','For every natural number n, prove that n = 2 implies n + 1 = 2 + 1.'],
+    goal:'∀ n : Nat, n = 2 → n + 1 = 2 + 1',proof:'intro n\nintro h\nrw [h]',others:['intro x\nintro hx\nrw [hx]'],
+  },{
+    unlock:'apply',title:['从结论倒推','Work backwards'],
+    concept:['应用条件','已知 P → Q，想证明 Q，只要证明 P。','Using an implication','Given P → Q, you can prove Q by proving P.'],
+    example:'如果一条规则的结论就是当前目标，它的前提就成了下一步的目标。',
+    task:['已知 h 说“如果 1 + 1 = 2，那么 n = 3”。请用这条条件证明 n = 3。','Use h, which says that 1 + 1 = 2 implies n = 3, to prove n = 3.'],
+    vars:'(n : Nat) (h : 1 + 1 = 2 → n = 3)',goal:'n = 3',proof:'apply h\nrfl',apply:['h'],
+  },{
+    title:['从条件往前推','Work forwards'],
+    concept:['连续推理','如果已经有 P 和 P → Q，就能得到 Q。','Forward reasoning','From P and P → Q you can deduce Q.'],
+    example:'把规则用在假设上，得到的新条件沿用原来的名字，目标保持不变。',
+    task:['已知 a = 1，且 a = 1 时 b = 2。先推出 b = 2，再证明 b + 1 = 2 + 1。','Given a = 1 and a = 1 → b = 2, prove b + 1 = 2 + 1.'],
+    vars:'(a b : Nat) (h1 : a = 1) (h2 : a = 1 → b = 2)',goal:'b + 1 = 2 + 1',proof:'apply h2 at h1\nrw [h1]',apply:['h2','h1'],
+  },{
+    unlock:'use',title:['找出一个数','Find a number'],
+    concept:['存在','∃ n : Nat 表示至少有一个自然数 n 满足后面的条件。','Existence','∃ n : Nat means that at least one natural number n has the requested property.'],
+    example:'要说明有一个数加 1 等于 6，可以选 5，再核对 5 + 1 = 6。',
+    task:['找一个自然数，加 1 后等于 4。选好以后还要证明等式成立。','Find a natural number that becomes 4 when you add 1, then check the equation.'],
+    goal:'∃ n : Nat, n + 1 = 4',proof:'use 3\nrfl',
+  },{
+    title:['任意一个数，加上什么不变','What can you add to any number?'],
+    concept:['任意与存在','∀ n, ∃ k 表示 n 可以任意给定，k 由你来选。','Quantifiers','The number n is arbitrary. You choose a suitable k.'],
+    example:'读量词时先看顺序，分清哪个数是别人给的，哪个数由自己构造。',
+    task:['对任意自然数 n，找一个自然数 k 使 n + k = n。','Given any natural number n, find a natural number k such that n + k = n.'],
+    goal:'∀ n : Nat, ∃ k : Nat, n + k = n',proof:'intro n\nuse 0\nrfl',others:['intro m\nuse 0\nsimp'],
+  },{
+    unlock:'obtain',title:['从条件里取出一个数','Unpack an existence claim'],
+    concept:['存在性假设','若 h 说某个数存在，就能从 h 里取出这个数和它满足的条件。','Existence as a hypothesis','An existence proof supplies a number together with a fact about it.'],
+    example:'知道 n 是某个数加 1 的结果，可以把那个数叫作 k，把等式 n = k + 1 叫作 hk。',
+    task:['已知存在自然数 k 使 n = k + 1。证明 n ≠ 0。','Given that n = k + 1 for some natural number k, prove n ≠ 0.'],
+    vars:'(n : Nat) (h : ∃ k : Nat, n = k + 1)',goal:'n ≠ 0',proof:'obtain ⟨k, hk⟩ := h\nrw [hk]\nsimp',obtain:[['h','k','hk']],
+  },{
+    title:['把两段加法接起来','Join two additions'],
+    concept:['加法结合律','(x + a) + b = x + (a + b)。改变括号的位置，结果不变。','Associativity','(x + a) + b = x + (a + b).'],
+    example:'从 x 加一个数到 y，再从 y 加另一个数到 z。想想从 x 一次走到 z 该加多少。',
+    task:['已知存在 m 使 x + m = y，也存在 n 使 y + n = z。证明存在 t 使 x + t = z。','Given x + m = y and y + n = z for some m and n, find t with x + t = z.'],
+    vars:'(x y z : Nat) (h1 : ∃ m, x + m = y) (h2 : ∃ n, y + n = z)',goal:'∃ t : Nat, x + t = z',
+    proof:'obtain ⟨a, ha⟩ := h1\nobtain ⟨b, hb⟩ := h2\nuse (a+b)\nrw [← Nat.add_assoc]\nrw [ha]\nrw [hb]',
+    obtain:[['h1','a','ha'],['h2','b','hb']],
+    rule:['Nat.add_assoc','∀ x a b : Nat, x + a + b = x + (a + b)','加法结合律','Associativity'],
+  },{
+    unlock:'induction',title:['用归纳法证明零加任意数','Zero plus any number'],
+    concept:['数学归纳法','先证 n = 0 的情形，再假设结论对 k 成立，证明它对 k + 1 也成立。','Induction','Prove the case n = 0. Assuming the claim for k, prove it for k + 1.'],
+    example:'这里用自然数加法的递推式。把第二个加数增加 1，和也增加 1。',
+    task:['试用数学归纳法证明对任意自然数 n，0 + n = n。','Practise induction by proving 0 + n = n for every natural number n.'],
+    vars:'(n : Nat)',goal:'0 + n = n',proof:'induction n with k ih\nrfl\nrw [nextAdd]\nrw [ih]',others:['simp'],
+    prelude:'theorem nextAdd (k : Nat) : 0 + (k + 1) = (0 + k) + 1 := rfl',
+    rule:['nextAdd','∀ k : Nat, 0 + (k + 1) = (0 + k) + 1','加法递推式','Addition at the next number'],
+  },{
+    title:['从零开始数步数','Counting steps from zero'],
+    concept:['归纳假设','f n 表示第 n 步的读数。归纳时，ih 表示你可以暂时使用的结论 f k = k。','Induction hypothesis','The counter reads f n after n steps. The induction hypothesis ih states f k = k.'],
+    example:'计数器从 0 开始，每次增加 1。前几次的读数是 0、1、2、3。',
+    task:['已知 f 0 = 0，而且每走一步，读数就加 1。证明走 n 步后读数恰好是 n。','A counter starts at zero and increases by one at every step. Prove f n = n.'],
+    vars:'(f : Nat → Nat) (base : f 0 = 0) (step : ∀ k, f (k + 1) = f k + 1) (n : Nat)',
+    goal:'f n = n',proof:'induction n with k ih\nrw [base]\nrw [step]\nrw [ih]',
+  },
 ];
 
-// The original 0-3 header bound s and t for the player. Restore each known
-// nonempty prefix with those two introductions in the proof instead.
-const closure = intro.find(level=>level.id==='ring-0-3');
-const closureSteps = closure.fixtures.valid[0].split('\n');
-closure.draftUpdates = Object.fromEntries(closureSteps.slice(2).map((_,i)=>[
-  closureSteps.slice(2,i+3).join('\n'), closureSteps.slice(0,i+3).join('\n'),
-]));
+const samples={rfl:'rfl',rw:'rw [e]',simp:'simp at h',intro:'intro x',apply:'apply h',
+  use:'use w',obtain:'obtain ⟨a, ha⟩ := hx',induction:'induction n with k ih'};
 
-const rewriting=intro.find(l=>l.id==='ring-0-2');
-rewriting.priorTheorems.push({name:'Eq.symm',signature:'Eq.symm : a = b → b = a',
-  declaration:'Eq.symm : a = b → b = a',description:'交换等式的左右两边。'});
-rewriting.fixtures.valid.push('apply And.intro\nrw [h]\napply Eq.symm\nexact mulOne x\nrw [h]');
+function block(op,spec) {
+  const b={id:'itp-'+op,code:op};
+  if(op==='rfl'||op==='simp') return b;
+  b.code+=' {arg}';
+  b.args=[];
+  if(op==='intro') b.args=['n','h','k','a','b'];
+  if(op==='apply') b.args=spec.apply ?? ['Nat.succ.inj'];
+  if(op==='use') b.witnessType='Nat';
+  if(op==='rw' && spec.rule) b.args=['['+spec.rule[0]+']','[← '+spec.rule[0]+']'];
+  if(op==='obtain') b.args=(spec.obtain ?? []).map(([h,k,hk])=>({
+    value:'⟨'+k+', '+hk+'⟩ := '+h, label:h+' → '+k+', '+hk,
+  }));
+  if(op==='induction') {
+    b.code='induction {arg} with k ih';
+    b.args=['n'];
+  }
+  return b;
+}
+
+// Retain a visible (disabled) brick for an unlocked witness even when the
+// current goal does not yet call for one.
+function witnessEditor(doc,options) {
+  const editor=createWitnessEditor(doc,options);
+  const update=editor.update;
+  editor.update=target=>{
+    const ready=update(target);
+    editor.node.hidden=!ready;
+    return true;
+  };
+  return editor;
+}
+
+function buildIntro() {
+  const unlocked=[];
+  return lessons.map((spec,index)=>{
+    if(spec.unlock) unlocked.push(spec.unlock);
+    const number=index+1;
+    const [base]=buildWorld({
+      id:'ring-0',title:['0 · ITP introduction','0 · ITP introduction'],
+      description:['从自然数等式开始，用积木练习八种证明策略。','Learn eight proof tactics with natural numbers.'],
+      lessons:[{number,title:spec.title,intro:spec.task,hint:['',''],takeaway:[spec.concept[1],spec.concept[3]],
+        binders:spec.vars||'',goal:spec.goal,steps:spec.proof.split('\n'),
+        prelude:[unlocked.includes('use')?useTactic:'',unlocked.includes('induction')?induction:'',spec.prelude].filter(Boolean).join('\n\n')}],
+    });
+    base.blocks=unlocked.map(op=>block(op,spec));
+    const level=withTacticBricks({...base,worldGraph,gameTitle:'Ring Theory',courseTitle:'Ring Theory',
+      guidedPractice:true,teachTactics:true,simpleByDefault:true,createWitnessEditor:witnessEditor,
+      tacticSamples:samples,brickBudget:25,initialGoals:[{target:spec.goal,context:base.context}]});
+    level.fixtures.valid.push(...spec.others??[]);
+    if(spec.rule) {
+      const [name,type,label,en]=spec.rule;
+      const signature=name+' : '+type;
+      for(const [lang,title] of [['zh',label],['en',en]]) {
+        const entry={name,label:title,signature,declaration:signature,description:title,descriptionLang:lang};
+        level.courseText[lang].priorTheorems=[entry];
+        level.courseText[lang].rewriteLabels={[name]:title};
+      }
+      level.priorTheorems=level.courseText.zh.priorTheorems;
+      level.rewriteLabels=level.courseText.zh.rewriteLabels;
+    }
+    replaceExamples(level);
+    teach(level,number,spec);
+    return level;
+  });
+}
+export const intro=buildIntro();

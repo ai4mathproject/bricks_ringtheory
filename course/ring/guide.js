@@ -37,7 +37,6 @@ export function makeGuide(id,statement) {
       const pair=/^([\p{L}\p{N}_'₀-₉]+)•(\(-?\d+,\d+\))=\(0,0\)$/u.exec(type);
       if (pair) return '把 '+pair[2]+' 相加 '+pair[1]+' 次得到零';
     }
-    if (id==='0-3' && type==='R') return '任取的环元素';
     if (id==='4-2' && type==='E') return '商环中的元素';
     if (Object.hasOwn(bindingTypes,type)) return bindingTypes[type];
     if (/^Add\w+$/u.test(type)) return '加法';

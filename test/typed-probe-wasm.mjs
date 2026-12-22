@@ -1,3 +1,4 @@
+import {addMemFixture} from './add-mem-fixture.mjs';
 import assert from 'node:assert/strict';
 import {makeTermProbe} from '../ui/term-probe.js';
 import {application,ref,value} from '../ui/term-bricks.js';
@@ -7,7 +8,7 @@ import {allRingLevels as ringLevels} from '../course/ring/index.js';
 export async function checkTermSlots(compile) {
   const probe=makeTermProbe(compile);
   const lesson=id=>ringLevels.find(l=>l.id==='ring-'+id);
-  const add=lesson('0-3');
+  const add=addMemFixture;
   const prefix='intro s t hs ht';
   const query=(l,p,mode,term,command)=>{
     const {text,holes}=inspectable(term);

@@ -1,21 +1,5 @@
 // Match a hypothesis by type, independently of its local name.
 export const conditions = {
-  "0-3": {
-    "R → Prop": "判断元素是否属于理想 I",
-    "I s": "s∈I",
-    "I t": "t∈I"
-  },
-  "0-4": {
-    "Q ∧ (P ∨ ¬P)": "Q 成立，且 P 或 ¬P 成立",
-    "¬P": "P 不成立",
-    "P": "P 成立",
-    "Q": "Q 成立"
-  },
-  "0-5": {
-    "I (S k)": "归纳假设：前 k 项之和属于 I",
-    "∀ (k : Nat), I (t k)": "各项都属于 I",
-    "∀ k, I (t k)": "各项都属于 I"
-  },
   "1-1": {
     "0 < n": "n 是正整数",
     "0 < 0": "零小于零，不可能成立",
@@ -165,18 +149,11 @@ export const conditions = {
     "∀ (a b : Int), a * a = 1 → S a b ∘ S a (-(a * b)) = id ∧ S a (-(a * b)) ∘ S a b = id": "S(a,−ab) 是 S(a,b) 的双侧逆",
     "aut σ": "σ 是 ℤ[x] 的自同构"
   },
-  "0-1": {
-    "P": "条件 P 成立"
-  },
-  "0-2": {
-    "a + b = 1": "a+b = 1"
-  }
 };
 
 // Context declarations whose meaning depends on their role in one exercise.
 // Lean may group adjacent names of the same type on one line.
 export const declarations = {
-  '0-5': {'S t':'S 是前缀和，t 是数列'},
   '1-3': {N:'高斯范数',unit:'判断元素能否求逆',z:'待证不可约的高斯整数'},
   '1-4': {D:'把 m、k 组成分数 m/2ᵏ'},
   '2-1': {'PI Max irreducible prime':'依次判断素理想、极大理想、不可约元、素数'},

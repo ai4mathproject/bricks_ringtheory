@@ -197,18 +197,19 @@ test('product quick mode generates a single pair field and preserves it across t
 test('term drawers commit exact, partial apply, scoped rewrites and blank existential witnesses',async()=>{
   const {createComposedStep}=await import('../ui/composed-step.js');
   const {allRingLevels:ringLevels}=await import('../course/ring/index.js');
+  const {addMemFixture}=await import('../test/add-mem-fixture.mjs');
   const dom=new JSDOM('<main></main>');
   const doc=dom.window.document;
   const fire=(el,type)=>el.dispatchEvent(new dom.window.Event(type,{bubbles:true,cancelable:true}));
   try {
     for(const [levelId,code,expected] of [
-      ['0-3','exact {arg}','exact addMem hs ht'],
-      ['0-3','apply {arg}','apply addMem'],
+      ['fixture','exact {arg}','exact addMem hs ht'],
+      ['fixture','apply {arg}','apply addMem'],
       ['1-3','apply {arg}','apply primeFactors at hp'],
       ['1-1','rw {arg}','rw [← eq] at hp'],
       ['1-1','use {arg}','use (8,5)'],
     ]) {
-      const level=ringLevels.find(l=>l.id==='ring-'+levelId);
+      const level=levelId==='fixture'?addMemFixture:ringLevels.find(l=>l.id==='ring-'+levelId);
       const block=level.blocks.find(b=>b.code===code);
       let result;
       const editor=createComposedStep(doc,{level,block,onCommit:s=>{result=s;}});

@@ -1,3 +1,4 @@
+import {addMemFixture} from './add-mem-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {application,ref,value,termText} from '../ui/term-bricks.js';
@@ -6,7 +7,7 @@ import {composeStep} from '../ui/composed-step.js';
 import {blocksFromSource} from '../ui/model.js';
 import {allRingLevels as ringLevels} from '../course/ring/index.js';
 
-const lesson=id=>ringLevels.find(l=>l.id==='ring-'+id);
+const lesson=id=>id==='fixture'?addMemFixture:ringLevels.find(l=>l.id==='ring-'+id);
 const block=(id,code)=>lesson(id).blocks.find(b=>b.code===code);
 test('explicit parameters skip implicit and instance arguments, with dependent substitution',()=>{
   assert.equal(slotParams('h','∀ (x : R), n • x = (0, 0)').length,1);
@@ -38,9 +39,9 @@ test('unfinished arguments never become placeholders in the real proof',()=>{
 
 test('composed expressions round-trip through tactic blocks and respect scope and parentheses',()=>{
   for (const [lessonId,pattern,terms,location,expected] of [
-    ['0-3','exact {arg}',[{text:'addMem hs ht'}],null,'exact addMem hs ht'],
-    ['0-3','apply {arg}',[{text:'addMem'}],undefined,'apply addMem'],
-    ['0-3','apply {arg}',[{text:'addMem'}],'⊢','apply addMem'],
+    ['fixture','exact {arg}',[{text:'addMem hs ht'}],null,'exact addMem hs ht'],
+    ['fixture','apply {arg}',[{text:'addMem'}],undefined,'apply addMem'],
+    ['fixture','apply {arg}',[{text:'addMem'}],'⊢','apply addMem'],
     ['1-3','apply {arg}',[{text:'primeFactors'}],'hp','apply primeFactors at hp'],
     ['1-1','rw {arg}',[{text:'foo (g a b)',reverse:true},{text:'h1'}],'hn','rw [← foo (g a b), h1] at hn'],
     ['1-1','use {arg}',[{text:'g a b'}],null,'use (g a b)'],
