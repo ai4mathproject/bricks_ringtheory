@@ -177,3 +177,28 @@ for(const [index,op,expected] of [
   assert.equal($('.hint-card,.step-row'),null);
   assert.equal(level.hints,old);
 });
+
+test('new players see rfl, can skip to the ring questions, and can return to their introduction',t=>{
+  const root=setup(t,'?lang=zh&mode=blocks');
+  const $=s=>root.querySelector(s);
+  mountGame(root,{levels,siteId:site.id,appliesCourseHint});
+  assert.equal($('[data-level]').value,'0');
+  assert.match($('[data-title]').textContent,/rfl/);
+  assert.equal($('[data-new-tactics] .new-tactic').dataset.tacticName,'rfl');
+  assert.equal($('.hint-card'),null);
+  const visit=(selector,index)=>{
+    const field=$(selector);
+    field.selectedIndex=index;
+    field.dispatchEvent(new Event('change'));
+  };
+  visit('[data-level]',11);
+  assert.equal($('[data-new-tactics] .new-tactic').dataset.tacticName,'obtain');
+  assert.equal(root.querySelectorAll('.palette-entry').length,7);
+  visit('[data-level]',14);
+  assert.equal(root.querySelectorAll('.palette-entry').length,8);
+  assert.equal($('[data-new-tactics] .new-tactic'),null);
+  visit('[data-world-select]',1);
+  assert.equal($('[data-title]').textContent,'直积环中的加法周期');
+  visit('[data-world-select]',0);
+  assert.equal($('[data-title]').textContent,levels[14].title);
+});

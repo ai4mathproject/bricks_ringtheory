@@ -1,3 +1,4 @@
+import {tacticLabel} from '../../ui/tactic-labels.js';
 import {buildWorld} from '../world.js';
 import {useTactic} from '../../runtime/use.js';
 import {worldGraph} from './graph.js';
@@ -48,7 +49,7 @@ const lessons=[
   },{
     unlock:'intro',title:['任取一个数，再假设','Introduce a number and a fact'],
     concept:['全称与蕴含','∀ 表示「对任意」。P → Q 表示「如果 P 成立，那么 Q 成立」。','For all and if','∀ means “for every”. P → Q means “if P then Q”.'],
-    example:'先任取一个自然数，再把“它等于 2”当作已知条件。两步都用同一块「引入」。',
+    example:'先任取一个自然数，再把“它等于 2”当作已知条件。两步都用同一块「'+tacticLabel('intro','zh')+'」。',
     task:['证明对任意自然数 n，如果 n = 2，那么 n + 1 = 2 + 1。','For every natural number n, prove that n = 2 implies n + 1 = 2 + 1.'],
     goal:'∀ n : Nat, n = 2 → n + 1 = 2 + 1',proof:'intro n\nintro h\nrw [h]',others:['intro x\nintro hx\nrw [hx]'],
   },{
@@ -116,8 +117,8 @@ function block(op,spec) {
   if(op==='rfl'||op==='simp') return b;
   b.code+=' {arg}';
   b.args=[];
-  if(op==='intro') b.args=['n','h','k','a','b'];
-  if(op==='apply') b.args=spec.apply ?? ['Nat.succ.inj'];
+  if(op==='intro') b.args=['n','h','h1','k','a','b'];
+  if(op==='apply') b.args=[...(spec.apply??[]),'Eq.symm'];
   if(op==='use') b.witnessType='Nat';
   if(op==='rw' && spec.rule) b.args=['['+spec.rule[0]+']','[← '+spec.rule[0]+']'];
   if(op==='obtain') b.args=(spec.obtain ?? []).map(([h,k,hk])=>({
@@ -148,10 +149,11 @@ function buildIntro() {
   return lessons.map((spec,index)=>{
     if(spec.unlock) unlocked.push(spec.unlock);
     const number=index+1;
+    const title=spec.title.map(text=>spec.unlock?spec.unlock+' · '+text:text);
     const [base]=buildWorld({
       id:'ring-0',title:['0 · ITP introduction','0 · ITP introduction'],
       description:['从自然数等式开始，用积木练习八种证明策略。','Learn eight proof tactics with natural numbers.'],
-      lessons:[{number,title:spec.title,intro:spec.task,hint:['',''],takeaway:[spec.concept[1],spec.concept[3]],
+      lessons:[{number,title,intro:spec.task,hint:['',''],takeaway:[spec.concept[1],spec.concept[3]],
         binders:spec.vars||'',goal:spec.goal,steps:spec.proof.split('\n'),
         prelude:[unlocked.includes('use')?useTactic:'',unlocked.includes('induction')?induction:'',spec.prelude].filter(Boolean).join('\n\n')}],
     });
@@ -160,17 +162,25 @@ function buildIntro() {
       guidedPractice:true,teachTactics:true,simpleByDefault:true,createWitnessEditor:witnessEditor,
       tacticSamples:samples,brickBudget:25,initialGoals:[{target:spec.goal,context:base.context}]});
     level.fixtures.valid.push(...spec.others??[]);
-    if(spec.rule) {
-      const [name,type,label,en]=spec.rule;
-      const signature=name+' : '+type;
-      for(const [lang,title] of [['zh',label],['en',en]]) {
-        const entry={name,label:title,signature,declaration:signature,description:title,descriptionLang:lang};
-        level.courseText[lang].priorTheorems=[entry];
-        level.courseText[lang].rewriteLabels={[name]:title};
-      }
-      level.priorTheorems=level.courseText.zh.priorTheorems;
-      level.rewriteLabels=level.courseText.zh.rewriteLabels;
+    const rules=[];
+    if(spec.rule) rules.push(spec.rule);
+    if(unlocked.includes('apply')) rules.push(['Eq.symm','∀ {x y : Nat}, x = y → y = x','等式的对称性','Symmetry of equality']);
+    for(const language of ['zh','en']) {
+      const page=level.courseText[language];
+      const zh=language==='zh';
+      page.priorTheorems=rules.map(([name,type,cn,en])=>{
+        const signature=name+' : '+type;
+        const symmetry=name==='Eq.symm';
+        return {name,label:zh?cn:en,signature,declaration:signature,descriptionLang:language,
+          description:symmetry?(zh?'等式的左右两边可以交换。':'The sides of an equality can be exchanged.'):(zh?spec.example:spec.concept[3]),
+          given:symmetry?'x = y':name==='nextAdd'?'k ∈ ℕ':'x, a, b ∈ ℕ',
+          conclusion:symmetry?'y = x':type.slice(type.indexOf(',')+1).trim()};
+      });
+      page.rewriteLabels=Object.fromEntries(page.priorTheorems.map(r=>[r.name,r.label]));
+      page.ruleLabels=page.rewriteLabels;
     }
+    const {priorTheorems,ruleLabels,rewriteLabels}=level.courseText.zh;
+    Object.assign(level,{priorTheorems,ruleLabels,rewriteLabels});
     replaceExamples(level);
     teach(level,number,spec);
     return level;

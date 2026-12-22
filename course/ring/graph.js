@@ -1,4 +1,4 @@
-// A single switch controls the public catalog, graph and legacy links.
+// A single switch controls the public catalog, graph and introduction links.
 export const showIntro=true;
 
 export function graphFor(includeIntro) {

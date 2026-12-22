@@ -39,7 +39,11 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.match(p.guide(),/撤销/);
       await p.undo();
     }
-    if(op==='obtain') assert.match(guide,/证明状态.*等式/);
+    if(op==='obtain') {
+      assert.match(guide,/证明状态.*等式/);
+      const option=[...p.palette('obtain').querySelector('select.argument').options].find(o=>o.value===command.slice(7));
+      assert.ok(option && guide.includes(option.textContent));
+    }
     if(op==='rw' && command.includes('←')) assert.match(guide,/左箭头/);
     if(command==='simp at h') assert.match(guide,/作用于.*「h」/);
     await p.play(command);

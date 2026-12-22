@@ -95,7 +95,10 @@ export function teach(level,number,spec) {
   const definition={id:'concept-'+number,label,signature,description:spec.example};
   level.definitionsEn=[{...definition,label:enLabel,signature:enSignature,description:spec.task[1]}];
   level.guide={definitions:[definition],example:spec.example,explainBinding:explanation,
-    describe:(target,context='')=>read(number,target,context.split('\n'))};
+    describe(target,context='') {
+      const state=read(number,target,context.split('\n'));
+      return state && {text:state.text,label:state.label};
+    }};
   level.stepHelp=({target,context=[]},lang)=>{
     const state=read(number,target,context);
     if(!state) return null;
