@@ -36,13 +36,13 @@ test('the cancellation lesson keeps other drafts and archives the old 0-7 exactl
   const id='ring-0-7';
   const old={source:'intro n\nintro h\nrw [h]',passed:true};
   const before={current:id,drafts:{'ring-archive-itp-v1':{},'ring-0-6':{passed:true},
-    [id]:old,'ring-0-8':{source:'apply h'}}};
+    [id]:old,'ring-0-9':{source:'apply h2 at h1'}}};
   const next=upgradeIntroProgress(before);
   assert.equal(next.current,id);
   assert.equal(before.drafts[id],old);
   assert.equal(next.drafts[id],undefined);
   assert.equal(next.drafts['ring-0-6'],before.drafts['ring-0-6']);
-  assert.equal(next.drafts['ring-0-8'],before.drafts['ring-0-8']);
+  assert.equal(next.drafts['ring-0-9'],before.drafts['ring-0-9']);
   const oldHint='lean4bricks.bricks_ringtheory.hints.v2.zh.'+id;
   localStorage.setItem(oldHint,JSON.stringify([{text:'n = 2'}]));
   assert.equal(loadHintOverrides(id,'zh'),null);
@@ -55,6 +55,32 @@ test('the cancellation lesson keeps other drafts and archives the old 0-7 exactl
   assert.deepEqual(stored.drafts['ring-archive-itp-v2'][id],old);
   assert.ok(!stored.drafts[id]?.passed);
   stored.drafts[id]={source:'intro b'};
+  assert.equal(upgradeIntroProgress(stored),stored);
+});
+
+test('0-8 opens the implication exercise even after the previous arithmetic exercise was solved',t=>{
+  const id='ring-0-8';
+  const root=setup(t,'?level='+id+'&lang=zh&mode=blocks');
+  const saved=upgradeIntroProgress({current:id,drafts:{
+    'ring-archive-itp-v1':{},'ring-archive-itp-v2':{},
+    'ring-0-7':{source:'intro b'},[id]:{source:'apply h\nrfl',passed:true},
+  }});
+  assert.equal(saved.current,id);
+  assert.equal(saved.drafts['ring-0-7'].source,'intro b');
+  assert.equal(saved.drafts['ring-archive-itp-v3'][id].source,'apply h\nrfl');
+  assert.equal(saved.drafts[id],undefined);
+  localStorage.setItem('lean4bricks.bricks_ringtheory.hints.v2.zh.'+id,JSON.stringify([{text:'n = 3'}]));
+  assert.equal(loadHintOverrides(id,'zh'),null);
+  localStorage.setItem(key,JSON.stringify(saved));
+  mountGame(root,{levels,siteId:site.id,appliesCourseHint});
+  assert.equal(root.querySelector('[data-goals]').textContent,'R');
+  assert.match(root.querySelector('[data-concepts]').textContent,/Prop.*hp : P.*正方形.*矩形.*对角线等长/);
+  assert.doesNotMatch(root.querySelector('[data-intro]').textContent,/1 \+ 1|n = 3|h2/);
+  assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
+  const stored=JSON.parse(localStorage.getItem(key));
+  assert.equal(stored.drafts['ring-archive-itp-v3'][id].passed,true);
+  assert.ok(!stored.drafts[id]?.passed);
+  stored.drafts[id]={source:'apply h2'};
   assert.equal(upgradeIntroProgress(stored),stored);
 });
 

@@ -11,7 +11,7 @@ const fields = {
 
 function keyFor(id, locale) {
   const language = normalizeLanguage(locale) || 'en';
-  const version=id==='ring-0-7'?'v3':id.startsWith('ring-0-')?'v2':'v1';
+  const version=['ring-0-7','ring-0-8'].includes(id)?'v3':id.startsWith('ring-0-')?'v2':'v1';
   return 'lean4bricks.bricks_ringtheory.hints.' + version + '.' + language + '.' + encodeURIComponent(id);
 }
 

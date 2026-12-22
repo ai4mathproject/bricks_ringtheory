@@ -21,6 +21,7 @@ export function visibleURL(href) {
 const replacedTutorials=[
   ['ring-archive-itp-v1',[1,2,3,4,5]],
   ['ring-archive-itp-v2',[7]],
+  ['ring-archive-itp-v3',[8]],
 ];
 export function upgradeIntroProgress(saved={}) {
   if(!showIntro) return saved;
@@ -36,7 +37,7 @@ export function upgradeIntroProgress(saved={}) {
       delete drafts[id];
     }
     drafts[key]=previous;
-    // Only the original five tutorials moved. Keep 0-7 open on its new task.
+    // Only the original five tutorials moved. Keep later replacements open at their original URLs.
     const reset=key==='ring-archive-itp-v1' && /^ring-0-[1-5]$/u.test(result?.current);
     result={...result,current:reset?levels[0].id:result?.current,drafts};
   }
