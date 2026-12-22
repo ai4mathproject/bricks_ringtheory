@@ -2,11 +2,11 @@
 
 [进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
 
-游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题和更换前的 0-7 存档单独保留。
+游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。已有玩家继续上次的进度，旧版五道入门题和更换前的 0-7、0-8 存档单独保留。
 
 ## World 0 · ITP introduction
 
-26 道自然数小题练习 18 种策略，覆盖 World 1 使用的全部 16 种积木，另外保留 `obtain` 和 `induction`。每关最多引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
+用 26 道自然数和命题逻辑小题练习 18 种策略，覆盖 World 1 使用的全部 16 种积木，另外保留 `obtain` 和 `induction`。每关最多引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
 
 | 关卡 | 新策略 | 练习内容 |
 |---|---|---|
@@ -14,7 +14,8 @@
 | 0-3 至 0-4 | `rw` | 按等式正向和反向替换 |
 | 0-5 至 0-6 | `simp` | 分别化简目标和假设 |
 | [0-7](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-7&lang=zh&mode=blocks) | `intro` | 先任取 b，再假设 n + a = n + b，证明加法左消去律 |
-| 0-8 至 0-9 | `apply` | 从目标倒推，或从已知条件往前推 |
+| [0-8](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-8&lang=zh&mode=blocks) | `apply` | 已知 P、P → Q 和 Q → R，从目标 R 倒推 |
+| 0-9 | `apply … at` | 把规则用在已知条件上，向前推理 |
 | 0-10 至 0-11 | `use` | 自己给出自然数并验证 |
 | 0-12 至 0-13 | `obtain` | 从存在性条件中取出数和等式，合并两段增量 |
 | 0-14 至 0-15 | `induction` | 证明零加任意自然数不变，再证明计数器的读数 |
