@@ -103,7 +103,7 @@ function read(number,target,context,spec) {
       if(key.startsWith('∀')) return step('证明对每个自然数 n，方程都有自然数解。','先任取参数 n，再求解 k。','Start with an arbitrary parameter n, then solve for k.','intro n');
       const n=[...facts].find(([,type])=>type==='Nat')?.[0] ?? 'n';
       if(key.startsWith('∃')) return step('用 '+n+' 表示方程的解 k。','右边的两项都有因数 2。提取公因数后，括号里是什么？',
-        'Both terms on the right have a factor of 2. What remains after factoring it out?','use');
+        'What remains inside the parentheses after factoring out 2 on the right?','use');
       const extra=/^2\*\(([^()+]+)\+(\d+)\)=/u.exec(key);
       if(/^2\*\d+=/u.test(key) || key.startsWith('2*'+n+'=') || (extra?.[1]===n && Number(extra[2])!==1)) return step('检查代入的式子能否对任意 '+n+' 成立。',
         '分别取 '+n+' = 0 和 '+n+' = 1。代入的式子在两种情况下都满足方程吗？','Check your proposed solution for two different values of the parameter.','undo');
