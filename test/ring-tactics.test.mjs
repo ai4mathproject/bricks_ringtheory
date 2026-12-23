@@ -7,7 +7,7 @@ import {restoreDraft,blocksFromSource,serializeSteps} from '../ui/model.js';
 import {simpSpans,parseFocusedSimp} from '../ui/focused-simp.js';
 
 test('Ring Theory gives each tactic one bilingual name and one editor across its 46 lessons',()=>{
-  const expected={simp:'化简',use:'给出',rfl:'自反',decide:'核对计算',exact:'指定依据',unfold:'展开定义'};
+  const expected={simp:'化简',use:'给出',rfl:'自反',decide:'核对计算',exact:'恰好是',unfold:'展开定义'};
   const seen=new Map();
   for (const level of allRingLevels) for(const b of level.blocks) {
     const op=b.code.split(' ')[0];
