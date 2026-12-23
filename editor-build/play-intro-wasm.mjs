@@ -73,11 +73,15 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       } else assert.match(guide,/恰好是.*hp : P/);
     }
     if(i===11 && j===0) {
+      assert.match(p.root.querySelector('[data-intro]').textContent,/求方程 2n = 6 的一个自然数解/);
+      assert.match(p.text(),/2n = 6/);
       await p.play('use 2');
       assert.match(p.guide(),/撤销/);
       await p.undo();
     }
     if(i===12 && j===1) {
+      assert.match(p.root.querySelector('[data-intro]').textContent,/2k = 2n \+ 2/);
+      assert.match(p.text(),/表示方程的解 k/);
       for(const trial of ['use 3','use (n+2)']) {
         await p.play(trial);
         assert.match(p.guide(),/撤销/);

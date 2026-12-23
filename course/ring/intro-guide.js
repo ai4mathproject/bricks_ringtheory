@@ -96,18 +96,18 @@ function read(number,target,context,spec) {
         'Keep the equality of the two sums available as you work on the conclusion.','undo');
     }
     case 12:
-      if(key.startsWith('∃')) return step('找出每组的颗数。','把六颗棋子一对一对地分到两边。每边会有几颗？','How many counters would go into each of the two equal groups?','use');
+      if(key.startsWith('∃')) return step('求方程 2n = 6 的一个自然数解。','哪个自然数的两倍是 6？','Which natural number doubles to 6?','use');
       if(/^2\*\d+=6$/u.test(key) && key!=='2*3=6') return invalid();
-      return step('核对两组加起来是否有六颗。','算出左边的乘积，再与总数比较。','Evaluate the product and compare it with the total.','rfl');
+      return step('验证代入的数是否满足方程。','算出左边的乘积，看看结果是否等于 6。','Evaluate the product and compare it with the total.','rfl');
     case 13: {
-      if(key.startsWith('∀')) return step('对任意起始颗数，证明都能重新平分。','先让每组原来的颗数任意给定。','Start with an arbitrary initial group size.','intro n');
+      if(key.startsWith('∀')) return step('证明对每个自然数 n，方程都有自然数解。','先任取参数 n，再求解 k。','Start with an arbitrary parameter n, then solve for k.','intro n');
       const n=[...facts].find(([,type])=>type==='Nat')?.[0] ?? 'n';
-      if(key.startsWith('∃')) return step('用 '+n+' 表示新的每组颗数。','新来的两颗要平分。每一组比原来多了几颗？',
-        'How many of the two new counters does each group receive?','use');
+      if(key.startsWith('∃')) return step('用 '+n+' 表示方程的解 k。','右边的两项都有因数 2。提取公因数后，括号里是什么？',
+        'Both terms on the right have a factor of 2. What remains after factoring it out?','use');
       const extra=/^2\*\(([^()+]+)\+(\d+)\)=/u.exec(key);
-      if(/^2\*\d+=/u.test(key) || key.startsWith('2*'+n+'=') || (extra?.[1]===n && Number(extra[2])!==1)) return step('检查这个选择能否适用于任意起始颗数。',
-        '试着改变起始颗数。新的每组颗数会随之发生怎样的变化？','Vary the initial group size. How should your choice change?','undo');
-      return step('核对两组的新总数。','乘法按第二个因子递推。第二个因子增加 1 时，乘积就增加第一个因子。',
+      if(/^2\*\d+=/u.test(key) || key.startsWith('2*'+n+'=') || (extra?.[1]===n && Number(extra[2])!==1)) return step('检查代入的式子能否对任意 '+n+' 成立。',
+        '分别取 '+n+' = 0 和 '+n+' = 1。代入的式子在两种情况下都满足方程吗？','Check your proposed solution for two different values of the parameter.','undo');
+      return step('验证代入 k 后等式两边是否相等。','乘法按第二个因子递推。第二个因子增加 1 时，乘积就增加第一个因子。',
         'Multiplication recurses on the second factor. Increasing it by one adds the first factor to the product.','rfl');
     }
     case 14:
