@@ -243,7 +243,7 @@ export function teach(level,number,spec) {
       operation=guide('exact',command,
         say('在「策略」里找到「{exact}」积木，点旁边的选择框。在浮窗中选「'+name+'」，核对 '+name+' : '+target+'。触屏上再点「选用」。',
           'Open the picker beside {exact} in Tactics. Choose '+name+' and check '+name+' : '+target+'. On touchscreens, tap Choose.'),
-        say('点一下「{exact}」积木。'+name+' 已经证明了 '+target+'，所以这个目标就完成了。',
+        say('选好后，积木上会显示「{exact} '+name+'」。点一下「{exact}」积木，用 '+name+' 完成目标 '+target+'。',
           'Click {exact}. The proof '+name+' establishes '+target+' directly.'));
     }
     if(number===7) {

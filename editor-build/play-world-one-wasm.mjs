@@ -223,7 +223,7 @@ test('1-4 · recover from a wrong denominator and build a quotient of two dyadic
   await p.play('rw [integer]');
   assert.match(p.guide(),/分母为 1.*x 和 y/);
   await p.sequence(['rw [integer]','constructor']);
-  assert.match(p.guide(),/指定依据.*hb/);
+  assert.match(p.guide(),/恰好是.*hb/);
   await p.sequence(['exact hb','rfl']);
   p.done(25);
 });

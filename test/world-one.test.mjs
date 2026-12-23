@@ -133,7 +133,7 @@ test('all Gaussian proof routes are selectable without typing a hidden rule',()=
   assert.equal(gaussian.stepHelp({target,context:before},'zh').example,'apply mem_of_coords at myEq');
   const done=gaussian.stepHelp({target,context:['myEq : '+target]},'zh');
   assert.equal(done.example,'assumption');
-  assert.match(done.operation.steps.join(' '),/自动匹配假设.*myEq.*指定依据.*myEq/u);
+  assert.match(done.operation.steps.join(' '),/自动匹配假设.*myEq.*恰好是.*myEq/u);
 });
 
 test('1-2 gives every book choice a localized mathematical statement, independent of the proof route',()=>{
@@ -183,7 +183,7 @@ test('1-4 names the actual input field and directs the zero equality to an avail
   const help=target=>dyadic.stepHelp({target,context:[]},'zh');
   const equation=help('0 = D 0 0').operation;
   assert.equal(equation.op,'exact');
-  assert.match(equation.steps.join(' '),/指定依据.*零的表示/);
+  assert.match(equation.steps.join(' '),/恰好是.*零的表示/);
   assert.ok(dyadic.blocks.find(b=>b.code==='exact {arg}').args.includes('zeroD'));
   for (const [names,caption] of [['m k n l','整数 m'],['k n l','自然数 k'],['n l','整数 n'],['l','自然数 l']]) {
     const op=help('∃ '+names+', D n l ≠ 0 ∧ Z a / Z b = D m k / D n l').operation;
@@ -192,4 +192,14 @@ test('1-4 names the actual input field and directs the zero equality to an avail
     assert.equal(op.command,null);
   }
   assert.equal(help('∃ k, D a k - D b l = D (a - b) k').operation.op,'undo');
+});
+
+test('1-1 cites an existing equality by name and reserves typing for a compound term',()=>{
+  const instructions=(target,context)=>rings[0].stepHelp({target,context:['n : Nat',...context]},'zh').operation.steps.join(' ');
+  const target='n • (1, 0) = (0, 0)';
+  for(const guide of [instructions('n = 0',['myZero : n = 0']),instructions(target,['atOne : '+target])]) {
+    assert.match(guide,/恰好是.*选「(?:myZero|atOne)」/);
+    assert.doesNotMatch(guide,/输入|确认参数/);
+  }
+  assert.match(instructions(target,['hall : ∀ x : R, n • x = (0,0)']),/输入 Lean 表达式….*hall \(1,0\)/);
 });

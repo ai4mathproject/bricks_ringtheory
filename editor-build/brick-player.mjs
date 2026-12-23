@@ -152,8 +152,21 @@ export async function playLevel(t,number) {
     }
     assert.equal(field('.palette-code').textContent,command);
     assert.equal(field('.palette-piece').disabled,false,'disabled '+command);
+    const choice=op==='exact' && field('.theorem-trigger').textContent;
     await click(field('.brick-face'),expectError);
     assert.equal(calls.at(-1).source.split('\n').at(-1),command);
+    if(op==='exact') {
+      const placed=[...root.querySelectorAll('[data-steps] .step-row')].at(-1);
+      assert.equal(placed.querySelector('.step-title strong').textContent,'恰好是');
+      assert.equal(placed.querySelector('.theorem-trigger').textContent,choice);
+      if(number==='0-8') {
+        assert.equal(choice,arg);
+        assert.equal(placed.querySelector('pre').textContent,command);
+        const menu=placed.querySelector('select[data-theorem=exact]');
+        assert.equal(menu.value,arg);
+        assert.deepEqual([...menu.options].filter(o=>!o.hidden && !o.dataset.manual).map(o=>o.value),['h1','h2']);
+      }
+    }
   }
   async function sequence(steps) {for(const step of steps) await play(step);}
   async function focusSimp(expression,command,location='hp') {

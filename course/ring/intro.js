@@ -67,11 +67,11 @@ const lessons=[
     takeaway:['两个和都至少是 n，所以两边都能减去 n。把这一步写成等式链，就得到 a = (n + a) − n = (n + b) − n = b。',
       'Both sums are at least n, so we can subtract n on each side. This gives a = (n + a) − n = (n + b) − n = b.'],
   },{
-    unlock:'exact',logic:'cite',title:['直接引用一个证明','Cite a proof'],
+    unlock:'exact',logic:'cite',title:['找出目标的证明','Cite a proof'],
     concept:['命题与证明','P : Prop 表示 P 是一个命题。若有 h : P，冒号左边的 h 是证明的名字，右边的 P 是它证明的命题。',
       'Propositions and proofs','P : Prop declares a proposition. In h : P, the name h refers to a proof and P is the proposition it proves.'],
     example:'例如，设 P 表示“这张牌是红色的”，Q 表示“这张牌的点数是 7”。先看每条依据直接证明了哪句话。',
-    task:['已知 h1 : Q 和 h2 : P。目标是 P。用「'+tacticLabel('exact','zh')+'」选出能直接证明 P 的依据。',
+    task:['已知 h1 : Q 和 h2 : P。要证明 P，请用「'+tacticLabel('exact','zh')+'」积木选出与目标相符的假设。',
       'Given h1 : Q and h2 : P, prove P. Select the proof that matches the goal directly.'],
     vars:'(P Q : Prop) (h1 : Q) (h2 : P)',goal:'P',proof:'exact h2',
     takeaway:['h2 直接证明了 P。换成目标 P → P 时，恒等函数 id 就够了，它把输入的证明原样交还，无须事先知道 P 是否成立。',
@@ -254,7 +254,7 @@ function buildIntro() {
       if(spec.logic==='forward') level.tacticSamples.apply='apply h1 at hp';
       if(spec.logic==='cite') {
         level.tacticNotes.exact=[
-          '若已有 h : A，目标恰好是 A，直接用 exact h。选择时比较冒号右边的命题与目标，提交时用冒号左边的名字。',
+          '若目标是 A，已有 h : A，要找的证明恰好是 h。用 exact h 就能完成目标。先看冒号右边的命题，再选左边的名字。',
           'With h : A and goal A, write exact h. Match the proposition on the right of the colon and cite the name on the left.',
         ];
       }

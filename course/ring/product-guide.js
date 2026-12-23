@@ -233,16 +233,19 @@ export function productHelp(state,language) {
             'Click {have} above the fields. The new equality appears under the name you chose.')));
     }
   }
+  const cite=name=>make('已有条件直接给出了当前等式。','A local fact already states this equality.','exact '+name,
+    guide('exact','exact '+name,say('在「策略」里点「{exact}」旁边的选择框，在浮窗里选「'+name+'」，再点「{exact}」积木。',
+      'Open the picker beside {exact}, select '+name+' and click the block.')));
   if(key===n+'=0') {
-    if(zero) return make('已有条件直接给出了当前等式。','A local fact already states this equality.','exact '+zero,
-      guide('exact','exact '+zero,say('在「策略」里点「{exact}」旁边的选择框，选「手动输入参数」。填 '+zero+'，点「确认参数」，再点「{exact}」积木。','Enter '+zero+' manually in {exact}, confirm and click the block.')));
+    if(zero) return cite(zero);
     if(all || expanded || atPoint) return make('把 (1,0) 加若干次，第一项就是相加的次数。','The first coordinate of repeated sums of (1,0) is the count.',
       'apply firstCoord',guide('apply','apply firstCoord',say('在「策略」里点「{apply}」旁边的选择框，选「手动输入参数」。填 firstCoord，点「确认参数」，再点「{apply}」积木。','Enter firstCoord manually in {apply}, confirm and click the block.')));
   }
-  if(key===n+'•(1,0)=(0,0)' && (all || expanded || atPoint)) {
-    const term=all?all+' (1,0)':expanded?expanded+' 1 0':atPoint;
+  if(key===n+'•(1,0)=(0,0)' && find(key)) return cite(find(key));
+  if(key===n+'•(1,0)=(0,0)' && (all || expanded)) {
+    const term=all?all+' (1,0)':expanded+' 1 0';
     return make('全称条件对这个数对也成立。','Apply the universal assumption to this pair.','exact '+term,
-      guide('exact','exact '+term,say('在「策略」里点「{exact}」旁边的选择框，选「手动输入参数」。填 '+term+'，点「确认参数」，再点「{exact}」积木。','Enter '+term+' manually in {exact}, confirm and click the block.')));
+      guide('exact','exact '+term,say('在「策略」里点「{exact}」旁边的选择框，选「输入 Lean 表达式…」。填 '+term+'，点「确认参数」，再点「{exact}」积木。','Enter '+term+' manually in {exact}, confirm and click the block.')));
   }
   if(key===period) return give('k','只看第二项。从 0 开始每次加 2，记录除以 6 的余数，直到第一次得到 0。',
     'Start at zero. Add two repeatedly modulo six. When do you first reach zero again?');

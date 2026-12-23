@@ -53,7 +53,9 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     if(i===7) {
       assert.equal(p.target(),'P');
       assert.match(p.facts(),/h1 : Q.*h2 : P/);
-      assert.match(guide,/指定依据.*h2 : P/);
+      assert.match(guide,/恰好是.*h2 : P.*恰好是 h2/);
+      assert.doesNotMatch(guide,/手动输入/);
+      assert.equal(p.palette('exact').querySelector('.theorem-trigger').textContent,'选择假设或定理…');
       await p.play('exact h1',{expectError:true});
       assert.match(p.guide(),/撤销/);
       await p.undo();
@@ -68,7 +70,7 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       if(j<2) {
         assert.match(guide,/作用于.*「目标」/);
         assert.ok(guide.includes(['从 R 变成了 Q','从 Q 变成了 P'][j]));
-      } else assert.match(guide,/指定依据.*hp : P/);
+      } else assert.match(guide,/恰好是.*hp : P/);
     }
     if(i===11 && j===0) {
       await p.play('use 2');
