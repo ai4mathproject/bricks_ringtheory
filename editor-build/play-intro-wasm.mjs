@@ -46,9 +46,12 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.doesNotMatch(guide,/use \d|填 3|填 0|a\s*\+\s*b/);
       assert.match(p.palette('use').querySelector('.witness-fields label span').textContent,/自然数/);
     }
+    const task=p.root.querySelector('[data-intro]').textContent;
+    const concepts=p.root.querySelector('[data-concepts]').textContent;
+    const math=p.root.querySelector('.hint-body').textContent;
+    assert.doesNotMatch([concepts,task,p.text(),p.facts(),math,guide].join(' '),
+      /棋子|计数器|读数|身高|比丙矮|这张牌|四边形|正方形|矩形|对角线|在例子中|走到|走回|每组|平分/u);
     if(i===15 || i===16) {
-      const task=p.root.querySelector('[data-intro]').textContent;
-      assert.doesNotMatch([task,p.text(),p.facts(),guide].join(' '),/计数器|读数|走了|走 n 步/);
       if(j===0) {
         assert.match(task,i===15?/f\(0\) = 0.*f\(k \+ 1\).*f\(n\) = n/:/f\(0\) = g\(0\).*f\(k \+ 1\).*g\(k \+ 1\).*f\(n\) = g\(n\)/s);
         assert.match(p.facts(),/初值.*数列 f 的递推式/);
@@ -62,6 +65,7 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     }
     if(i===7) {
       assert.equal(p.target(),'P');
+      assert.equal(p.text(),'证明命题 P。');
       assert.match(p.facts(),/h1 : Q.*h2 : P/);
       assert.match(guide,/恰好是.*h2 : P.*恰好是 h2/);
       assert.doesNotMatch(guide,/手动输入/);
@@ -74,7 +78,7 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     if(i===8 && j===2) assert.match(p.facts(),/hp : P.*hq : Q/);
     if(i===9) {
       assert.equal(p.target(),['R','Q','P'][j]);
-      assert.ok(p.text().includes(['对角线等长','矩形','正方形'][j]));
+      assert.equal(p.text(),'证明命题 '+p.target()+'。');
       assert.match(p.facts(),/hp : P已知 P 成立.*h1 : P → Q.*h2 : Q → R/);
       assert.ok(guide.includes(['h2 : Q → R','h1 : P → Q','hp : P'][j]));
       if(j<2) {

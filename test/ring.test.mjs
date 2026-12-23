@@ -80,6 +80,20 @@ test('the local rules, hints and step palettes agree with both lesson languages'
   assert.deepEqual(previous,order);
 });
 
+test('World 0 states each problem in mathematical terms in both languages',()=>{
+  const lessons=levels.filter(l=>l.id.startsWith('ring-0-'));
+  assert.equal(lessons.length,26);
+  for(const level of lessons) {
+    const {courseText,guide,definitionsEn}=level;
+    assert.doesNotMatch(JSON.stringify([courseText,guide,definitionsEn]),
+      /棋子|计数器|身高|这张牌|四边形|正方形|矩形|对角线|在例子中|每组|平分|quadrilateral|diagonal|rectangle|playing card|counters?\b|height\b/iu,level.id);
+    assert.match(courseText.zh.intro,/证明|求方程/u,level.id);
+    for(const {intro} of Object.values(courseText)) {
+      assert.doesNotMatch(intro,/积木|点击|先把|试着|试用|先假设|再用|下拉框|Lean|\b(?:simp|decide|intro|apply|exact|assumption|use)\b/iu,level.id);
+    }
+  }
+});
+
 test('every World 1 tactic has its own first-use exercise in the introduction',()=>{
   const lessons=world=>levels.filter(l=>l.id.startsWith('ring-'+world+'-'));
   const head=source=>source.split(/\s/u,1)[0];
