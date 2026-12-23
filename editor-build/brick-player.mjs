@@ -13,10 +13,10 @@ import {makeApplicationMatchChecker} from '../ui/application-matches.js';
 import {makeRewriteMatchChecker} from '../ui/rewrite-matches.js';
 import {makeApplicableRulesChecker} from '../ui/applicable-rules.js';
 
-export async function playLevel(t,number) {
+export async function playLevel(t,number,difficulty=process.env.BRICK_DIFFICULTY || 'auto') {
   const id='ring-'+number;
   const level=levels.find(l=>l.id===id);
-  const root=setup(t,'?level='+id+'&lang=zh&mode=blocks');
+  const root=setup(t,'?level='+id+'&lang=zh&mode=blocks&difficulty='+difficulty);
   const runtime=await createNodeChecker();
   t.after(()=>runtime.dispose());
   const check=makeProofChecker(runtime.check);
@@ -34,6 +34,7 @@ export async function playLevel(t,number) {
     },
   });
   const $=selector=>root.querySelector(selector);
+  assert.equal(root.dataset.difficulty,difficulty);
   const draft=()=>JSON.parse(localStorage.getItem(key)).drafts[id];
   const text=()=>$('[data-goal-meaning]').textContent;
   const target=()=>$('[data-goals]').textContent;
@@ -238,5 +239,5 @@ export async function playLevel(t,number) {
   }
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);
   inspect();
-  return {play,sequence,focusSimp,hint,guide,done,labels,text,target,facts,palette,undo:()=>click($('[data-undo]'))};
+  return {play,sequence,focusSimp,hint,guide,done,labels,text,target,facts,palette,root,undo:()=>click($('[data-undo]'))};
 }
