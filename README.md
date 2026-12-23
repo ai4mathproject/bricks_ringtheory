@@ -6,7 +6,7 @@
 
 ## World 0 · ITP introduction
 
-用 26 道自然数和命题逻辑小题练习 18 种策略，覆盖 World 1 使用的全部 16 种积木，另外保留 `obtain` 和 `induction`。每关最多引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
+用 26 道关于自然数、命题逻辑和递推数列的题目练习 18 种策略，覆盖 World 1 使用的全部 16 种积木，另外保留 `obtain` 和 `induction`。每关最多引入一种新积木，之前出现的积木会留在工具箱里。点「获取提示」先读数学思路，展开「操作指南」再查看要选的字段、操作顺序和预期结果。
 
 | 关卡 | 新策略 | 练习内容 |
 |---|---|---|
@@ -19,17 +19,17 @@
 | [0-10](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-10&lang=zh&mode=blocks) | `apply` | 已知 P、P → Q 和 Q → R，从目标 R 倒推 |
 | 0-11 | `apply … at` | 把两条规则用在条件上，向前推理 |
 | 0-12 至 0-13 | `use` | 求方程的自然数解，再解含参数的方程 |
-| 0-14 至 0-15 | `obtain` | 取出数和等式，合并两段增量 |
+| 0-14 至 0-15 | `obtain` | 证明有前驱的自然数非零，再证明自然数序关系的传递性 |
 | 0-16 至 0-17 | `induction` | 证明递推数列的通项公式，再证明两个数列逐项相等 |
 | 0-18 | `symm` | 交换等号两边，再引用条件 |
-| 0-19 | `intros` | 一次引入三个变量和两个条件，再替换相等的数 |
+| 0-19 | `intros` | 由 a = b 和 b < c 证明 a < c |
 | 0-20 | `have` | 把具体的数代入全称条件，给等式取名 |
-| 0-21 | `constructor` | 把“并且”拆成两个目标 |
-| 0-22 | `contradiction` | 让正数条件和零等式产生矛盾 |
+| 0-21 | `constructor` | 由 P 和 P → Q 证明 P ∧ Q |
+| 0-22 | `contradiction` | 证明 0 < n 和 n = 0 不能同时成立 |
 | 0-23 | `decide` | 用余数判断整除 |
 | 0-24 | `interval_cases` | 枚举严格上下界之间的自然数，核对平方的余数 |
 | 0-25 | `unfold` | 展开偶数的定义，给出见证 |
-| 0-26 | `simp` 局部化简 | 只计算等式左边选中的一项 |
+| 0-26 | `simp` 局部化简 | 由 0 + n = 0 + m 证明 n = 0 + m |
 
 [0-5 自动化简](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-5&lang=zh&mode=blocks) 对照手动改写，逐项说明 `Nat.add_zero`、`Nat.zero_add` 和 `eq_self`。标有 `@[simp]` 的定理会加入默认化简规则集。详见 [Lean 的化简器说明](https://lean-lang.org/doc/reference/latest/The-Simplifier/)。
 
