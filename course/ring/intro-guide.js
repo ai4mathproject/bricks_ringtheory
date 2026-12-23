@@ -14,20 +14,19 @@ function read(number,target,context,spec) {
     'Check the proposed number against both sides of the equation.','undo');
   if(spec.logic && /^[PQR](?:→[PQR])*$/u.test(key)) {
     if(spec.logic==='cite' && key==='P') {
-      return step('在例子中，要证这张牌是红色的。','把目标 P 与每条依据冒号右边的命题比较。哪一条直接给出了 P？',
+      return step('证明命题 P。','把目标 P 与每条依据冒号右边的命题比较。哪一条直接给出了 P？',
         'Compare P with the proposition to the right of each colon. Which fact proves P directly?','exact '+(find('P')??'h2'));
     }
     const forward=spec.logic==='forward';
-    const chain=forward || spec.logic==='backward';
     if(key.includes('→')) {
       const first=key[0];
       const preferred=first==='P'?'hp':'hq';
       const name=facts.has(preferred)?'h':preferred;
       return step('假设 '+first+' 成立，证明 '+key.slice(2).split('→').join(' → ')+'。',
-        first==='P'?'箭头左边的 P 是可以暂时假设的条件。怎样给这条条件一个名字？':'先前的条件仍然有效。现在还有哪个前提可以假设？',
+        first==='P'?'要证明这个蕴含命题，可以先假设哪个命题成立？':'在已有假设下，下一条可以假设的前提是什么？',
         'Assume the premise '+first+' and give its proof a name.','intro '+name);
     }
-    const reading=chain?{P:'在例子中，要证这个四边形是正方形。',Q:'在例子中，要证这个四边形是矩形。',R:'在例子中，要证这个四边形的两条对角线等长。'}[key]:'证明命题 '+key+'。';
+    const reading='证明命题 '+key+'。';
     const proof=find(key);
     if(proof) return step(reading,'哪条条件本身就说明 '+key+' 成立？比较每个名字右边的命题和当前目标。',
       'Which hypothesis already proves '+key+'? Compare each fact with the current goal.',
@@ -50,16 +49,16 @@ function read(number,target,context,spec) {
   if(!/[=≠∀∃<≤]/u.test(key) && !['False','Even4'].includes(key)) return null;
   if(number>17) return practiceStep(spec.practice??spec.unlock,{key,step,find,facts,invalid});
   switch(number) {
-    case 1: return step('证明一个数等于它自己。','从左到右逐项比较等号两边，需要知道 n 的值吗？','Do you need to know n if both sides are identical?','rfl');
-    case 2: return step('核对左边的和与右边的数。','先算出左边的和。两个式子算完后是否相同？','Evaluate the sum. Do the results match?','rfl');
+    case 1: return step('证明 n + 1 与自身相等。','从左到右逐项比较等号两边，需要知道 n 的值吗？','Do you need to know n if both sides are identical?','rfl');
+    case 2: return step('验证 2 + 2 = 4。','先算出左边的和。两个式子算完后是否相同？','Evaluate the sum. Do the results match?','rfl');
     case 3: return step('证明两个相等的数各加 1 后仍相等。','把等号两边的加数换成同一个数。','Can you express both sides with the same addend?','rw [h]');
     case 4:
-      if(key==='b+1=c+1') return step('证明 b 和 c 加 1 的结果相同。','h2 把 c 和 b 联系起来。试着从 b 走回 c。','Use the equality between c and b in reverse.','rw [← h2]');
+      if(key==='b+1=c+1') return step('证明 b 和 c 加 1 的结果相同。','已知 h2 : c = b。要把 b 替换为 c，应如何使用这个等式？','Use the equality between c and b in reverse.','rw [← h2]');
       if(key==='a+1=b+1') return step('证明 a 和 b 加 1 的结果相同。','哪条已知等式把 a 和 b 联系起来？','Which fact connects a and b?','rw [h1]');
       return step('证明 a + 1 和 c + 1 相等。','a 和 c 都等于同一个数，先把 a 换成那个数。','Both equal the same number. Replace a first.','rw [h1]');
     case 5:
       if(key==='0+n=n') return step('核对左边的 0 + n。','右边的零已经去掉了。还剩哪个零？','Which zero remains?','rw [Nat.zero_add]');
-      return step('证明加上两个零仍得到 n。','先看 n + 0，再看 0 加上这个结果。两次加法是否改变了 n？','Look at n + 0, then at zero plus that result. Does either addition change n?','simp');
+      return step('证明 0 + (n + 0) = n。','先看 n + 0，再看 0 加上这个结果。两次加法是否改变了 n？','Look at n + 0, then at zero plus that result. Does either addition change n?','simp');
     case 6:
       if(key==='n=m') {
         if(find('n=m')) return step('证明 n = m。','目标和条件已经是同一个等式。怎样把两边换成同一个数？',
@@ -74,7 +73,7 @@ function read(number,target,context,spec) {
         return step('比较等式中加上又减去的数。','式子里多出了一次加减。先把它还原，看看原来的两个和在哪里。',
           'Undo the extra addition and subtraction before working with the premise and conclusion.','simp');
       }
-      if(key.startsWith('∀')) return step('要证明这个结论对每个自然数 b 都成立。','n 和 a 已经给定。要对所有 b 成立，就得让 b 也能取任意值。',
+      if(key.startsWith('∀')) return step('证明对任意 b ∈ ℕ，若 n + a = n + b，则 a = b。','n 和 a 已经给定。要对所有 b 成立，就得让 b 也能取任意值。',
         'The numbers n and a are given. Let b be an arbitrary natural number.','intro b');
       const b=key.split('=').at(-1);
       if(key.includes('→')) return step('假设 n + a 与 n + '+b+' 相等，证明 a = '+b+'。',
@@ -85,12 +84,12 @@ function read(number,target,context,spec) {
       const expanded=find('n+(n+a-n)=n+'+b);
       if(!h && expanded) return step('已知等式里多了一次加减。','条件中先加 n 再减 n 的部分能化成什么？',
         'Simplify the extra addition and subtraction in the hypothesis.','simp at '+expanded);
-      if(key==='a='+b && h) return step('证明两个和中除 n 以外的部分相等。',
+      if(key==='a='+b && h) return step('证明 a = '+b+'。',
         '要用上关于 n + a 的等式，怎样把 a 写成先加 n、再减 n 的式子？',
         'How can you express a using n + a and a subtraction?','rw [← undoAdd n a]');
       if(key==='n+a-n='+b && h) return step('证明从 n + a 中减去 n 会得到 '+b+'。',
         '哪个已知条件能把 n + a 换成 n + '+b+'？','Which hypothesis lets you replace n + a by the other sum?','rw ['+h+']');
-      if(key==='n+'+b+'-n='+b) return {...step('证明先加 n 再减 n 会回到 '+b+'。',
+      if(key==='n+'+b+'-n='+b) return {...step('证明 (n + '+b+') − n = '+b+'。',
         '左边加上了多少，又减去了多少？','Which number was added and then subtracted?','simp'),canUndoAdd:true};
       return step('比较等号两边的式子。','回看上一步，能否保留两个和相等的条件，再去改写结论？',
         'Keep the equality of the two sums available as you work on the conclusion.','undo');
@@ -111,19 +110,19 @@ function read(number,target,context,spec) {
         'Multiplication recurses on the second factor. Increasing it by one adds the first factor to the product.','rfl');
     }
     case 14:
-      if(facts.has('h')) return step('证明 n 不等于零。','条件 h 保证存在一个自然数，知道它与 n 的关系就够了。','Use the number and the equality supplied by h.','obtain h');
+      if(facts.has('h')) return step('证明 n 不等于零。','条件 h 中的自然数 k 满足哪个等式？','Use the number and the equality supplied by h.','obtain h');
       if(key==='n≠0') {
         const proof=[...facts].find(([,value])=>value.startsWith('n = '))?.[0];
         return step('证明 n 不可能是零。','把 n 写成一个自然数加 1。','Express n as a natural number plus one.','rw ['+proof+']');
       }
       return step('证明自然数加 1 不可能是零。','即使从最小的自然数开始，加 1 也会大于零。','Even the smallest natural number becomes positive after adding one.','simp');
     case 15:
-      if(facts.has('h1')) return step('找出从 x 到 z 的总增量。','先看从 x 到 y 的第一段。已知它存在，可以给它取一个名字。','Start with the increment from x to y.','obtain h1');
-      if(facts.has('h2')) return step('还需要从 y 到 z 的增量。','第二条存在性条件给出剩下的一段。','Use the second existence claim.','obtain h2');
-      if(key.startsWith('∃')) return step('把两段的增量合成一个自然数。','先增加 a，再增加 b，一共增加了多少？','How much do two successive increments add up to?','use');
-      if(key==='x+(a+b)=z') return step('把两段加法和已知条件对齐。','怎样挪动括号，能让 x + a 先出现？','Regroup the sum so x + a appears first.','rw [← Nat.add_assoc]');
-      if(key==='x+a+b=z') return step('先核对从 x 到 y 的一段。','在条件中找 x + a 等于哪个数。','Look for the value of x + a.','rw [ha]');
-      if(key==='y+b=z') return step('核对从 y 到 z 的一段。','剩下的等式正是第二段的条件。','The second equality matches this goal.','rw [hb]');
+      if(facts.has('h1')) return step('证明存在自然数 t 使 x + t = z。','条件 h1 保证哪个方程有自然数解？','Which equation has a natural number solution by h1?','obtain h1');
+      if(facts.has('h2')) return step('证明存在自然数 t 使 x + t = z。','条件 h2 给出了关于 y 和 z 的哪个等式？','Which equation relating y and z follows from h2?','obtain h2');
+      if(key.startsWith('∃')) return step('求满足 x + t = z 的自然数 t。','已知 x + a = y 且 y + b = z。消去 y 后，怎样用 a 和 b 表示 t？','Eliminate y from x + a = y and y + b = z. How can t be expressed in terms of a and b?','use');
+      if(key==='x+(a+b)=z') return step('证明 x + (a + b) = z。','怎样利用加法结合律把 x 和 a 先相加？','Regroup the sum so x + a appears first.','rw [← Nat.add_assoc]');
+      if(key==='x+a+b=z') return step('证明 (x + a) + b = z。','哪个条件给出了 x + a 的值？','Look for the value of x + a.','rw [ha]');
+      if(key==='y+b=z') return step('证明 y + b = z。','哪个条件与当前等式相同？','Which fact matches this equality?','rw [hb]');
       return invalid();
     case 16:
     case 17: {
