@@ -49,7 +49,7 @@ const lessons=[
     concept:['作用位置','目标是要证明的结论，假设是已经知道的条件。两处都能化简。','Destination','A goal is what remains to prove. A hypothesis is a known fact. Either can be simplified.'],
     example:'已知 0 + x = 5，可以先把这条条件整理成 x = 5。',
     task:['已知 0 + n = m。证明 n + 1 = m + 1。','Given 0 + n = m, prove n + 1 = m + 1.'],
-    vars:'(n m : Nat) (h : 0 + n = m)',goal:'n + 1 = m + 1',proof:'simp at h\nrw [h]',others:['simp at h\nrw [← h]'],
+    vars:'(n m : Nat) (h : 0 + n = m)',goal:'n + 1 = m + 1',proof:'simp at h\nrw [h]',others:['simp at h\nrw [← h]','simp\nsimp at h\nrw [h]'],
   },{
     unlock:'intro',title:['加法左消去律','Cancel a common addend'],
     concept:['全称与蕴含','∀ b 表示「对任意自然数 b」。P → Q 表示「如果 P 成立，那么 Q 成立」。','For all and if','∀ b means “for every b”. P → Q means “if P then Q”.'],

@@ -61,6 +61,12 @@ function read(number,target,context,spec) {
       if(key==='0+n=n') return step('核对左边的 0 + n。','右边的零已经去掉了。还剩哪个零？','Which zero remains?','rw [Nat.zero_add]');
       return step('证明加上两个零仍得到 n。','先看 n + 0，再看 0 加上这个结果。两次加法是否改变了 n？','Look at n + 0, then at zero plus that result. Does either addition change n?','simp');
     case 6:
+      if(key==='n=m') {
+        if(find('n=m')) return step('证明 n = m。','目标和条件已经是同一个等式。怎样把两边换成同一个数？',
+          'The hypothesis and goal now agree. How can you make both sides identical?','rw [h]');
+        return step('两边的 1 已消去，现在要证 n = m。','条件 h 中还多了一个 0。去掉它，能得到什么等式？',
+          'The extra zero is still in h. What equality does removing it give?','simp at h');
+      }
       if(find('n=m')) return step('证明 n 和 m 各加 1 后相等。','现在有了 n = m，两边可以写成一样的式子。','Use the simplified equality to make both sides identical.','rw [h]');
       return step('证明 n + 1 = m + 1。','多余的零在条件 h 里。去掉它，n 和 m 有什么关系？','The zero is in h. What does h say without it?','simp at h');
     case 7: {
