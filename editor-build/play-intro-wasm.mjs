@@ -46,6 +46,16 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
       assert.doesNotMatch(guide,/use \d|填 3|填 0|a\s*\+\s*b/);
       assert.match(p.palette('use').querySelector('.witness-fields label span').textContent,/自然数/);
     }
+    if(i===15 || i===16) {
+      const task=p.root.querySelector('[data-intro]').textContent;
+      assert.doesNotMatch([task,p.text(),p.facts(),guide].join(' '),/计数器|读数|走了|走 n 步/);
+      if(j===0) {
+        assert.match(task,i===15?/f\(0\) = 0.*f\(k \+ 1\).*f\(n\) = n/:/f\(0\) = g\(0\).*f\(k \+ 1\).*g\(k \+ 1\).*f\(n\) = g\(n\)/s);
+        assert.match(p.facts(),/初值.*数列 f 的递推式/);
+        if(i===16) assert.match(p.facts(),/数列 g 的递推式/);
+      }
+      if(j===2) assert.match(p.facts(),i===15?/归纳假设，第 k 项等于 k/:/归纳假设，两个数列的第 k 项相等/);
+    }
     if(i===6 && j<2) {
       assert.equal(p.palette('intro').querySelector('select.argument').value,j===0?'b':'h');
       assert.match(guide,j===0?/选 b.*Nat/:/选 h.*条件/);
@@ -119,7 +129,11 @@ for(const [i,steps] of routes.entries()) test('ITP · 0-'+(i+1),{timeout:90000},
     if(op==='interval_cases') assert.deepEqual(p.labels(),['取值 1','取值 2']);
     if(op==='unfold') assert.match(p.target(),/^∃ k, 4 = k \+ k/u);
     if(op==='have') assert.match(p.facts(),/h1 : f 2 = 2 \+ 1/u);
-    if(op==='induction') assert.deepEqual(p.labels(),['① 起点','② 递推']);
+    if(op==='induction') {
+      assert.deepEqual(p.labels(),['① 归纳基础','② 归纳步']);
+      assert.match(guide,/归纳基础.*归纳步.*ih/);
+      assert.match(p.text(),/初值相等|n = 0/);
+    }
     if(i===10 && op==='apply') {
       assert.match(guide,/作用于.*「hp」/);
       assert.equal(p.target(),'R');

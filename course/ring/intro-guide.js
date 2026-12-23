@@ -128,33 +128,40 @@ function read(number,target,context,spec) {
     case 16:
     case 17: {
       const pair=number===17;
-      if(facts.has('n')) return step(pair?'证明任意一步的两个读数相等。':'证明走 n 步后的读数是 n。',
-        '从起点开始。若第 k 步的结论成立，下一步会怎样？','Start at zero. If the claim holds at k, what happens at the next step?','induction');
-      if(!facts.has('ih')) return step(pair?'核对两个计数器的起点。':'核对第 0 步的读数。',
-        '哪条条件给出了初始读数？','Which fact gives the initial reading?','exact base','① 起点');
-      if(key.includes('f(k+1)')) return step('证明第 k + 1 步的结论。','怎样用第 k 步的读数来表示 f (k + 1)？',
-        'How is f (k + 1) related to f k?',pair?'rw [left]':'rw [step]','② 递推');
-      if(key.includes('g(k+1)')) return step('把两个读数都写成与第 k 步有关的式子。','第二个计数器从上一步到这一步增加了多少？',
-        'How much does the second counter increase in one step?','rw [right]','② 递推');
-      return step('利用第 k 步的结论核对等式。','归纳假设 ih 正好给出了上一步的结果。','The induction hypothesis gives the preceding value.','rw [ih]','② 递推');
+      if(facts.has('n')) return step(pair?'证明两个数列的第 n 项相等。':'证明数列 f 的第 n 项等于 n。',
+        '初值对应哪个下标？递推式把哪两个下标的项联系起来？','Which index gives the initial term? Which two indices does the recurrence connect?','induction');
+      if(!facts.has('ih')) return step(pair?'证明两个数列的初值相等。':'验证通项公式在 n = 0 时成立。',
+        '哪条已知条件描述了第 0 项？','Which hypothesis describes the initial term?','exact base','① 归纳基础');
+      if(key.includes('f(k+1)')) return step(pair?'证明两个数列的第 k + 1 项相等。':'证明数列 f 的第 k + 1 项等于 k + 1。',
+        '根据数列 f 的递推式，怎样用 f(k) 表示 f(k + 1)？',
+        'How does the recurrence for f express f(k + 1) in terms of f(k)?',pair?'rw [left]':'rw [step]','② 归纳步');
+      if(key.includes('g(k+1)')) return step('证明左边的式子等于 g(k + 1)。',
+        '怎样用 g(k) 表示 g(k + 1)？','How does the recurrence for g express g(k + 1) in terms of g(k)?','rw [right]','② 归纳步');
+      return step(pair?'证明两项分别加 2 后仍相等。':'证明 f(k) + 1 等于 k + 1。',
+        pair?'归纳假设说明 f(k) 和 g(k) 有什么关系？':'归纳假设给出了 f(k) 的值。把它代入左边会得到什么？',
+        pair?'How does the induction hypothesis relate f(k) and g(k)?':'What value does the induction hypothesis give for f(k)?','rw [ih]','② 归纳步');
     }
     default: return null;
   }
 }
 
-function explanation(row) {
+function explanation(row,number) {
   const [name,...rest]=row.split(' : ');
   const type=rest.join(' : ');
   if(type==='Prop') return name.includes(' ')?name.split(' ').join('、')+' 各表示一个命题':name+' 是一个命题';
   if(['P','Q','R'].includes(type)) return '已知 '+type+' 成立';
   if(type==='P → Q') return '如果 P 成立，那么 Q 成立';
   if(type==='Q → R') return '如果 Q 成立，那么 R 成立';
-  if(name==='ih') return '归纳假设，即第 k 步的结论';
-  if(name==='base') return type==='f 0 = g 0'?'两个计数器的初始读数相同':'计数器的初始读数';
-  if(name==='left' || name==='right') return (name==='left'?'第一个':'第二个')+'计数器每步增加 2';
-  if(name==='step') return '计数器每一步的变化规律';
+  if(number===16 || number===17) {
+    if(type==='Nat → Nat') return name==='f g'?'两个以自然数为下标的数列':'以自然数为下标的数列';
+    if(type==='Nat') return '数列的下标';
+    if(name==='base') return number===17?'两个数列的初值相等':'数列 f 的初值';
+    if(name==='step' || name==='left') return '数列 f 的递推式';
+    if(name==='right') return '数列 g 的递推式';
+    if(name==='ih') return number===17?'归纳假设，两个数列的第 k 项相等':'归纳假设，第 k 项等于 k';
+  }
   if(type==='Nat') return name.includes(' ')?'给定的自然数':'一个自然数';
-  if(type==='Nat → Nat') return name==='f g'?'两个计数器各自的读数函数':'输入和输出都是自然数的函数';
+  if(type==='Nat → Nat') return '输入和输出都是自然数的函数';
   if(type.startsWith('∀')) return '对每个自然数都成立的规则';
   if(type==='0 < 0') return '零不可能小于自己';
   if(type.includes('<')) return '已知的严格不等式';
@@ -207,7 +214,7 @@ export function teach(level,number,spec) {
   const [label,signature,enLabel,enSignature]=spec.concept;
   const definition={id:'concept-'+number,label,signature,description:spec.example};
   level.definitionsEn=[{...definition,label:enLabel,signature:enSignature,description:spec.task[1]}];
-  level.guide={definitions:[definition],example:spec.example,explainBinding:explanation,
+  level.guide={definitions:[definition],example:spec.example,explainBinding:row=>explanation(row,number),
     describe(target,context='') {
       const state=read(number,target,context.split('\n'),spec);
       return state && {text:state.text,label:state.label};
@@ -292,7 +299,7 @@ export function teach(level,number,spec) {
     }
     if(command==='induction') operation=guide('induction',null,
       say('在「策略」里找到「{induction}」积木，选择 n，再点「{induction}」。','In Tactics, select n beside {induction}, then click the block.'),
-      say('看「目标」下拉框。先证起点，再证递推。第二个目标中会出现假设 ih。','Check the two goals. Prove the base first, then use ih in the step case.'));
+      say('在「目标」下拉框中，先完成「① 归纳基础」，验证 n = 0 的情形。再看「② 归纳步」中的归纳假设 ih。','Check the two goals. Prove the base first, then use ih in the step case.'));
     if(command==='symm') operation=click('symm',say('看「现在要证」，等号两边交换了位置。上方的条件没有改变。',
       'The goal has exchanged sides. The hypotheses are unchanged.'));
     if(command==='decide') operation=click('decide',say('不用填写参数。它会核对当前这一项，如果还有目标，再检查下一项。',
