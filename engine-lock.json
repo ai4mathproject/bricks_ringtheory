@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "8c7dc6d7282301ce66ef6d63e0a2ea830c387860",
+  "revision": "7836ec30ce1dad378181d440502f23b663bf836a",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -38,7 +38,7 @@
     "test/intro-name.test.mjs": "b8f2126ddc92be78aec87e311122987344d84e182a05a6affe33a0a7efe09053",
     "ui/applicable-rules.js": "3d759394a3f6c665532d7ac28687d84c50cde6cb77406d250d6dee0fc24cc60c",
     "ui/application-choices.css": "1a62a11adb5b5eeffc0de024f47e3999413b39b0289ef0b8615a1b693cbaee0b",
-    "ui/apply-location.js": "29b68ac337fefbd8d05ab7ef42c29bc7c40bc0acf365d17829c180270cd22915",
+    "ui/apply-location.js": "53386121aa0dcab6173ba54d62eed840c1e78907425a3f9a19acdacf84cb658e",
     "ui/auto-check.js": "ee9b8f2762c1db4b7dbaff99e1dae0f67d99f67a47c95b9dac9ede125c4dcefe",
     "ui/branch-layout.js": "e2e48edde41f347ec496be6e98da642739b820aa29b5ec54f287093425ffa5cb",
     "ui/catalog.js": "274065103630ade079a0666d5bcf980051824f956db20d4229ab5e54a328f05a",
