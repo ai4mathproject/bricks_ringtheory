@@ -23,3 +23,21 @@ test('4-1 · enter both cubics, check the roots and prove completeness', {timeou
   await p.sequence(['rw [hz]','apply twoPairs','assumption','decide']);
   p.done(25);
 });
+
+test('4-2 · count residues, exclude zero and verify each chosen inverse', {timeout:210000},async t=>{
+  const p=await playLevel(t,'4-2');
+  assert.deepEqual(p.labels(),['① 商域','① 元素个数','② 列举非零元','② 1 的逆元','② u 的逆元','② u + 1 的逆元']);
+  await p.sequence(['apply quotField','rw [rootTest]','constructor','decide','decide']);
+  assert.match(p.guide(),/自然数 n/);
+  await p.play('use 2');
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.sequence(['use 4','rw [countQ]','intros','have hc := normalForm x','rcases hc with hz | rest','contradiction','assumption']);
+  assert.match(p.guide(),/域元素 i/);
+  await p.sequence(['use 1','decide','use u']);
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.play('use (u+1)',{typed:'u+1'});
+  await p.sequence(['rw [dist]','rw [mulOne]','rw [reduceSquare]','use u','rw [commute]','rw [dist]','rw [mulOne]','rw [reduceSquare]']);
+  p.done(23);
+});

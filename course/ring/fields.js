@@ -1,43 +1,10 @@
+import {fourElements} from './problems/4-2.js';
 import {binaryCubics} from './problems/4-1.js';
 import {lesson} from './lesson.js';
 
 export const fields = [
 binaryCubics,
-lesson('4-2','四元域中的逆元','Inverses in the four-element field',
-'在二元域 ℤ₂ 上，把多项式按 x²+x+1 取余。\n① 证明商环 ℤ₂[x]/(x²+x+1) 是域，并求出它的元素个数。\n② 列出所有非零元，分别求出乘法逆元，并验证乘积为 1。',
-'Work over the field with two elements. Prove that the quotient by x²+x+1 is a field and count its elements. List the nonzero elements and find and verify each inverse.',
-'将 u(u+1) 展开，再用模多项式给出的关系。','Expand u(u+1) and reduce using the modulus.',
-'(E : Type) [Add E] [Mul E] [OfNat E 0] [OfNat E 1] (u v : E) (fieldQ irr : Prop) (size : Nat) (hv : v=u+1)',
-`noRoots : (0*0+0+1)%2 ≠ 0 → (1*1+1+1)%2 ≠ 0 → irr # 二次式无根则不可约
-quotField : irr → fieldQ # 域上按不可约多项式取商得到域
-countQ : size = 2^2 # q 元域上按 d 次首一式取商有 qᵈ 个余式
-normalForm : ∀ x : E, x=0 ∨ x=1 ∨ x=u ∨ x=v # 次数低于二的余式，系数各有两种
-modulus : u*u+u = 1 # 模多项式在商中为零且特征为二
-oneMul : ∀ x : E, 1*x=x # 左单位律
-mulOne : ∀ x : E, x*1=x # 右单位律
-dist : ∀ x y z : E, x*(y+z)=x*y+x*z # 分配律
-comm : ∀ x y : E, x*y=y*x # 交换律`,
-'fieldQ ∧ size = 4 ∧ (∀ x : E, x ≠ 0 → x=1 ∨ x=u ∨ x=v) ∧ ∃ i j k : E, 1*i=1 ∧ u*j=1 ∧ v*k=1',
-`apply And.intro
-apply quotField
-apply noRoots
-decide
-decide
-apply And.intro
-rw [countQ]
-apply And.intro
-intro x hx
-obtain h | rest := normalForm x
-exact False.elim (hx h)
-exact rest
-use (1:E)
-use v
-use u
-apply And.intro
-exact oneMul 1
-apply And.intro
-rw [hv,dist,mulOne,modulus]
-rw [comm v u,hv,dist,mulOne,modulus]`,'',{witnessType:'FieldElement'}),
+fourElements,
 lesson('4-3','三次商域','A cubic quotient',
 '证明 x³−2 在 ℚ[x] 中不可约。再证明每个有理系数多项式按 x³−2 取余后，都能写成 a+bx+cx²，其中 a、b、c 是有理数。',
 'Prove that x³−2 is irreducible over ℚ. Show that each element of ℚ[x]/(x³−2) has a representative a+bx+cx² with rational coefficients.',
