@@ -56,3 +56,31 @@ test('5-3 · find both degrees, then test rationality by comparing rational coor
   await p.sequence(['use 3','constructor','rw [← hgen]','rw [hd]','rw [cubicDegree]','decide']);
   p.done(25);
 });
+
+test('5-4 · compute the composite, exhibit both inverses and verify the isomorphism',{timeout:500000},async t=>{
+  const p=await playLevel(t,'5-4');
+  assert.deepEqual(p.labels(),['① 固定整数','② 自同构分类','③a 复合代入','③b 双侧逆','④ 代入是自同构','⑤ 矩阵群同构']);
+  await p.sequence(['intros','apply onInts','apply mapAdd','assumption','apply mapOne','assumption']);
+  await p.sequence(['intros','have hdiv := degreeProduct hs fixed','obtain ⟨d, hd⟩ := hdiv',
+    'apply factorOne at hd','apply linear at hd','obtain ⟨a, b, hx⟩ := hd',
+    'have hu := inverseSlope hs fixed hx','apply intUnit at hu']);
+  assert.match(p.guide(),/两个整数.*逗号/);
+  await p.sequence(['use a, b','constructor','assumption','have action := determined hs fixed hx','exact action','intros']);
+  await p.play('use (c*a), (c*b+d)',{typed:'ca,cb+d'});
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.play('use (a*c), (a*d+b)',{typed:'ac，ad+b'});
+  await p.sequence(['constructor','apply compTest','rw [subLinear]','rw [expand]','rfl','intros','apply signSquare at ha']);
+  await p.play('use a, (-b)',{typed:'a,-b'});
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.play('use a, (-(a*b))',{typed:'a,−ab'});
+  await p.play('constructor');
+  assert.deepEqual(p.labels().slice(0,2),['③b 验证右逆','③b 验证左逆']);
+  await p.sequence(['rw [compose]','rw [ha]','rw [addNeg]','exact identity','rw [compose]','rw [ha]',
+    'rw [cancelShift]','exact identity','assumption','intros','apply inverseTest','apply endo','apply inverse',
+    'assumption','apply buildIso']);
+  assert.deepEqual(p.labels(),['⑤ 表示存在','⑤ 满射','⑤ 唯一性','⑤ 运算相容']);
+  await p.sequence(['exact classes','exact auto','exact unique','exact compose']);
+  p.done(49);
+});

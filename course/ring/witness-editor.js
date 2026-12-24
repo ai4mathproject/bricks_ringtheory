@@ -7,6 +7,7 @@ import {builtInStep} from '../../ui/model.js';
 // The reference proof is deliberately not an input to this control.
 export function witnessKind(target='',block) {
   const t=(target ?? '').replace(/\s+/gu,'');
+  if (block?.integerPair && t.startsWith('∃') && Array.isArray(witnessField(target,block).type)) return 'integers';
   if (block?.numericAnswer && t.startsWith('∃') && witnessField(target,block).type==='Nat') return 'numeral';
   if (block && !block.pairInput && !block.coordinate) return t.startsWith('∃') ? 'term' : null;
   if (block?.coordinate && !t.startsWith('∀') && t.endsWith('∈ℤ[ⅈ]')) return 'real';
@@ -20,12 +21,15 @@ export function witnessKind(target='',block) {
 
 export function witnessStep(block,kind,text) {
   let input=text.trim().replaceAll('，',',').replaceAll('（','(').replaceAll('）',')').replaceAll('−','-');
-  if (block.coordinate && (kind==='real' || kind==='imag')) {
+  if (kind==='integers' || (block.coordinate && (kind==='real' || kind==='imag'))) {
     // Accept textbook products such as ab and a·b as well as Lean syntax.
     input=input.replaceAll('×','*').replaceAll('·','*').replace(/\b([abcd])([abcd])\b/gu,'$1*$2');
+    // For a negative product, keep the minus outside the entire product.
+    // This is the normal form used by the additive inverse law.
+    if (kind==='integers') input=input.replace(/(^|,)\s*-\s*([abcd])\s*\*\s*([abcd])(?=\s*(,|$))/gu,'$1-($2*$3)');
     if (input.includes(',') && input.startsWith('(') && groupEnd(input,0)===input.length) input=input.slice(1,-1);
     const parts=input.split(',').map(x=>x.trim());
-    if (parts.length>(kind==='real'?2:1) ||
+    if (parts.length>(kind==='imag'?1:2) ||
         parts.some(x=>!x || x==='_' || !/^[\p{L}\p{N}_'₀-₉ +*()\-]+$/u.test(x))) return null;
     return builtInStep(block,parts.map(asArgument).join(', '),true);
   }
@@ -103,6 +107,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     error.textContent=error.hidden ? ''
       : block.binaryTriple ? msg('请填三个系数，用逗号分隔。每个系数是 0 或 1。','Enter three binary coefficients, separated by commas.')
       : kind==='term' ? msg('请填写一个元素或表达式。','Enter one element or expression.')
+      : kind==='integers' ? msg('请填整数或整系数表达式，两个式子用逗号隔开。','Enter integer expressions, separated by a comma.')
       : kind==='real' ? msg('可填实部，或用逗号分隔实部和虚部。','Give the real part, or both parts separated by a comma.')
       : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.')
       : kind==='period'||kind==='numeral' ? msg('请输入自然数。','Enter a natural number.')
@@ -123,11 +128,12 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     kind=stage;
     const input=witnessField(target,block);
     // A single-coordinate step remains editable as one integer on the canvas.
-    const single=initial && kind==='real' && !initial.argument.includes(',');
+    const single=initial && (kind==='real'||kind==='integers') && !initial.argument.includes(',');
     caption.textContent=single ? witnessCaption('Int',input.name) : input.caption;
     field.placeholder=kind==='period'||kind==='numeral' ? msg('自然数','Natural number')
       : block.binaryTriple ? '(a,b,c)'
       : block.pairInput ? '(a,b)'
+      : kind==='integers' ? msg('两个表达式，用逗号分隔','Two expressions, separated by a comma')
       : kind==='real' ? msg('实部, 虚部（可分两次填）','Real, imaginary (or one at a time)')
       : input.type==='Nat' ? msg('自然数或表达式','Natural number or term')
       : input.type==='Int' ? msg('整数或表达式','Integer or term')

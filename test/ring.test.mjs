@@ -369,7 +369,7 @@ test('every witness brick uses use with no preset or suggested solution',()=>{
     }
     // Legacy drafts could supply only one witness per line. Preserve pairs
     // such as (0,2) as single terms and expand new successive integer inputs.
-    const body=level.fixtures.valid[0].replace(/^use (\d+|\([^,]+\)), (\d+|\([^,]+\))$/gmu,'use $1\nuse $2');
+    const body=level.fixtures.valid[0].replace(/^use ([\p{L}\p{N}_']+|\([^,]+\)), ([\p{L}\p{N}_']+|\([^,]+\))$/gmu,'use $1\nuse $2');
     const old=body.replace(/^use /gmu,'apply Exists.intro ');
     const restored=restoreDraft({source:old,passed:true,savedProofs:[old]},level);
     assert.equal(restored.source,body);

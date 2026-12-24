@@ -136,6 +136,7 @@ function walk(level,state,language,context) {
     const {caption,type}=witnessField(context.target,block,say);
     return guide(op,null,
       say('在「策略」中找到「{use}」，点「'+caption+'」输入框。','Under {use}, click the “'+caption+'” field.'),
+      block.integerPair&&Array.isArray(type)?say('依次填一次项系数和常数项，用逗号分隔。乘号写 *。再点「{use}」，核对两个式子。','Enter the linear and constant coefficients, separated by a comma. Write * for multiplication. Click {use} and check both expressions.'):
       block.numericAnswer&&type==='Nat'?say('填入你算出的自然数，再点「{use}」。检查代入后需要证明的条件。','Enter the natural number you calculated and click {use}. Check the resulting condition.'):
       block.binaryTriple?say('依次填二次项、一次项、常数项的系数，用逗号分隔，再点「{use}」。','Enter the quadratic, linear and constant coefficients separated by commas, then click {use}.'):
       say('填入你选的数或表达式，再点「{use}」积木。核对代入后需要证明的条件。','Enter your own expression and click {use}. Check the resulting condition.'));

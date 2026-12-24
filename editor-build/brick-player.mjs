@@ -71,9 +71,9 @@ export async function playLevel(t,number,difficulty=process.env.BRICK_DIFFICULTY
       assert.equal(source,draft()?.source,'preview edited the proof');
       const preview=popup.querySelector('.theorem-preview').textContent;
       const card=level.priorTheorems.find(t=>t.name===value.replace(/^rw \[←?\s*|\]$/gu,'').split(' ')[0]);
-      if(number==='1-2' && card) {
+      if((number==='1-2'||level.examPractice) && card) {
         assert.ok(item.textContent.includes(card.label),item.textContent);
-        for(const text of [card.given,card.conclusion,card.signature]) assert.ok(preview.includes(text),preview);
+        for(const text of [card.description,card.given,card.conclusion,card.signature]) assert.ok(preview.includes(text),preview);
       } else if(number==='1-2') {
         assert.ok(preview.includes(value+' : '),preview);
       }
@@ -242,7 +242,7 @@ export async function playLevel(t,number,difficulty=process.env.BRICK_DIFFICULTY
     assert.equal($('.hint-card,.operation-target'),null);
     assert.equal(draft().steps.length,count);
     assert.ok(count<=level.brickBudget && draft().steps.every(s=>s.kind==='brick'));
-    assert.equal($('[data-next]').hidden,false);
+    assert.equal($('[data-next]').hidden,level===levels.at(-1),'only the final lesson has no successor');
     assert.equal(target(),'没有待证目标');
   }
   assert.equal(root.querySelectorAll('[data-steps] .step-row').length,0);

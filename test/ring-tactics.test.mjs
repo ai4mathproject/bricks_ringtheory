@@ -81,7 +81,8 @@ test('lessons with use describe types independently of the exercise',async()=>{
     ['4-2','∃ i j k : E, 1*i=1','域元素 i'],
     ['4-3','∃ a b c, cl f = cl (C a+C b*X+C c*(X*X))','有理数 a'],
     ['5-1','∃ q, f=m*q','多项式 q'],
-    ['5-4','∃ a b, a*a=1','整数 a'],
+    ['5-4','∃ a b, (a = 1 ∨ a = -1) ∧ σ = S a b','两个整数'],
+    ['5-4','∃ b, (a = 1 ∨ a = -1) ∧ σ = S a b','整数 b'],
   ];
   for(const [id,target,caption] of cases) {
     const block=allRingLevels.find(l=>l.id==='ring-'+id).blocks.find(b=>b.code==='use {arg}');
@@ -101,4 +102,15 @@ test('a computed number must be entered as a number, while witnesses in other ty
   assert.equal(witnessStep(size,inverse,'u+1').text,'use (u+1)');
   const coefficient=block('4-3');
   assert.equal(witnessKind('∃ a b c, z = π f',coefficient),'term');
+});
+
+test('successive integer parameters accept a joint or separate entry without suggesting coefficients',async()=>{
+  const {witnessStep,witnessKind}=await import('../course/ring/witness-editor.js');
+  const block=allRingLevels.find(l=>l.id==='ring-5-4').blocks.find(b=>b.argumentKind==='witness');
+  const kind=witnessKind('∃ c d, S a b ∘ S c d = id ∧ S c d ∘ S a b = id',block);
+  assert.equal(kind,'integers');
+  assert.equal(witnessStep(block,kind,'a，−ab').text,'use a, (-(a*b))');
+  assert.equal(witnessStep(block,kind,'a*c,a*d+b').text,'use (a*c), (a*d+b)');
+  assert.equal(witnessStep(block,kind,'a').text,'use a');
+  for(const inp of ['',',','a,','a,b,c','_,b','?,d'])assert.equal(witnessStep(block,kind,inp),null);
 });
