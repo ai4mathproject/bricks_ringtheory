@@ -2,7 +2,7 @@
 
 [进入游戏](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh) · [世界地图](https://ai4mathproject.github.io/bricks_ringtheory/?lang=zh&map=1) · [高斯整数成环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-2&lang=zh&mode=blocks)
 
-游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。原有 20 道环论题仍在 World 1–5，各四关。题目调整顺序时，进度随原题目移动。替换掉的旧练习单独保留在本地存档中。见[逐关审查和试玩记录](design/world-one-playtest.md#逐关审查)。
+游戏共 46 关。新玩家从 [World 0 · ITP introduction](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-1&lang=zh&mode=blocks) 开始，熟悉 Lean 的玩家可以从地图直接进入 [World 1](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-1-1&lang=zh&mode=blocks)。World 1–5 各有 4 道环论题，共 20 道。可按主题练习，也可以从[逐关复习表](design/ring-reference.md)直接进入任一关。
 
 ## World 0 · ITP introduction
 
@@ -33,6 +33,21 @@
 
 [0-5 自动化简](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-0-5&lang=zh&mode=blocks) 对照手动改写，逐项说明 `Nat.add_zero`、`Nat.zero_add` 和 `eq_self`。标有 `@[simp]` 的定理会加入默认化简规则集。详见 [Lean 的化简器说明](https://lean-lang.org/doc/reference/latest/The-Simplifier/)。
 
+## World 2–5 考前练习
+
+每关先给出基本定义和记号，再说明要证明或计算的内容。下表的块数按一条从空白工作区验证过的路线统计。学生也可以选择其他证明。
+
+| 世界 | 四关依次练习的内容 | 积木数 |
+|---|---|---|
+| [2 · 理想与商环](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-2-1&lang=zh&mode=blocks) | 整数环的理想、商域判据、求值同态、互素理想 | 21、25、20、25 |
+| [3 · 同态与模](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-3-1&lang=zh&mode=blocks) | 整系数多项式的求值、模 8 的子模、正则模、Schur 引理 | 16、22、25、24 |
+| [4 · 多项式与有限域](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-4-1&lang=zh&mode=blocks) | 二元域上的三次式、四元域、Eisenstein 判别法、有限域上的根分解 | 25、23、25、19 |
+| [5 · 域扩张与自同构](https://ai4mathproject.github.io/bricks_ringtheory/?level=ring-5-1&lang=zh&mode=blocks) | 极小多项式、素数次扩张、实立方根、整系数多项式环的自同构 | 17、12、25、49 |
+
+在「目标」中可以预览其他小问。完成排在前面的目标后，后续证明可以引用它的结论。给出生成元、余式系数和逆元时，输入框留给学生填写。需要确定个数或扩张次数时，请直接输入算出的自然数。
+
+World 2–5 的部分条件和写法已有调整。首次打开新版时，会保留既有通关标记，另开空白证明区。若这台设备上保存了旧作，可在相应关卡的「改版前的证明记录」里只读查看。记录只存放在本机。
+
 ## 本地运行
 
 使用 Node.js 24 或更新版本，在仓库根目录执行 `npm start`。首次运行会下载并校验 Lean Wasm 和基础库。后续运行复用本地缓存。课程和判题在本地运行，无需 Mathlib。可以用环境变量 `PORT` 指定端口。
@@ -43,11 +58,11 @@
 
 ## 用 `use` 给出见证
 
-要证 `∃ x, P x`，在「给出」积木中填入你选择的对象 `w`，生成 `use w`。接下来仍要证明 `P w`。遇到 `∃ x y`，可以依次填两块。在 1-2 中，还可以把实部和虚部放在同一块，用逗号分开。每个输入框都从空白开始。也可以在组合模式中用已有的函数和参数构造对象。游戏使用 Lean 核心库实现 `use`，保留最后的等式让学生验证。
+要证 `∃ x, P x`，在「给出」积木中填入你选择的对象 `w`，生成 `use w`。接下来仍要证明 `P w`。遇到 `∃ x y`，可以依次填两块。在 1-2 和 5-4 中，也可以把所需的两个整数放在同一块，用逗号分开。每个输入框都从空白开始。也可以在组合模式中用已有的函数和参数构造对象。游戏使用 Lean 核心库实现 `use`，保留最后的等式让学生验证。
 
 ## 选择定理或依据
 
-在 `apply`、`exact`、`rw` 和 `have` 的选择器里，可以搜索中文名称、公式或 Lean 名。鼠标悬停或用上下键预览，点击条目或按回车选用，Esc 取消。触屏点选条目后按「选用」。1-2 的定理说明列出已知、结论和 Lean 写法，解题提示仍由学生主动打开。
+在 `apply`、`exact`、`rw` 和 `have` 的选择器里，可以搜索中文名称、公式或 Lean 名。鼠标悬停或用上下键预览，点击条目或按回车选用，Esc 取消。触屏点选条目后按「选用」。定理说明列出使用条件、结论、理由和 Lean 写法。预览时不会改变已选定的条目。
 
 ## World 1 的引入方式
 
@@ -55,7 +70,7 @@
 
 [1-2 高斯整数成环](http://127.0.0.1:4185/?level=ring-1-2&lang=zh&mode=blocks) · [1-3 从素数范数到不可约元](http://127.0.0.1:4185/?level=ring-1-3&lang=zh&mode=blocks) · [1-4 分母为二的幂](http://127.0.0.1:4185/?level=ring-1-4&lang=zh&mode=blocks)
 
-## World 0 和 World 1 的提示与操作指南
+## 提示与操作指南
 
 积木模式下，第一次点「获取提示」只显示当前目标的数学思路。展开卡片里的「操作指南」，会高亮对应的积木。点「定位」可以跳到该控件。展开和定位都不会添加积木。做完一步后，两层提示都会收起。
 
@@ -103,10 +118,14 @@
 
 游戏支持 [Mathlib.Tactic.ApplyAt](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/ApplyAt.html) 的常用单前提写法。游戏直接用 Lean 核心的 `replace hp := primeFactors hp` 实现这一步。这里 `primeFactors` 是本关证明的定理。若有多个显式参数，先填入前面的参数，再选择假设。
 
+## 分支与取名
+
+在「按排中律分类」中选择或输入命题，例如选择 n = 0，再填条件名称。两个分支分别得到等式和它的否定。已有“或”命题时，可以在「拆分假设」中选择它，为两个分支取名。已有存在性条件时，在「提取见证」中选择条件，再给对象和证明分别取名。后续条件列表和操作指南会使用当前的名称。
+
 ## 开发与验证
 
 - `npm test` 检查课程、积木、提示和存档。
-- 初次运行积木试玩测试前，执行 `npm ci --prefix editor-build` 安装测试依赖。运行 `npm run test:play`，会从空白存档逐关完成 World 0 和 World 1，每一步都由 Lean Wasm 判题。见[逐关试玩记录与设计清单](design/world-one-playtest.md)。
+- 初次运行积木试玩测试前，执行 `npm ci --prefix editor-build` 安装测试依赖。运行 `npm run test:play`，会从空白存档逐关完成六个世界，每一步都由 Lean Wasm 判题。见[入门和 World 1 记录](design/world-one-playtest.md)以及[World 2–5 逐关记录](design/worlds-2-5-playtest.md)。
 - `npm run test:wasm` 使用游戏的 Lean 内核验证 46 个关卡及对应替代证明。
 - `npm run reference` 从课程定义生成[定理表](design/ring-reference.md)。
 - `npm run build` 生成可独立部署的静态网站 `dist/`。部署时保留 `_headers` 里的跨源隔离设置。
@@ -115,7 +134,7 @@
 
 ## 发布
 
-推送到 `main` 后，GitHub Actions 运行课程测试、界面测试、Lean 证明验证以及 World 0 和 World 1 的试玩。全部通过后，只将 `dist/` 发布到 GitHub Pages。首次打开时，站点可能自动刷新一次以完成 Lean Wasm 所需的跨源隔离。
+推送到 `main` 后，GitHub Actions 运行课程测试、界面测试、Lean 证明验证以及 六个世界的试玩。全部通过后，只将 `dist/` 发布到 GitHub Pages。首次打开时，站点可能自动刷新一次以完成 Lean Wasm 所需的跨源隔离。
 
 ## 和 Lean4Bricks 同步开发
 
