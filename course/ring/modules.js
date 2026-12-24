@@ -1,41 +1,10 @@
+import {cyclicEight} from './problems/3-2.js';
 import {integerEvaluation} from './problems/3-1.js';
 import {lesson} from './lesson.js';
 
 export const modules = [
 integerEvaluation,
-lesson('3-2','八阶循环模','The cyclic module of order eight',
-'把 ℤ/8ℤ 看作 ℤ 上的模。列出它的所有子模，说明没有遗漏，再逐一判断哪些是单模并给出理由。',
-'View ℤ/8ℤ as a module over ℤ. List all submodules, show your list is complete and justify which ones are simple.',
-'循环模的子模对应正因子。注意零模不是单模。','Use positive divisors. The zero module is not simple.',
-'(M : Type) (H : Nat → M) (simple : M → Prop) (size : M → Nat)',
-`cyclic : ∀ U, ∃ d, (d=1 ∨ d=2 ∨ d=4 ∨ d=8) ∧ U = H d # 循环群子群分类，8 的正因子为 1、2、4、8
-order : ∀ d, d ∣ 8 → size (H d) = 8/d # 因子 d 所生成子群的阶
-simpleTest : ∀ U, simple U ↔ primeSize (size U) # 有限循环整数模为单模当且仅当阶是素数
-small : ∀ n, n ∣ 8 → (primeSize n ↔ n = 2) # 8 的素因子只有 2`,
-'(∀ U, U = H 8 ∨ U = H 4 ∨ U = H 2 ∨ U = H 1) ∧ ¬ simple (H 8) ∧ simple (H 4) ∧ ¬ simple (H 2) ∧ ¬ simple (H 1)',
-`apply And.intro
-intro U
-obtain ⟨d,hd,h⟩ := cyclic U
-rw [h]
-obtain h1 | h2 | h4 | h8 := hd
-apply Or.inr
-apply Or.inr
-apply Or.inr
-rw [h1]
-exact Or.inr (Or.inr (Or.inl (congrArg H h2)))
-exact Or.inr (Or.inl (congrArg H h4))
-exact Or.inl (congrArg H h8)
-apply And.intro
-rw [simpleTest,order 8 (by decide),small (8/8) (by decide)]
-decide
-apply And.intro
-rw [simpleTest,order 4 (by decide),small (8/4) (by decide)]
-apply And.intro
-rw [simpleTest,order 2 (by decide),small (8/2) (by decide)]
-decide
-rw [simpleTest,order 1 (by decide),small (8/1) (by decide)]
-decide`,
-'def primeSize (n : Nat) := 1 < n ∧ ∀ d, d ∣ n → d = 1 ∨ d = n'),
+cyclicEight,
 lesson('3-3','环作为自身的模','The regular module',
 '设 R 是交换环且 1≠0。把 R 自身看作 R 上的模，证明这个模是单模当且仅当 R 是域。',
 'Let R be a commutative ring with 1≠0. Prove that R as a module over itself is simple if and only if R is a field.',

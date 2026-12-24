@@ -19,3 +19,23 @@ test('3-1 · specialize evaluation and choose an integer that is not a unit', {t
   await p.sequence(['constructor','decide','rw [units]','decide']);
   p.done(16);
 });
+
+test('3-2 · the learner supplies the full divisor list and identifies the unique simple submodule', {timeout:180000},async t=>{
+  const p=await playLevel(t,'3-2');
+  assert.deepEqual(p.labels(),['① 列举子模','② 单子模']);
+  assert.doesNotMatch(p.target(),/H [1248]/);
+  await p.play('use 8');
+  await p.play('use 8');
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.sequence(['use 4','use 2','use 1','apply cover','decide']);
+  await p.play('use 2');
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.sequence(['use 4','constructor','decide','intros','constructor','intro hs','rw [simpleTest] at hs']);
+  assert.match(p.facts(),/hs : Prime \(size U\)/);
+  await p.sequence(['apply identify','assumption','decide','intro h','rw [h]','rw [simpleTest]','rw [order]']);
+  assert.deepEqual(p.labels(),['② 验证素性','② 整除条件']);
+  await p.sequence(['decide','decide']);
+  p.done(22);
+});
