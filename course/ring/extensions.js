@@ -1,30 +1,8 @@
+import {minimalPolynomial} from './problems/5-1.js';
 import {lesson,induction} from './lesson.js';
 
 export const extensions = [
-lesson('5-1','极小多项式','The minimal polynomial',
-'设 u 是域 F 上的代数元，m 是它的极小多项式。任取 f∈F[x]，若 f(u)=0，证明 m 整除 f。',
-'Let u be algebraic over F with minimal polynomial m. Prove that m divides every polynomial f over F satisfying f(u)=0.',
-'如果余式非零，它的次数需要同时满足哪些条件？','What two degree inequalities would a nonzero remainder satisfy?',
-'(P E : Type) [Add P] [Mul P] [OfNat P 0] [Add E] [Mul E] [OfNat E 0] (m f : P) (ev : P → E) (deg : P → Nat) (hm : ev m=0) (hf : ev f=0)',
-`division : ∃ q r, f=m*q+r ∧ (r=0 ∨ deg r < deg m) # 多项式除法算法
-evalAdd : ∀ a b, ev (a+b)=ev a+ev b # 求值保持加法
-evalMul : ∀ a b, ev (a*b)=ev a*ev b # 求值保持乘法
-zeroMul : ∀ x : E, 0*x=0 # 零吸收乘法
-zeroAdd : ∀ x : E, 0+x=x # 左加法单位律
-addZero : ∀ x : P, x+0=x # 右加法单位律
-minimal : ∀ r, r≠0 → ev r=0 → deg m ≤ deg r # 非零零化多项式的次数不小于极小多项式的次数
-incompatible : ∀ {a b : Nat}, a < b → b ≤ a → False # 严格小于排除反向不等式`,
-'∃ q, f=m*q',
-`obtain ⟨q,r,h,hr⟩ := division
-use q
-rw [h,evalAdd,evalMul,hm,zeroMul,zeroAdd] at hf
-by_cases hz : r=0
-rw [h,hz,addZero]
-apply False.elim
-obtain he | lt := hr
-exact hz he
-apply incompatible lt
-exact minimal r hz hf`,'',{witnessType:'Polynomial'}),
+minimalPolynomial,
 lesson('5-2','素数次扩张','Prime degree extensions',
 '设 E 是 F 的扩域，扩张次数 [E:F] 是素数。任取 E 中不属于 F 的元素 u，证明只把 u 加入 F 就能生成整个 E，即 F(u)=E。',
 'Suppose E is an extension of F of prime degree. Prove that every element u of E outside F generates the whole extension, so E=F(u).',
