@@ -1,41 +1,10 @@
+import {quotientField} from './problems/2-2.js';
 import {integerIdeals} from './problems/2-1.js';
 import {lesson,induction} from './lesson.js';
 
 export const ideals = [
 integerIdeals,
-lesson('2-2','极大理想与商域','Maximal ideals and fields',
-'设 I 是含单位元的交换环 R 的理想。证明 I 是极大理想当且仅当 R/I 是域。两个方向都要证明。',
-'Let I be an ideal of a commutative ring R with identity. Prove in both directions that I is maximal if and only if R/I is a field.',
-'正向考察 I+(a)。反向从 J 中取 I 外的元素 a，再用它在商中的逆元。','Use I+(a) forward. In reverse lift an inverse of an element outside I.',
-'(R : Type) [Mul R] [Sub R] [OfNat R 1] (I : R → Prop) (proper maximal fieldQ : Prop) (larger : (R → Prop) → Prop) (joinI : R → R → Prop)',
-`maxDef : maximal ↔ proper ∧ ∀ J, larger J → J 1 # 极大理想的定义与含一判据
-fieldDef : fieldQ ↔ proper ∧ ∀ a, ¬ I a → ∃ b, I (1-a*b) # 商环的非平凡性和非零元可逆的代表元形式
-adjoin : ∀ {a}, ¬ I a → larger (joinI a) # 添加理想外的元素后严格增大
-member : ∀ a x, joinI a x ↔ ∃ b, I (x-a*b) # 和理想 I+(a) 的元素表示
-outside : ∀ {J}, larger J → ∃ a, J a ∧ ¬ I a # 严格包含给出差集元素
-absorb : ∀ {J a} (b : R), larger J → J a → J (a*b) # 理想的吸收性
-restore : ∀ {J x y}, larger J → I (x-y) → J y → J x # 包含关系及理想的加法封闭`,
-'maximal ↔ fieldQ',
-`apply Iff.intro
-intro hm
-obtain ⟨hp,top⟩ := maxDef.mp hm
-apply fieldDef.mpr
-apply And.intro
-exact hp
-intro a ha
-apply (member a 1).mp
-apply top
-exact adjoin ha
-intro hf
-obtain ⟨hp,inv⟩ := fieldDef.mp hf
-apply maxDef.mpr
-apply And.intro
-exact hp
-intro J hj
-obtain ⟨a,ha,hi⟩ := outside hj
-obtain ⟨b,hb⟩ := inv a hi
-apply restore hj hb
-exact absorb b hj ha`),
+quotientField,
 lesson('2-3','求值映射','Evaluation at a point',
 '固定域 F 中的元素 a，把 F[x] 中每个多项式 f 送到 f(a)。\n① 证明这个映射是满的环同态，并求出它的核。\n② 证明由 x−a 生成的理想是极大理想，并说明为什么包含它的真理想只能等于它。',
 'For a in a field F, evaluate f in F[x] at a. Prove this is a surjective ring homomorphism and find its kernel. Show (x−a) is maximal and every proper ideal containing it equals it.',

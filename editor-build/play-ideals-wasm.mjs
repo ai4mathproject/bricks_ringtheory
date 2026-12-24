@@ -33,3 +33,18 @@ test('2-1 · rename the cases and reason forward from both assumptions', {timeou
     'apply maxPrime','rw [generator]','rw [irreducible_iff]','exact p','rw [← irreducible_iff]','rw [generator]']);
   p.done(20);
 });
+
+test('2-2 · translate each definition, adjoin an element and lift an inverse', {timeout:180000},async t=>{
+  const p=await playLevel(t,'2-2');
+  assert.deepEqual(p.labels(),['① 极大理想 ⇒ 域','② 域 ⇒ 极大理想']);
+  await p.sequence(['intro hm','rw [maxDef] at hm','rcases hm with ⟨hp, top⟩','rw [fieldDef]','constructor','assumption','intros']);
+  assert.match(p.target(),/^∃ b, 1 - a \* b ∈ I/);
+  await p.sequence(['rw [← member]','apply top','apply adjoin','assumption']);
+  assert.match(p.target(),/IsFieldQuotient I → Maximal I/);
+  await p.sequence(['intro hf','rw [fieldDef] at hf','rcases hf with ⟨hp, inv⟩','rw [maxDef]','constructor','assumption','intros']);
+  assert.equal(p.target(),'1 ∈ J');
+  await p.sequence(['have hx := outside hj','obtain ⟨a, ha, hi⟩ := hx','have hu := inv a hi','obtain ⟨b, hb⟩ := hu']);
+  assert.match(p.facts(),/hb : 1 - a \* b ∈ I/);
+  await p.sequence(['have prod := absorb ha b','have one := restore hj hb prod','assumption']);
+  p.done(25);
+});

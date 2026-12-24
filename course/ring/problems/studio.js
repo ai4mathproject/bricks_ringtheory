@@ -20,7 +20,7 @@ const chapters={
   4:['多项式与有限域','Polynomials and finite fields','不可约性、商域与多项式的根。','Irreducibility, quotient fields and roots.'],
   5:['域扩张与自同构','Extensions and automorphisms','极小多项式、扩张次数与自同构。','Minimal polynomials, extension degrees and automorphisms.'],
 };
-export const compact=text=>text.replace(/\s+/gu,'');
+export const compact=text=>text.replace(/\s+/gu,'').replace(/¬([\p{L}\p{N}_']+)∈/gu,'$1∉');
 export const clean=text=>text.replace(/\s+/gu,' ').trim();
 export const def=(label,en,zhText,enText,note=zhText,explanation=enText)=>({label,en,zhText,enText,note,explanation});
 export function fact(name,type,label,en,description,translation,given,conclusion,options={}) {
@@ -70,7 +70,7 @@ function menu(spec) {
   add('intros');
   add('exact',exact);
   add('assumption');
-  add('apply',apply);
+  add('apply',apply,{liveFacts:true});
   add('rw',(spec.rw??[]).map(name=>'['+name+']'));
   if(spec.simp) add('simp',undefined,spec.simp===true?{}:{simpExpressions:spec.simp});
   if(spec.use) add('use',[],{witnessType:spec.use,...spec.witness});
