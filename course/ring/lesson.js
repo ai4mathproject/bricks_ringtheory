@@ -6,40 +6,22 @@ import {createWitnessEditor} from './witness-editor.js';
 import {buildWorld} from '../world.js';
 import {makeGuide} from './guide.js';
 
-const chapters = [
-  ['ITP introduction','ITP introduction','用自然数学八种证明策略。','Learn eight proof tactics with natural numbers.'],
-  ['环与整环','Rings and integral domains','从坐标运算到分式域。','From coordinates to fractions.'],
-  ['理想与商环','Ideals and quotients','用商环理解极大性与求值。','Maximality, evaluation and quotients.'],
-  ['同态与模','Homomorphisms and modules','从核与像理解单模。','Study simple modules using kernels and images.'],
-  ['多项式与有限域','Polynomials and finite fields','从根判据到有限域上的分解。','Roots, quotients and finite fields.'],
-  ['域扩张与自同构','Extensions and automorphisms','使用次数、基与代入映射。','Degrees, bases and substitution.'],
-];
-
-const logic = [
-  ['And.intro', 'P → Q → P ∧ Q', '合取引入，依次证明左右两项。'],
-  ['Iff.intro', '(P → Q) → (Q → P) → (P ↔ Q)', '等价引入，先证明正向，再证明反向。'],
-  ['Or.inl', 'P → P ∨ Q', '析取引入，选择证明左项。'],
-  ['Or.inr', 'Q → P ∨ Q', '析取引入，选择证明右项。'],
-  ['False.elim', 'False → P', '从矛盾推出目标。'],
-  ['funext', '(∀ x, f x = g x) → f = g', '函数外延性，逐点证明函数相等。'],
-  ['establish', '∀ A : Prop, A → (A → B) → B', '先证中间命题 A，再用 intro 为结果命名。'],
-];
+// The four coordinate-based exercises in World 1 share this builder.
+// Later worlds build their own mathematical goals in problems/studio.js.
+const chapter=['环与整环','Rings and integral domains','从坐标运算到分式域。','From coordinates to fractions.'];
 
 export function lesson(id, title, english, intro, en, hint, hintEn, variables, book, goal, proof, prelude='', options={}) {
   const [world, number] = id.split('-').map(Number);
   const {definesUse=false,witnessType,...paletteOptions}=options;
-  const [zhWorld,enWorld,...description] = chapters[world];
+  const [zhWorld,enWorld,...description] = chapter;
   const rules = book.trim().split('\n').filter(Boolean).map(line => {
     const [declaration, description] = line.trim().split(' # ');
-    return {name:declaration.split(' ')[0], declaration, signature:declaration, description, descriptionLang:'zh',
-      origin:({'2-3:criterion':'ring-2-2','3-1:maxTest':'ring-2-2',
-        '5-3:cubic':'ring-4-3','5-3:primeExtension':'ring-5-2'})[id+':'+declaration.split(' ')[0]]};
+    return {name:declaration.split(' ')[0], declaration, signature:declaration, description, descriptionLang:'zh'};
   });
   const binders = [variables, ...rules.map(r=>'('+r.declaration+')')].join(' ');
-  for (const [name,type,description] of logic) {
-    if (!proof.includes(name)) continue;
-    const signature = name+' : '+type;
-    rules.push({name,signature,declaration:signature,description,descriptionLang:'zh'});
+  if (proof.includes('And.intro')) {
+    const signature='And.intro : P → Q → P ∧ Q';
+    rules.push({name:'And.intro',signature,declaration:signature,description:'依次证明合取命题的两项。',descriptionLang:'zh'});
   }
   const steps = proof.trim().split('\n').map(s=>s.trimEnd());
   const [level] = buildWorld({
@@ -48,7 +30,7 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
       takeaway:['已完成「'+title+'」。试着合上提示，复述关键推理。','Proof complete. Explain the key step without hints.'],
       binders, prelude, goal, steps, options:paletteOptions}],
   });
-  if (world===1) enableIntros(level);
+  enableIntros(level);
   const courseTitle = 'Ring Theory';
   for (const text of Object.values(level.courseText)) text.courseTitle = courseTitle;
   for (const block of level.blocks) {
@@ -71,8 +53,8 @@ export function lesson(id, title, english, intro, en, hint, hintEn, variables, b
   if (witness>0) level.blocks.unshift(...level.blocks.splice(witness,1));
   return withTacticBricks({...level,worldGraph,gameId:'ring',gameTitle:courseTitle,courseTitle,
     priorTheorems:rules, librarySource:[prelude,...rules.map(r=>r.name+' · '+r.description)].filter(Boolean).join('\n'),
-    guidedPractice:true, teachTactics:world===0, composable:true, createWitnessEditor,
-    guide:makeGuide(id,goal), brickBudget:id==='5-4' ? 50 : 25});
+    guidedPractice:true, teachTactics:false, composable:true, createWitnessEditor,
+    guide:makeGuide(id), brickBudget:25});
 }
 
 export const induction = `open Lean Lean.Parser.Tactic in
