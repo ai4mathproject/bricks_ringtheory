@@ -28,13 +28,30 @@ jobs:
       - run: npm run build
       - name: Verify proofs in the game runtime
         run: node test/ring-wasm.mjs
-      - name: Play Worlds 0 and 1 from blank saves
-        run: npm run test:play
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
+  play:
+    name: Play Worlds 0–5 from blank saves (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci --prefix editor-build --ignore-scripts --no-audit --no-fund
+      - run: npm run runtime
+      - name: Play each brick through Lean Wasm
+        run: node --test --test-concurrency=1 --test-shard=${{ matrix.shard }}/4 editor-build/play-*-wasm.mjs
   deploy:
-    needs: verify
+    needs: [verify, play]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
