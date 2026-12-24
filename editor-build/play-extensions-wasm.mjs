@@ -22,3 +22,17 @@ test('5-1 · choose a quotient, evaluate the remainder and compare both degree b
   await p.sequence(['have lt := dr hw','have le := minimal w hw hf','apply noSmaller at le','contradiction']);
   p.done(17);
 });
+
+test('5-2 · distinguish the two sides of the tower, including the excluded case',{timeout:160000},async t=>{
+  const p=await playLevel(t,'5-2');
+  await p.sequence(['rw [← degree] at hp','have product := tower inside','rw [product] at hp','apply factors at hp']);
+  assert.match(p.facts(),/d E \(gen u\) = 1 ∨ d \(gen u\) F = 1/);
+  await p.play('rcases hp with upper | lower');
+  assert.deepEqual(p.labels(),['上层次数为一','下层次数为一']);
+  await p.sequence(['apply topOne','assumption','assumption']);
+  assert.match(p.guide(),/中间域等于底域.*lower/);
+  await p.sequence(['apply baseOne at lower','have hu := generator u','rw [lower] at hu']);
+  assert.match(p.facts(),/u ∈ F/);
+  await p.play('contradiction');
+  p.done(12);
+});

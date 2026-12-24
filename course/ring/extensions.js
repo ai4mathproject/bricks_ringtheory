@@ -1,27 +1,10 @@
+import {primeExtension} from './problems/5-2.js';
 import {minimalPolynomial} from './problems/5-1.js';
 import {lesson,induction} from './lesson.js';
 
 export const extensions = [
 minimalPolynomial,
-lesson('5-2','素数次扩张','Prime degree extensions',
-'设 E 是 F 的扩域，扩张次数 [E:F] 是素数。任取 E 中不属于 F 的元素 u，证明只把 u 加入 F 就能生成整个 E，即 F(u)=E。',
-'Suppose E is an extension of F of prime degree. Prove that every element u of E outside F generates the whole extension, so E=F(u).',
-'将 p 分成两个整数因子。哪一个因子不可能是 1？','Factor the prime using the tower law. Which factor cannot be one?',
-'(Field Elem : Type) (F L E : Field) (mem : Elem → Field → Prop) (u : Elem) (d rel : Field → Nat) (p : Nat) (prime : Nat → Prop) (hp : prime p) (degree : d E=p) (outside : ¬ mem u F)',
-`tower : d E = rel L * d L # 中间域 L 的塔式公式
-factors : ∀ a b, prime (a*b) → a=1 ∨ b=1 # 素数乘积的因子
-baseOne : d L=1 → L=F # 对底域次数为一即为底域
-topOne : rel L=1 → E=L # 相对次数为一则扩张平凡
-generator : mem u L # 生成域含其生成元`,
-'E=L',
-`rw [← degree,tower] at hp
-obtain h | h := factors _ _ hp
-apply topOne
-exact h
-apply False.elim
-apply outside
-rw [← baseOne h]
-exact generator`),
+primeExtension,
 lesson('5-3','两个扩张次数','Two extension degrees',
 '取 α 为 2 的实立方根。分别求出 ℚ(α) 和 ℚ(α+α²) 在 ℚ 上的扩张次数，并说明理由。',
 'Let α be the real cube root of 2. Determine and justify the degrees of ℚ(α) and ℚ(α+α²) over ℚ.',
