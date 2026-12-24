@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {playLevel} from './brick-player.mjs';
+
+test('2-1 · distinguish a zero ideal, a nonzero prime ideal and a maximal ideal', {timeout:160000},async t=>{
+  const p=await playLevel(t,'2-1');
+  assert.deepEqual(p.labels(),['① 素理想','② 极大理想']);
+  assert.match(p.facts(),/n : Nat/);
+  await p.sequence(['constructor','intro h','by_cases hz : n = 0']);
+  assert.match(p.facts(),/hz : n = 0/);
+  await p.sequence(['left','assumption']);
+  assert.match(p.facts(),/hz : ¬n = 0/);
+  await p.sequence(['right','rw [← irreducible_iff]','rw [← generator]','apply nonzeroMax','assumption','assumption']);
+  await p.play('intro h');
+  await p.play('rcases h with hz | hp');
+  await p.sequence(['rw [hz]','exact zeroPrime']);
+  assert.match(p.facts(),/hp : Prime n/);
+  await p.sequence(['apply maxPrime','rw [generator]','rw [irreducible_iff]','assumption']);
+  assert.equal(p.target(),'MaximalIdeal (n ℤ) ↔ Prime n');
+  await p.sequence(['rw [generator]','rw [irreducible_iff]']);
+  p.done(21);
+});
+
+test('2-1 · rename the cases and reason forward from both assumptions', {timeout:160000},async t=>{
+  const p=await playLevel(t,'2-1');
+  await p.sequence(['constructor','intro pi','by_cases zero : n = 0','left','exact zero','right']);
+  await p.play('have hm := nonzeroMax zero pi');
+  assert.match(p.facts(),/hm : MaximalIdeal/);
+  assert.match(p.guide(),/作用于.*hm/);
+  await p.sequence(['rw [generator] at hm','rw [irreducible_iff] at hm','exact hm','intro p0']);
+  assert.match(p.guide(),/条件.*p0/);
+  await p.sequence(['rcases p0 with z | p','rw [z]','exact zeroPrime',
+    'apply maxPrime','rw [generator]','rw [irreducible_iff]','exact p','rw [← irreducible_iff]','rw [generator]']);
+  p.done(20);
+});

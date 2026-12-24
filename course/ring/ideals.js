@@ -1,35 +1,8 @@
+import {integerIdeals} from './problems/2-1.js';
 import {lesson,induction} from './lesson.js';
 
 export const ideals = [
-lesson('2-1','整数环的理想','Ideals of the integers',
-'设 n 是非负整数，nℤ 是所有 n 的整数倍组成的理想。分别找出哪些 n 使 nℤ 成为素理想，哪些使它成为极大理想。两种判断都要证明充分性和必要性。',
-'For nonnegative n, classify the prime ideals and maximal ideals nℤ in ℤ. Prove both directions of each criterion, including the cases n=0 and n=1.',
-'非零素理想在 PID 中极大。整数的单位只有 ±1。','In a PID nonzero prime ideals are maximal. Use the generator criterion.',
-'(PI Max irreducible prime : Nat → Prop) (n : Nat)',
-`zeroPrime : PI 0 # 整环的零理想为素理想
-nonzeroMax : ∀ {k}, k ≠ 0 → PI k → Max k # 主理想整环的非零素理想极大
-maxPrime : ∀ {k}, Max k → PI k # 含一交换环中极大理想为素理想
-generator : ∀ k, Max k ↔ irreducible k # 非域 PID 的主理想极大当且仅当生成元不可约
-integerIrred : ∀ k, irreducible k ↔ prime k # 非负整数在整数环不可约当且仅当为自然数素数`,
-'(PI n ↔ n = 0 ∨ prime n) ∧ (Max n ↔ prime n)',
-`have criterion : Max n ↔ prime n := (generator n).trans (integerIrred n)
-apply And.intro
-apply Iff.intro
-intro h
-by_cases hz : n = 0
-apply Or.inl
-exact hz
-apply Or.inr
-apply criterion.mp
-apply nonzeroMax hz
-exact h
-intro h
-obtain hz | hp := h
-rw [hz]
-exact zeroPrime
-apply maxPrime
-exact criterion.mpr hp
-exact criterion`),
+integerIdeals,
 lesson('2-2','极大理想与商域','Maximal ideals and fields',
 '设 I 是含单位元的交换环 R 的理想。证明 I 是极大理想当且仅当 R/I 是域。两个方向都要证明。',
 'Let I be an ideal of a commutative ring R with identity. Prove in both directions that I is maximal if and only if R/I is a field.',
