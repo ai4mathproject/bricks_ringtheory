@@ -1,31 +1,8 @@
+import {binaryCubics} from './problems/4-1.js';
 import {lesson} from './lesson.js';
 
 export const fields = [
-lesson('4-1','二元域上的三次式','Cubics over the binary field',
-'在只有 0 和 1 的域 ℤ₂ 上，三次多项式都可以写成 x³+ax²+bx+c。找出所有使它不可约的系数组合，并说明为什么没有遗漏。',
-'Over the field with two elements, find all irreducible cubics x³+ax²+bx+c. Prove the list is complete. Lean encodes 0 and 1 as false and true.',
-'常数项由 0 处的值确定。在 1 处代入时，哪些项相消？','Use the constant term first, then cancel equal terms at 1.',
-'(irr : Bool → Bool → Bool → Prop) (a b c : Bool)',
-`rootTest : ∀ i j k, irr i j k ↔ k = true ∧ xor (xor (xor true i) j) k = true # 二、三次多项式不可约当且仅当无根，异或为模二加法
-cancel : ∀ i j, xor (xor (xor true i) j) true = xor i j # 模二加法中两个 1 抵消
-xorOne : ∀ i j, xor i j = true ↔ (i=false ∧ j=true) ∨ (i=true ∧ j=false) # 两位相加为一的真值表`,
-'irr a b c ↔ (a=false ∧ b=true ∧ c=true) ∨ (a=true ∧ b=false ∧ c=true)',
-`rw [rootTest]
-apply Iff.intro
-intro h
-obtain ⟨hc,hv⟩ := h
-rw [hc,cancel,xorOne] at hv
-obtain p | q := hv
-apply Or.inl
-exact ⟨p.1,p.2,hc⟩
-apply Or.inr
-exact ⟨q.1,q.2,hc⟩
-intro h
-obtain p | q := h
-rw [p.1,p.2.1,p.2.2]
-decide
-rw [q.1,q.2.1,q.2.2]
-decide`),
+binaryCubics,
 lesson('4-2','四元域中的逆元','Inverses in the four-element field',
 '在二元域 ℤ₂ 上，把多项式按 x²+x+1 取余。\n① 证明商环 ℤ₂[x]/(x²+x+1) 是域，并求出它的元素个数。\n② 列出所有非零元，分别求出乘法逆元，并验证乘积为 1。',
 'Work over the field with two elements. Prove that the quotient by x²+x+1 is a field and count its elements. List the nonzero elements and find and verify each inverse.',

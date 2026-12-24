@@ -28,6 +28,10 @@ export function witnessStep(block,kind,text) {
         parts.some(x=>!x || x==='_' || !/^[\p{L}\p{N}_'₀-₉ +*()\-]+$/u.test(x))) return null;
     return builtInStep(block,parts.map(asArgument).join(', '),true);
   }
+  if (kind==='term' && block.binaryTriple) {
+    const match=/^([01])\s*,\s*([01])\s*,\s*([01])$/u.exec(input.replace(/^\((.*)\)$/u,'$1'));
+    return match?builtInStep(block,'('+match.slice(1).join(',')+')',true):null;
+  }
   if (kind==='term') {
     if (block.dyadic) {
       input=input.replaceAll('ℓ','l').replaceAll('·','*').replaceAll('×','*')
@@ -96,6 +100,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     next=witnessStep(block,kind,field.value);
     error.hidden=!field.value.trim() || !!next;
     error.textContent=error.hidden ? ''
+      : block.binaryTriple ? msg('请填三个系数，用逗号分隔。每个系数是 0 或 1。','Enter three binary coefficients, separated by commas.')
       : kind==='term' ? msg('请填写一个元素或表达式。','Enter one element or expression.')
       : kind==='real' ? msg('可填实部，或用逗号分隔实部和虚部。','Give the real part, or both parts separated by a comma.')
       : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.')
@@ -120,6 +125,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     const single=initial && kind==='real' && !initial.argument.includes(',');
     caption.textContent=single ? witnessCaption('Int',input.name) : input.caption;
     field.placeholder=kind==='period' ? msg('自然数','Natural number')
+      : block.binaryTriple ? '(a,b,c)'
       : block.pairInput ? '(a,b)'
       : kind==='real' ? msg('实部, 虚部（可分两次填）','Real, imaginary (or one at a time)')
       : input.type==='Nat' ? msg('自然数或表达式','Natural number or term')
