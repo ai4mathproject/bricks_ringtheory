@@ -100,7 +100,10 @@ export const regular=exercise({
   obtain:f=>splitOptions(f,(src,t)=>t.startsWith('∃')&&unpack(src,t.includes('∧')?'a ha hz':'b hb')),
   rcases:f=>splitOptions(f,(src,t)=>t.includes('≠0∧')&&unpack(src,'hne inv')),
   explain:(n,t)=>t==='IdealR'?'环 R 的理想':t.startsWith('Simple')?'正则模是单模':t.startsWith('IsField')?'R 是域':
-    t.startsWith('∀')&&t.includes('IdealR')?'非零理想等于全环':t.startsWith('∀')?'非零元可逆':t.includes('∧')&&t.includes('∃')?'存在指定的元素':t.includes('∈')?'该元素属于理想':null,
+    t.startsWith('∀')&&t.includes('IdealR')?'非零理想等于全环':t.startsWith('∀')?'非零元可逆':t==='1≠0'?'环 R 非平凡':
+    t.startsWith('∃')&&t.includes('∈')?'理想中存在一个非零元素':t.startsWith('∃')&&t.includes('*')?'这个非零元素有乘法逆元':
+    t.endsWith('≠0')?'给定的环元素非零':t.endsWith('=1')&&t.includes('*')?'两个元素互为乘法逆元':
+    t.includes('∈')?'选出的元素属于给定理想':null,
   conclusion:['非零元生成的主理想若等于全环，生成元就可逆。反之，域的非零理想包含一个可逆元，因而含 1。',
     'If every nonzero principal ideal is the whole ring, its generator is invertible. Conversely every nonzero ideal of a field contains a unit and hence 1.'],read,
 });

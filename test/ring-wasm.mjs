@@ -13,9 +13,37 @@ import {studyHints} from '../ui/study-hints.js';
 import {makeApplicationMatchChecker} from '../ui/application-matches.js';
 import {makeRewriteMatchChecker} from '../ui/rewrite-matches.js';
 import {createNodeChecker} from '../scripts/lean-node.mjs';
-import {atLocation,rewriteScope} from '../ui/rewrite-scope.js';
+import {atLocation,rewriteScope,practiceContext} from '../ui/rewrite-scope.js';
 import {rewriteRules} from '../ui/rewrite-direction.js';
 import {blocksFromSource,serializeSteps} from '../ui/model.js';
+
+function inspectPractice(level,states,next) {
+  if(!level.examPractice)return;
+  const fallback=/^(已知等式|两边不相等|已知的蕴含关系|存在满足这些条件的元素|各项同时成立|对所有指定的变量成立|至少有一项成立|该命题不成立|两个命题等价)$/u;
+  for(const [index,state] of states.entries()){
+    const message=level.id+' '+state.target;
+    const rows=practiceContext(level,state.context);
+    for(const row of rows){
+      assert.doesNotMatch(row,/inst✝| : Type\b|^.+\s:\s*$/u,message+' '+row);
+      const text=level.guide.explainBinding(row);
+      assert.ok(text && !fallback.test(text),level.id+' unexplained '+row);
+    }
+    const reading=level.guide.describe(state.target,rows.join('\n'),state.name);
+    assert.ok(reading?.label && reading.text,message);
+    assert.doesNotMatch(reading.text,/下拉框|积木|点「|选「|\b(?:rw|intros|intro|exact|simp|have|apply|use)\b/u,message);
+    for(const lang of ['zh','en']){
+      const hint=level.stepHelp(state,lang);
+      assert.ok(hint?.reason && hint.operation?.steps?.length,message);
+      assert.doesNotMatch(hint.reason,/下拉框|积木|点「|选「|\b(?:rw|intros|intro|exact|simp|have|apply|use)\b/u,message);
+      assert.doesNotMatch(hint.operation.steps.join(' '),/\b(undefined|NaN|null)\b/u,message);
+      // A legal alternate move need not be the one suggested by the course.
+      if(!index&&next){
+        assert.equal(hint.operation.op,next.split(' ')[0],message);
+        if(hint.operation.command)assert.equal(hint.operation.command,next,message);
+      }
+    }
+  }
+}
 
 const runtime = await createNodeChecker();
 const check = makeProofChecker(runtime.check);
@@ -160,6 +188,7 @@ try {
         assert.ok(run.ok,level.id+' '+JSON.stringify(run.diagnostics));
         assert.ok(blocksFromSource(alternate,level.blocks).every(s=>s.kind==='brick'));
         for (const [index,states] of run.stepGoals.entries()) {
+          inspectPractice(level,states);
           for(const state of states) {
             assert.ok(level.guide.describe(state.target,state.context.join('\n'),state.name),state.target);
             if(level.examPractice || /^ring-(?:1-[234]|0-\d+)$/u.test(level.id)) {
@@ -250,6 +279,7 @@ try {
           if (location) assert.ok(locations.has(location),level.id+' location missing for '+command);
         }
         assert.ok(states,level.id+' missing trace at '+i);
+        inspectPractice(level,states,stack[i]?.text);
         if (stack[i]) {
           const prefix=stack.slice(0,i).map(s=>s.text).join('\n');
           for(const language of ['zh','en']) {

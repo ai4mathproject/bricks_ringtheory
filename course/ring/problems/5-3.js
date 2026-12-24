@@ -114,6 +114,8 @@ export const cubeRootDegrees=exercise({
   explain:(n,t)=>t==='Field'?'E = ℚ(α)':t==='P'?'p(X) = X³ − 2':t==='A'?'α 是 2 的实立方根':t==='evpα=0'?'α 是 p 的根':
     t==='dE=degp'?'①a 扩张次数等于极小多项式次数':t==='Prime(dE)'?'①b 扩张次数为素数':t.startsWith('E=gen')?'②a 两个生成域相等':
     t==='ℚ'||t==='Rat'?'假设中取出的有理数':t.startsWith('∃')?'假设 α + α² 属于 ℚ':t.startsWith('α+')?'α + α² 等于某个有理数':
-    t.includes('coeff')?'两边在 α 方向的坐标相等':t.startsWith('1')?'由假设得到的有理数等式':null,
+    t.startsWith('coeff(')?'等式两边在 α 方向的坐标相等':t.startsWith('coeffα+')?'左边的坐标等于两个坐标之和':
+    t.startsWith('1+coeff')?'α 在自身方向的坐标是 1':t.includes('=coeff')?'左边的坐标已算出，右边是有理数的 α 坐标':
+    t==='1+0=0'?'α + α² 与有理数的坐标比较结果':t==='1=0'?'有理数 1 与 0 不相等，这里产生矛盾':null,
   conclusion:['α 的极小多项式为 X³ − 2，故第一个次数为 3。α + α² 的 α 系数为 1，所以它不是有理数。由素数次扩张的生成元判据，两个域相同，第二个次数也为 3。','The minimal polynomial has degree 3. The α-coordinate of α + α² is 1, so the element is not rational. It generates the same degree-three field.'],read,
 });

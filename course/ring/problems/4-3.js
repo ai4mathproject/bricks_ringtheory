@@ -92,7 +92,8 @@ export const cubicQuotient=exercise({
   alternatives:[proof.replace('a, b, c, h⟩ := hc','i, j, k, expansion⟩ := hc').replace('use a\nuse b\nuse c','use i\nuse j\nuse k').replace('rw [h]','rw [expansion]')],
   prelude,book,proof,witness:{numericAnswer:true},use:({name})=>name==='ℓ'?'Nat':'Rat',names:['z','f','q','r','a','b','c'],tools:['decide'],heads:['Irreducible','Prime'],apply:['eisenstein'],have:['representative','division','coeffs'],rw:['reduceMod'],exact:['reduceMod'],
   obtain:f=>splitOptions(f,(src,t)=>t.startsWith('∃')&&unpack(src,t.includes('∧')?'q r he hr':t.includes('=π')?'f hf':'a b c h')),
-  explain:(n,t)=>t==='P'?(n==='p X'?'p = X³ − 2，X 是不定元':'有理系数多项式'):t==='ℚ'||t==='Rat'?'有理数系数':t.includes('deg')?'余式为零或次数小于三':t.includes('=π')?'商映射的代表元等式':t.includes('*p+')?'带余除法等式':t.includes('=C')?'余式的系数展开':null,
+  explain:(n,t)=>t==='P'?(n==='p X'?'p = X³ − 2，X 是不定元':'有理系数多项式'):t==='ℚ'||t==='Rat'?'有理数系数':t.startsWith('∃')?(t.includes('deg')?'存在带余除法的商和低次余式':t.includes('=π')?'所给剩余类至少有一个代表元':'余式可展开为三个有理系数的多项式'):
+    t.includes('deg')?'余式为零或次数小于三':t.includes('=π')?'所取代表元映为该剩余类':t.includes('*p+')?'带余除法等式':t.includes('=C')?'余式的系数展开':null,
   conclusion:['素数 2 满足 Eisenstein 的各项条件。除以 p 得到的余式为零或次数小于三，且与原多项式同类。',
     'The prime 2 satisfies Eisenstein’s criterion. Division by p gives a representative of degree less than three, or zero.'],read,
 });

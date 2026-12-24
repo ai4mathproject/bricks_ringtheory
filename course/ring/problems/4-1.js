@@ -90,7 +90,7 @@ export const binaryCubics=exercise({
   use:'Triple',witness:{binaryTriple:true},rw:['rootTest','atZero','atOne'],apply:['twoPairs'],exact:['atZero','atOne'],
   names:['a','b','c','h','hz','ho'],tools:['decide'],heads:['Irreducible'],rcases:f=>splitOptions(f,(src,t)=>t==='Cubic'?unpack(src,'a b c'):t.startsWith('eval')&&t.includes('∧')&&unpack(src,'hz ho')),
   explain:(n,t)=>t==='Cubic'?'任意三次式的系数三元组':t==='F₂'?'二元域中的系数':t.startsWith('Irreducible')?'该三次式不可约':
-    t.startsWith('eval')?(t.includes('∧')?'0 与 1 均不是根':t.endsWith('0≠0')?'0 不是根':'1 不是根'):t.endsWith('=1')?'常数项为 1':null,
+    t.startsWith('eval')?(t.includes('∧')?'0 与 1 均不是根':t.endsWith('0≠0')?'0 不是根':'1 不是根'):t.endsWith('=1')?'常数项为 1':t.includes('≠')?'二次项与一次项的系数不同':null,
   conclusion:['常数项必须为 1，其余两个系数必须不同。恰有 X³ + X + 1 和 X³ + X² + 1 两个不可约三次式。',
     'The constant is 1 and the other two coefficients differ. The two polynomials are X³ + X + 1 and X³ + X² + 1.'],read,
 });

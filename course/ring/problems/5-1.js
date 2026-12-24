@@ -53,7 +53,7 @@ function read(s) {
       ['ev(m*'+q+'+'+r+')=0','evalAdd','和的求值','先将一个和的值写成两个值的和。','Evaluate the sum term by term.'],
       ['ev(m*'+q+')+ev'+r+'=0','evalMul','积的求值','将乘积的值写成两个值的积。','Evaluate the product factor by factor.'],
       ['evm*ev'+q+'+ev'+r+'=0','hm','极小多项式的根','u 是 m 的根，因此 m(u) 是多少？','What is m(u), given that u is a root of m?'],
-      ['0*ev'+q+'+ev'+r+'=0','zeroMul','消去零因子','一个因子为零时，乘积是多少？','What is the product with a zero factor?'],
+      ['0*ev'+q+'+ev'+r+'=0','zeroMul','乘积为零','一个因子为零时，乘积是多少？','What is the product with a zero factor?'],
       ['0+ev'+r+'=0','zeroAdd','余式的值','加上零元不改变元素。保留下来的等式说明谁也以 u 为根？','Adding zero changes nothing. Which polynomial also vanishes at u?'],
     ].find(([type])=>find(type));
     if(next) return move(next[2],'证明 f = m · '+q+'，即余式 '+r+' 为零。',next[3],next[4],'rw ['+next[1]+'] at '+find(next[0]));
@@ -85,7 +85,7 @@ export const minimalPolynomial=exercise({
   explain:(n,t)=>t==='P'?(n==='m f'?'极小多项式 m 和给定多项式 f':'F 系数多项式'):t.startsWith('∃')?'带余除法给出商、余式和次数限制':
     t.includes('→')?'余式非零时，它的次数小于除式的次数':t.includes('≠0')?'极小多项式非零':t==='evm=0'?'u 是极小多项式 m 的根':t==='evf=0'?'u 是给定多项式 f 的根':
     t.startsWith('ev(m*')&&t.includes('+')&&!t.includes('+ev')?'带余除法等式右边在 u 处的值为零':t.startsWith('ev(m*')?'乘积的值与余式的值相加为零':
-    t.startsWith('evm*')?'m(u) 与商的值相乘，再加上余式的值，结果为零':t.startsWith('0*')?'乘积中出现了零因子':t.startsWith('0+')?'零加余式的值等于零':
+    t.startsWith('evm*')?'m(u) 与商的值相乘，再加上余式的值，结果为零':t.startsWith('0*')?'乘积中有一个因子为 0':t.startsWith('0+')?'零加余式的值等于零':
     t.startsWith('ev')?'u 也是余式的根':
     t.includes('=m*')?'带余除法等式':t.includes('≤')?'极小性给出的次数下界':t.includes('<')?(t.startsWith('¬')?'排除次数更小的情形':'带余除法给出的次数上界'):t.includes('=0')?(t.startsWith('¬')?'多项式非零':'多项式为零'):null,
   conclusion:['在 u 处求值，得到 r(u) = 0。若 r 非零，带余除法给出 deg r < deg m，极小性却给出 deg m ≤ deg r。因此余式为零，m ∣ f。','The remainder vanishes at u. If nonzero it would have degree both below and at least that of m, so it is zero.'],read,

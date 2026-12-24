@@ -60,7 +60,7 @@ const proof=[
   'apply productsSubset','intros','constructor','apply absorb','assumption',
   'rw [comm]','apply absorb','assumption',
   'intros','rw [memInter] at hx','rcases hx with ⟨hi, hj⟩','have unitSum := hSum 1',
-  'obtain ⟨a, b, ha, hb, hab⟩ := unitSum','have eq := mulOne x','rw [← eq]','rw [← hab]','rw [dist]',
+  'obtain ⟨a, b, ha, hb, hab⟩ := unitSum','have h1 := mulOne x','rw [← h1]','rw [← hab]','rw [dist]',
   'apply sumProducts','rw [comm]','apply single','assumption','assumption','apply single','assumption','assumption',
 ].join('\n');
 function read(s) {
@@ -105,7 +105,7 @@ function read(s) {
   if(like(/^[^∃∀]+=1$/u)) {
     const eq=find(x+'*1='+x);
     return eq?move('② 引入单位元',goal,'将右单位律反向使用，在目标中引入因子 1。','Read the right identity backwards.','rw [← '+eq+']'):
-      move('② 右单位律',goal,'把乘法单位律用于 '+x+'，得到一个含因子 1 的等式。','Specialize the right identity to the given element.','have '+fresh('eq')+' := mulOne '+x);
+      move('② 右单位律',goal,'把乘法单位律用于 '+x+'，得到一个含因子 1 的等式。','Specialize the right identity to the given element.','have '+fresh('h1')+' := mulOne '+x);
   }
   return move('② 利用互素性',goal,'由 I + J = R，哪个元素可以写成 a + b，并且乘以它不改变 '+x+'？','Which element in I + J leaves the given element unchanged under multiplication?','have '+fresh('unitSum')+' := hSum 1');
 }
@@ -130,10 +130,11 @@ export const comaximal=exercise({
   explain:(name,t)=>{
     if(t==='IdealR')return '环 R 的理想';
     if(name==='hSum')return '任意环元素可写成 I 与 J 中元素之和';
-    if(t.startsWith('∃'))return '指定元素可表示为两个理想中元素的和';
+    if(t.startsWith('∃'))return '单位元是来自两个理想的元素之和';
     if(t.includes('∩')||t.includes('∧'))return '该元素同时属于 I 和 J';
     if(t.endsWith('∈I'))return '属于理想 I';
     if(t.endsWith('∈J'))return '属于理想 J';
+    if(t.includes('*1='))return '右乘单位元后，交理想中的元素不变';
     if(t.endsWith('=1'))return '两个加数之和为 1';
   },read,
 });

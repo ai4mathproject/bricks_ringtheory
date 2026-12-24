@@ -81,7 +81,7 @@ test('2-4 · finite-sum containment and the two ordered products', {timeout:1800
   await p.sequence(['rw [comm]','apply absorb','assumption','intros','rw [memInter] at hx',
     'rcases hx with ⟨hi, hj⟩','have unitSum := hSum 1','obtain ⟨a, b, ha, hb, hab⟩ := unitSum']);
   assert.match(p.facts(),/hab : a \+ b = 1/);
-  await p.sequence(['have eq := mulOne x','rw [← eq]','rw [← hab]','rw [dist]','apply sumProducts']);
+  await p.sequence(['have h1 := mulOne x','rw [← h1]','rw [← hab]','rw [dist]','apply sumProducts']);
   assert.equal(p.target(),'x * a ∈ I ⋅ J');
   await p.sequence(['rw [comm]','apply single']);
   assert.equal(p.target(),'a ∈ I');

@@ -124,11 +124,14 @@ export const quotientField=exercise({
     if(t==='IsFieldQuotientI')return '商环 R/I 是域';
     if(t==='1∉I')return 'I 是真理想';
     if(t.startsWith('1∉I∧'))return t.includes('⊊')?'极大性的两个条件':'商环为域的两个条件';
-    if(t.includes('⊊'))return t.includes('∀')?'严格包含 I 的理想都含 1':'严格包含关系';
+    if(t.includes('⊊'))return t.includes('∀')?'严格包含 I 的理想都含 1':t.split('⊊')[1]+' 严格包含 I';
     if(t.startsWith('∀'))return '每个非零剩余类都有逆元';
     if(t.startsWith('∃'))return t.includes('∧')?'差集非空':'逆元的代表元存在';
     if(t.includes('∧'))return '商环非平凡，且非零元可逆';
     if(t.includes('∉'))return '该元素不属于理想 I';
-    if(t.includes('∈'))return '理想中的元素';
+    if(t.startsWith('1-')&&t.endsWith('∈I'))return '两个剩余类相乘等于商环中的 1';
+    if(t.startsWith('1∈'))return '较大的理想含有单位元';
+    if(t.includes('*')&&t.includes('∈'))return '由吸收性，乘积仍在较大的理想中';
+    if(t.includes('∈'))return '从较大的理想中选出的元素';
   },read,
 });

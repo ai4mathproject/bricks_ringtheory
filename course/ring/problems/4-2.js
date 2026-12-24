@@ -127,5 +127,5 @@ export const fourElements=exercise({
   apply:['quotField'],exact:['normalForm','reduceSquare','oneMul','mulOne'],have:['normalForm'],
   rw:['rootTest','countQ','dist','oneMul','mulOne','reduceSquare','commute'],
   rcases:f=>splitOptions(f,(source,t)=>t.includes('=0∨')&&either(source,'hz rest')),
-  explain:(n,t)=>n==='size'?'商环 E 的元素个数':t==='E'?'商环 E 中的元素':t.includes('∨')?'标准余式的分类':t.endsWith('=0')?'该元素为零':null,read,
+  explain:(n,t)=>n==='size'?'商环 E 的元素个数':t==='E'?'商环 E 中的元素':t.includes('∨')?'标准余式的分类':t.endsWith('=0')?'该元素为零':t.endsWith('≠0')?'商环中的非零元素':null,read,
 });

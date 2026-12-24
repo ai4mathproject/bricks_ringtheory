@@ -67,5 +67,5 @@ export const finiteRoots=exercise({
   book,proof,names:['a','h'],prelude,tools:['contradiction'],apply:['splitRoots','monicDiff','degreeDiff','zeroPow','positive'],exact:['cardMin','oneMul'],
   rw:['evalSub','evalPow','evalX','subZero','powerStep','lagrange','oneMul'],
   by_cases:f=>[...f].filter(([,type])=>type==='F').flatMap(([a])=>[testCase(a+' = 0'),testCase(a+' = 1')]),
-  explain:(n,t)=>n==='q'?'域 F 的阶':n==='X product'?'不定元与所有一次因子的乘积':t.includes('=0')&&t.startsWith('¬')?'非零元，可在乘法群中计算':null,read,
+  explain:(n,t)=>n==='q'?'域 F 的阶':n==='X product'?'不定元与所有一次因子的乘积':t.endsWith('=0')?(t.startsWith('¬')?'非零元，可在乘法群中计算':'所取元素是域的零元'):null,read,
 });
