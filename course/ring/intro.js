@@ -263,7 +263,7 @@ function buildIntro() {
       page.priorTheorems=rules.map(([name,type,cn,en])=>{
         const signature=name+' : '+type;
         if(name==='undoAdd') return {
-          name,signature,label:zh?cn:en,descriptionLang:language,
+          name,signature,label:zh?cn:en,descriptionLang:language,group:zh?'自然数运算':'Natural number arithmetic',
           declaration:'undoAdd (n x : Nat) : n + x - n = x',
           description:zh?'加上 n 再减去 n，得到原来的数。反向使用时，可以把 x 写成 (n + x) − n。':
             'Adding n and then subtracting n returns the original number. In reverse, write x as (n + x) − n.',
@@ -271,6 +271,7 @@ function buildIntro() {
         };
         const symmetry=name==='Eq.symm';
         return {name,label:zh?cn:en,signature,declaration:signature,descriptionLang:language,
+          group:symmetry?(zh?'等式':'Equality'):(zh?'自然数运算':'Natural number arithmetic'),
           description:symmetry?(zh?'等式的左右两边可以交换。':'The sides of an equality can be exchanged.'):(zh?spec.example:spec.concept[3]),
           given:symmetry?'x = y':'x, a, b ∈ ℕ',
           conclusion:symmetry?'y = x':type.slice(type.indexOf(',')+1).trim()};

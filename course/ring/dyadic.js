@@ -1,3 +1,4 @@
+import {dyadicCards} from './world-one-cards.js';
 import {dyadicField} from './witness-editor.js';
 import {subringLaws,criteria} from './subring.js';
 import {lesson} from './lesson.js';
@@ -285,3 +286,4 @@ dyadic.migrateDraft=source=>{
   return dyadic.fixtures.valid[0].split('\n').slice(0,updated).join('\n');
 };
 export {dyadic};
+dyadicCards(dyadic);

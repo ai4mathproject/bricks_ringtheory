@@ -239,7 +239,7 @@ export function productHelp(state,language) {
   if(key===n+'=0') {
     if(zero) return cite(zero);
     if(all || expanded || atPoint) return make('把 (1,0) 加若干次，第一项就是相加的次数。','The first coordinate of repeated sums of (1,0) is the count.',
-      'apply firstCoord',guide('apply','apply firstCoord',say('在「策略」里点「{apply}」旁边的选择框，选「手动输入参数」。填 firstCoord，点「确认参数」，再点「{apply}」积木。','Enter firstCoord manually in {apply}, confirm and click the block.')));
+      'apply firstCoord',guide('apply','apply firstCoord',say('在「策略」里点「{apply}」旁边的选择框，在浮窗选「比较数对的第一坐标」。把「作用于」设为「目标」，再点「{apply}」积木。','Select “Compare first coordinates” beside {apply}, set At to Goal and click the block.')));
   }
   if(key===n+'•(1,0)=(0,0)' && find(key)) return cite(find(key));
   if(key===n+'•(1,0)=(0,0)' && (all || expanded)) {

@@ -1,3 +1,4 @@
+import {normCards} from './world-one-cards.js';
 import {lesson} from './lesson.js';
 import {prepare,move,firstName} from './world-one.js';
 
@@ -265,3 +266,4 @@ norm.migrateDraft=source=>{
   }).join('\n');
 };
 export {norm};
+normCards(norm);

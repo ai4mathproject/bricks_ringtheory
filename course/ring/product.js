@@ -1,3 +1,4 @@
+import {productCards} from './world-one-cards.js';
 import {productType} from './witness-editor.js';
 import {replaceExamples} from './walkthrough.js';
 import {intervalCases} from '../../runtime/interval-cases.js';
@@ -105,8 +106,8 @@ export const productLesson = lesson('1-1','直积环中的加法周期','Orders 
 'In ℤ × (ℤ/6ℤ), add the first coordinates as integers and reduce the second modulo 6. Write n • x for the sum of n copies of x.\n1. Can one positive n satisfy n • x = (0,0) for every x? Explain.\n2. Find the least positive k with k • (0,2) = (0,0). Justify both the return and its minimality.\n3. Find distinct x and y with 3 • x = 3 • y.',
 '两个坐标的加法有什么不同？','How do the two coordinates differ under repeated addition?',
 '', '', statement, proof, prelude, {
-  witnessType:productType,apply:['positive hn','belowModulus'],
-  exact:['positive hn'], rfl:[''], constructor:[''],
+  witnessType:productType,apply:['positive','firstCoord','belowModulus'],
+  exact:['positive'], rfl:[''], constructor:[''],
 });
 
 // Tactic implementation is separate from the algebra definitions in the reference.
@@ -195,3 +196,10 @@ productLesson.migrateDraft = source => source.replace(
   (_,positive) => positive ? 'apply And.intro\n'+positive+'\napply And.intro' : 'apply And.intro',
 ).replace(/^apply checkEarlier \[2,\s*4\]\ndecide\ndecide$/gmu,cases)
  .replace(/^apply excludeLast\ndecide\napply excludeLast\ndecide\nexact belowOne$/gmu,cases);
+
+// Only live equations and names belong in the editor. The old proof paths
+// remain readable when a student opens an existing draft.
+productLesson.blocks.find(b=>b.argumentKind==='have').args=[];
+productLesson.blocks.find(b=>b.selectLocation).args=['[zero_iff_dvd]'];
+productLesson.rewriteLabels={zero_iff_dvd:'回到零与整除等价',pair_zero:'数对的倍数为零'};
+productCards(productLesson);

@@ -1,3 +1,5 @@
+import {nameRules} from './reference-cards.js';
+
 // Adapt the names for readers while retaining the exact declaration that
 // Lean checks. These are theorem statements, independent of the player's goal.
 const zh={}, en={};
@@ -101,17 +103,4 @@ export const gaussianLabels=Object.fromEntries(Object.entries(zh).map(([key,rule
 export const gaussianRewrites=Object.fromEntries(Object.entries(gaussianLabels)
   .filter(([name])=>name.startsWith('coord') || name.startsWith('Int.')));
 
-export function nameGaussianRules(lesson) {
-  for (const [lang,translations] of Object.entries({zh,en})) {
-    const page=lesson.courseText[lang];
-    page.priorTheorems=lesson.priorTheorems.map(rule=>{
-      const info=translations[rule.name];
-      if(!info) throw new Error('Missing Gaussian theorem card for '+rule.name);
-      return {...rule,...info,descriptionLang:lang};
-    });
-    page.ruleLabels=Object.fromEntries(page.priorTheorems.map(rule=>[rule.name,rule.label]));
-    page.rewriteLabels=Object.fromEntries(Object.keys(lesson.rewriteLabels).map(name=>[name,page.ruleLabels[name]]));
-  }
-  const {priorTheorems,ruleLabels,rewriteLabels}=lesson.courseText.zh;
-  Object.assign(lesson,{priorTheorems,ruleLabels,rewriteLabels});
-}
+export const nameGaussianRules=lesson=>nameRules(lesson,{zh,en});
