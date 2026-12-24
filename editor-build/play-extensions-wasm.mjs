@@ -36,3 +36,23 @@ test('5-2 · distinguish the two sides of the tower, including the excluded case
   await p.play('contradiction');
   p.done(12);
 });
+
+test('5-3 · find both degrees, then test rationality by comparing rational coordinates',{timeout:180000},async t=>{
+  const p=await playLevel(t,'5-3');
+  assert.deepEqual(p.labels(),['①a 极小多项式的次数','①b 第一个扩张次数','②a 生成域','②b 第二个扩张次数']);
+  await p.sequence(['apply degreeRoot','exact cubic','assumption']);
+  await p.play('use 2');
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.sequence(['use 3','constructor','rw [hd]','rw [cubicDegree]','decide']);
+  assert.match(p.facts(),/Prime \(d E\)/);
+  await p.sequence(['apply primeExtension','assumption','intro rational','obtain ⟨s, eqn⟩ := rational']);
+  assert.match(p.guide(),/相等元素的坐标相同.*eqn/);
+  await p.sequence(['apply takeCoeff at eqn','rw [coordSum] at eqn','rw [coordA] at eqn',
+    'rw [coordSquare] at eqn','rw [coordRat] at eqn','rw [addZero] at eqn']);
+  assert.match(p.facts(),/eqn : 1 = 0/);
+  await p.play('contradiction');
+  assert.match(p.guide(),/自然数 m/);
+  await p.sequence(['use 3','constructor','rw [← hgen]','rw [hd]','rw [cubicDegree]','decide']);
+  p.done(25);
+});

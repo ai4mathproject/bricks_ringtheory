@@ -1,3 +1,4 @@
+import {cubeRootDegrees} from './problems/5-3.js';
 import {primeExtension} from './problems/5-2.js';
 import {minimalPolynomial} from './problems/5-1.js';
 import {lesson,induction} from './lesson.js';
@@ -5,33 +6,7 @@ import {lesson,induction} from './lesson.js';
 export const extensions = [
 minimalPolynomial,
 primeExtension,
-lesson('5-3','两个扩张次数','Two extension degrees',
-'取 α 为 2 的实立方根。分别求出 ℚ(α) 和 ℚ(α+α²) 在 ℚ 上的扩张次数，并说明理由。',
-'Let α be the real cube root of 2. Determine and justify the degrees of ℚ(α) and ℚ(α+α²) over ℚ.',
-'看 α+α² 在基 (1,α,α²) 下的第二个坐标。','Look at the coefficient of α in the power basis.',
-'(Field Elem : Type) [Add Elem] [Mul Elem] (E L : Field) (d : Field → Nat) (a : Elem) (irr : Prop) (rational : Elem → Prop) (coeff : Elem → Int) (generated : Elem → Field)',
-`cubic : irr # 4-3 中 x³−2 在有理数域上不可约
-degreeRoot : irr → d E=3 # 不可约三次式的根生成三次扩张
-coordSum : ∀ x y, coeff (x+y)=coeff x+coeff y # 基坐标对加法线性
-coordA : coeff a=1 # 幂基中 α 的第二坐标
-coordSquare : coeff (a*a)=0 # 幂基中 α² 的第二坐标
-coordBase : ∀ x, rational x → coeff x=0 # 有理数只在常数项有非零坐标
-primeExtension : ∀ x, d E=3 → ¬ rational x → E=generated x # 5-2 用于三次扩张 E 中的任意非有理元素
-genL : L=generated (a+a*a) # 第二个单扩域的定义`,
-'d E=3 ∧ d L=3',
-`have he := degreeRoot cubic
-apply And.intro
-exact he
-rw [genL]
-apply Eq.trans _ he
-apply congrArg d
-apply Eq.symm
-apply primeExtension
-exact he
-intro h
-have hc := coordBase _ h
-rw [coordSum,coordA,coordSquare] at hc
-exact Int.one_ne_zero hc`),
+cubeRootDegrees,
 lesson('5-4','整系数多项式环的自同构','Automorphisms of ℤ[x]',
 '设 σ 是整数系数多项式环 ℤ[x] 的自同构。\n① 证明 σ 固定每个整数。\n② 证明 σ(x)=ax+b，其中 a=±1，b 是整数，并推出 σ(f)=f(ax+b)。\n③ 反过来，证明每个这样的代入 S(a,b) 都是自同构。\n④ 将 S(a,b) 对应到两行为 (a,0)、(b,1) 的矩阵。证明这给出了自同构群与这些矩阵在乘法下组成的群之间的同构。\n⑤ 写出 S(a,b) 的逆，并计算先做 S(a,b)、再做 S(c,d) 后得到的代入。',
 'Let σ be an automorphism of ℤ[x].\n1. Prove that σ fixes every integer.\n2. Show σ(x)=ax+b with a=±1 and b an integer, and deduce σ(f)=f(ax+b).\n3. Prove each such substitution S(a,b) is an automorphism.\n4. Show that sending it to the matrix with rows (a,0) and (b,1) gives a group isomorphism under matrix multiplication.\n5. Find the inverse and compute S(c,d) ∘ S(a,b).',
