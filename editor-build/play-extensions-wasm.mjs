@@ -69,8 +69,15 @@ test('5-4 · compute the composite, exhibit both inverses and verify the isomorp
   await p.play('use (c*a), (c*b+d)',{typed:'ca,cb+d'});
   assert.match(p.guide(),/撤销/);
   await p.undo();
-  await p.play('use (a*c), (a*d+b)',{typed:'ac，ad+b'});
-  await p.sequence(['constructor','apply compTest','rw [subLinear]','rw [expand]','rfl','intros','apply signSquare at ha']);
+  const matrixFirst=p.root.dataset.difficulty==='hard';
+  if(matrixFirst)await p.play('use (c*a), (d*a+b)',{typed:'ca，da+b'});
+  else await p.play('use (a*c), (a*d+b)',{typed:'ac，ad+b'});
+  await p.sequence(['constructor','apply compTest','rw [subLinear]','rw [expand]']);
+  if(matrixFirst) {
+    assert.match(p.hint(),/交换律/);
+    await p.sequence(['simp','rw [matrixProduct]']);
+  } else await p.play('rfl');
+  await p.sequence(['intros','apply signSquare at ha']);
   await p.play('use a, (-b)',{typed:'a,-b'});
   assert.match(p.guide(),/撤销/);
   await p.undo();
@@ -82,5 +89,5 @@ test('5-4 · compute the composite, exhibit both inverses and verify the isomorp
     'assumption','apply buildIso']);
   assert.deepEqual(p.labels(),['⑤ 表示存在','⑤ 满射','⑤ 唯一性','⑤ 运算相容']);
   await p.sequence(['exact classes','exact auto','exact unique','exact compose']);
-  p.done(49);
+  p.done(matrixFirst?50:49);
 });

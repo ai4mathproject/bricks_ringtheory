@@ -46,6 +46,10 @@ structure Tri where
 def T (a b : Int) := Tri.mk a b
 instance : Mul Tri where
   mul A B := T (B.slope*A.slope) (B.slope*A.shift + B.shift)
+theorem matrixProduct (a b c d : Int) : T a b * T c d = T (a*c) (b*c+d) := by
+  rw [Int.mul_comm a c,Int.mul_comm b c]
+  rfl
+attribute [local simp] mulComm matrixProduct
 def Allowed (A : Tri) : Prop := A.slope = 1 ∨ A.slope = -1
 def sub {P : Type} (S : Int → Int → P → P) (A : Tri) := S A.slope A.shift
 
@@ -200,6 +204,11 @@ const book=[
     '1·X + 0 = X','S(1,0) = id'),
   fact('mulComm','∀ a b : Int, a*b = b*a','整数乘法交换律','Integer multiplication commutes',
     '整数相乘可以交换两个因子的次序。','The order of integer factors can be interchanged.','a,b ∈ ℤ','ab = ba',{proved:true}),
+  fact('matrixProduct','∀ a b c d : Int, T a b * T c d = T (a*c) (b*c+d)',
+    '三角矩阵的乘法','Multiplying triangular matrices',
+    '把左矩阵的两行分别与右矩阵的第一列相乘，得到 ac 和 bc + d。第二列还是 (0,1)。本关将矩阵乘法和整数乘法交换律登记为化简规则。',
+    'Multiply each row on the left by the first column on the right. The second column remains (0,1). This formula and commutativity of integer products are simplification rules.',
+    'a,b,c,d ∈ ℤ','T(a,b)T(c,d) = T(ac,bc + d)',{proved:true}),
   fact('endo','∀ a b : Int, Endo (S a b)','多项式代入保持环运算','Substitution is a ring endomorphism',
     '将同一多项式代入 X，保持和、积和 1。代入式有整数系数，所以像仍在 ℤ[X]。','Substitution by an integer polynomial preserves sums, products, and 1, and maps ℤ[X] to itself.',
     'a,b ∈ ℤ',['S(a,b) 是环自同态','S(a,b) is an endomorphism']),
@@ -278,12 +287,15 @@ function read(s) {
   }
   if(k.startsWith('∃')&&k.includes('∧T'))return product('求系数','求复合代入与矩阵乘积共有的两个系数。','先把 X 变为 aX + b，再将其中的 X 替换为 cX + d。展开后分别读出一次项系数和常数项。','First form aX + b, then replace its X by cX + d. Collect the two coefficients.','use');
   if(k.includes('∧T')&&k.includes('∘')){
-    if(k.includes('S(a*c)(a*d+b)')||k.includes('S(c*a)(d*a+b)'))return product('分别验证','证明复合代入与矩阵乘积分别取得这两个系数。','先验证代入映射相等，再核对矩阵乘积。','Prove equality of substitutions, then equality of matrices.','constructor');
+    if(/S\((a\*c|c\*a)\)\((a\*d|d\*a)\+b\)/u.test(k))return product('分别验证','证明复合代入与矩阵乘积分别取得这两个系数。','先验证代入映射相等，再核对矩阵乘积。','Prove equality of substitutions, then equality of matrices.','constructor');
     return product('核对顺序','检查两个系数和复合次序。','右边的 S(a,b) 先作用于 X。将左边的代入用于所得一次式，只替换 X。','Start with the substitution on the right and then substitute into its result.','undo');
   }
   if(k.startsWith('S')&&k.includes('∘')&&k.includes('=S'))return product('比较 X 的像','证明两个代入映射相等。','两边都固定整数，因此只需比较它们在 X 上的取值。','Both substitutions fix integers, so compare their images of X.','apply compTest');
   if(k.startsWith('S')&&k.includes('(C')&&k.includes('=C'))return product('计算代入','计算 S(c,d) 对 aX + b 的作用。','保留整数 a 和 b，将 X 换为 cX + d。','Keep a and b fixed and replace X by cX + d.','rw [subLinear]');
+  if(k.startsWith('C(a*c)')&&k.includes('=C'))return product('比较整数系数','比较两边的一次项系数与常数项。','左右两边只差整数乘法的顺序。用交换律统一各个乘积的次序。','Match the two forms by commutativity of the integer products.','simp');
   if(k.startsWith('C')&&k.includes('=C'))return product('合并同类项','核对一次多项式等式。','用分配律展开，合并常数项。','Distribute and collect the terms of each degree.','rw [expand]');
+  if(k.startsWith('T')&&k.endsWith('=T(c*a)(d*a+b)'))return product('按行乘列','核对矩阵乘积的第一列。','按通常的矩阵乘法，依次取左矩阵的两行与右矩阵的第一列相乘。','Multiply the two rows of the left matrix by the first column on the right.','rw [matrixProduct]');
+  if(k.startsWith('T')&&k.includes('=T')&&!k.endsWith('=T(a*c)(a*d+b)'))return product('比较矩阵','核对矩阵乘积的两个自由系数。','展开矩阵乘法后，整数相乘可以交换因子。','Expand the matrix product and commute integer factors.','simp');
   if(k.startsWith('T')&&k.includes('=T'))return product('矩阵乘积','核对 T(c,d)T(a,b) 的第一列。','按行乘列。矩阵的两个自由系数按这个乘法定义，整数乘法可交换。','Multiply rows by columns. The two entries are computed by the matrix product definition.','rfl');
 
   if(k.startsWith('∃')&&k.includes('=id')){
@@ -339,11 +351,13 @@ export const automorphisms=exercise({
   setup:'(P : Type) [Add P] [Mul P] (C : Int → P) (Aut Endo : (P → P) → Prop) (S : Int → Int → P → P) (deg : P → Nat)',
   vars:'(X : P)',prelude,book,proof,opening,goals,names:['σ','hs','z','a','b','c','d','ha'],heads:['Aut','Endo','MatrixIso'],
   alternatives:[proof.replace('⟨d, hd⟩','⟨n, hn⟩').replaceAll(' at hd',' at hn')
-    .replace('⟨a, b, hx⟩ := hd','⟨m, k, eqX⟩ := hn').replaceAll('fixed hx','fixed eqX').replace('use a, b','use m\nuse k')],
+    .replace('⟨a, b, hx⟩ := hd','⟨m, k, eqX⟩ := hn').replaceAll('fixed hx','fixed eqX').replace('use a, b','use m\nuse k'),
+    proof.replace('use (a*c), (a*d+b)','use (c*a), (d*a+b)').replace('rw [expand]\nrfl','rw [expand]\nsimp\nrw [matrixProduct]'),
+    proof.replace('use (a*c), (a*d+b)','use (a*c), (d*a+b)').replace('rw [expand]\nrfl','rw [expand]\nsimp\nsimp')],
   use:({target})=>/^∃\s+\w+\s+\w+/u.test(target)?['Int','Int']:'Int',witness:{integerPair:true},
   apply:['onInts','mapAdd','mapOne','factorOne','linear','intUnit','determined','signSquare','compTest','endo','inverseTest','buildIso'],
   have:['degreeProduct','inverseSlope','determined','mulComm','cancelShift','signSquare'],
-  rw:['constStep','subLinear','expand','addNeg','cancelShift','identity','mulComm'],
+  simp:true,rw:['matrixProduct','constStep','subLinear','expand','addNeg','cancelShift','identity','mulComm'],
   exact:['mapAdd','mapOne','identity','unique','endo','expand'],
   obtain:f=>splitOptions(f,(src,t)=>t.startsWith('∃')&&unpack(src,t.includes('deg')?'d hd':t.includes('=C')?'a b hx':'c hc')),
   conclusion:['每个自同构唯一写成 S(a,b)，a = ±1。复合 S(c,d) ∘ S(a,b) = S(ac,ad + b)，与 T(c,d)T(a,b) 的两项一致。S(a,b) 的逆是 S(a,−ab)，这就给出了与 M 的群同构。','Each automorphism is a unique S(a,b) with a = ±1. Composition gives S(ac,ad + b) in the stated order and the inverse is S(a,−ab). The correspondence with M is an isomorphism.'],read,explain,

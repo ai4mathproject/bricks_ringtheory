@@ -133,7 +133,8 @@ test('ring lessons introduce concepts before tasks and fit the agreed brick budg
   for(const level of ring){
     const {guide,brickBudget}=level;
     assert.equal(brickBudget,level.id==='ring-5-4'?50:25);
-    assert.ok(level.fixtures.valid[0].split('\n').length<=brickBudget,level.id);
+    for(const proof of level.fixtures.valid)assert.ok(proof.split('\n').length<=brickBudget,level.id);
+    if(level.examPractice)assert.ok(level.fixtures.valid.length>=2,level.id+' needs an alternative route or names');
     const ref=levelReference(level,levels,undefined,'zh',{structure:{}});
     assert.ok(guide.example && ref.definitions.length && ref.definitions.every(d=>d.signature && d.description));
     assert.ok(guide.describe(level.statement)?.text);
