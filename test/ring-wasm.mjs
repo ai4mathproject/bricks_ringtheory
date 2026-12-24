@@ -27,7 +27,8 @@ async function verifyField(level,block,target,prefix) {
   const field=witnessField(target,block);
   const expected=Array.isArray(field.type)?field.type[0]:field.type;
   assert.ok(lean && mathematicalTypes[lean],level.id+' missing Lean type at '+target);
-  assert.equal(expected,mathematicalTypes[lean],level.id+' '+field.caption+' at '+target);
+  const type=lean==='R' && level.examPractice ? 'RingElement' : mathematicalTypes[lean];
+  assert.equal(expected,type,level.id+' '+field.caption+' at '+target);
 }
 assert.equal(ringLevels.length,46);
 let failed = 0;

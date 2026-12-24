@@ -39,3 +39,17 @@ test('3-2 · the learner supplies the full divisor list and identifies the uniqu
   await p.sequence(['decide','decide']);
   p.done(22);
 });
+
+test('3-3 · exhibit a nonzero element of (a), then obtain one from an arbitrary nonzero ideal',{timeout:180000},async t=>{
+  const p=await playLevel(t,'3-3');
+  assert.deepEqual(p.labels(),['① 单模 ⇒ 域','② 域 ⇒ 单模']);
+  await p.sequence(['intro hs','rw [submodules] at hs','rw [fieldDef]','constructor','assumption','intros']);
+  assert.match(p.target(),/^∃ b, a \* b = 1/);
+  await p.sequence(['rw [← memPrincipal]','apply hs']);
+  assert.match(p.guide(),/环元素/);
+  await p.sequence(['use a','constructor','rw [memPrincipal]','use 1','rw [mulOne]','assumption']);
+  await p.sequence(['intro hf','apply inverses at hf','rw [submodules]','intros','obtain ⟨y, hy, neq⟩ := hn']);
+  assert.match(p.guide(),/hf.*y.*neq/);
+  await p.sequence(['have hu := hf y neq','obtain ⟨b, hb⟩ := hu','apply whole','rw [← hb]','apply absorb','assumption']);
+  p.done(25);
+});

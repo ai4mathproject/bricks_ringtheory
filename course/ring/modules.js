@@ -1,3 +1,4 @@
+import {regular} from './problems/3-3.js';
 import {cyclicEight} from './problems/3-2.js';
 import {integerEvaluation} from './problems/3-1.js';
 import {lesson} from './lesson.js';
@@ -5,31 +6,7 @@ import {lesson} from './lesson.js';
 export const modules = [
 integerEvaluation,
 cyclicEight,
-lesson('3-3','环作为自身的模','The regular module',
-'设 R 是交换环且 1≠0。把 R 自身看作 R 上的模，证明这个模是单模当且仅当 R 是域。',
-'Let R be a commutative ring with 1≠0. Prove that R as a module over itself is simple if and only if R is a field.',
-'正向让 1 属于非零主理想。反向用逆元把任意元素送入非零理想。','Get 1 in a nonzero principal ideal. Conversely use inverses to recover 1.',
-'(R : Type) [Mul R] [OfNat R 0] [OfNat R 1] (ideal : (R → Prop) → Prop) (simple fieldR : Prop)',
-`submodules : simple ↔ ∀ I, ideal I → ∀ a, I a → a ≠ 0 → ∀ x, I x # 正则模的子模恰为理想，非零子模必须为全模
-principal : ∀ a, ideal (fun x => ∃ b, a*b=x) # 主理想由生成元的倍数构成
-fieldDef : fieldR ↔ ∀ a : R, a ≠ 0 → ∃ b, a*b=1 # 域的逆元判据
-mulOne : ∀ a : R, a*1=a # 右单位律
-absorb : ∀ {I a}, ideal I → I a → ∀ b, I (a*b) # 理想吸收环乘法
-top : ∀ {I}, ideal I → I 1 → ∀ x, I x # 含一理想为全环`,
-'simple ↔ fieldR',
-`apply Iff.intro
-intro hs
-apply fieldDef.mpr
-intro a ha
-apply submodules.mp hs _ (principal a) a _ ha 1
-exact ⟨1,mulOne a⟩
-intro hf
-apply submodules.mpr
-intro I hi a h ha
-obtain ⟨b,hb⟩ := fieldDef.mp hf a ha
-apply top hi
-rw [← hb]
-exact absorb hi h b`),
+regular,
 lesson('3-4','Schur 引理','Schur’s lemma',
 '设 R 是含单位元的环，M 和 N 是两个单 R-模。给定模同态 f 从 M 到 N，证明它要么把每个元素送到零，要么是同构。',
 'Let M and N be simple modules over a unital ring R. Prove that any module homomorphism f from M to N is either zero or an isomorphism.',
