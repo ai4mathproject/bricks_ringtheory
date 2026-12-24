@@ -43,3 +43,19 @@ test('all exam picker options point to a live local fact or a theorem card',()=>
     }
   }
 });
+
+test('the walkthrough follows the same fresh names as the case and unpacking controls',()=>{
+  const lookup=id=>levels.find(l=>l.id==='ring-'+id);
+  const cases=[
+    ['2-1','n = 0 ∨ Prime n',['n : Nat','hz : PrimeIdeal (n ℤ)'],'by_cases hz1 : n = 0'],
+    ['2-1','PrimeIdeal (n ℤ)',['n : Nat','hp : n = 0 ∨ Prime n'],'rcases hp with hz | hp1'],
+    ['5-1','∃ q, f = m * q',['m f : P','q : ∃ q r, f = m * q + r ∧ (r ≠ 0 → deg r < deg m)'],'obtain ⟨q1, r, he, hr⟩ := q'],
+  ];
+  for(const [id,target,context,command] of cases){
+    for(const lang of ['zh','en']){
+      const help=lookup(id).stepHelp({target,context},lang);
+      assert.equal(help.operation.command,command);
+      assert.ok(help.operation.steps.join(' ').includes(command.match(/\w+1/u)[0]));
+    }
+  }
+});

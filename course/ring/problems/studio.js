@@ -9,7 +9,7 @@ import {useTactic} from '../../../runtime/use.js';
 import {induction} from '../lesson.js';
 import {bindings,practiceContext} from '../../../ui/rewrite-scope.js';
 import {theoremBinders} from '../../../ui/theorem-binders.js';
-import {readPattern} from '../../../ui/pattern-input.js';
+import {readPattern,patternStep,freshPatternNames} from '../../../ui/pattern-input.js';
 import {witnessField} from '../../../ui/witness-types.js';
 import {controls,replaceExamples} from '../walkthrough.js';
 import {words} from '../../../ui/lean-words.js';
@@ -52,11 +52,7 @@ export function splitOptions(facts,match) {
 }
 export const either=(source,names)=>unpack(source,names,'or');
 export const testCase=(source,name='h')=>unpack(source,name,'test');
-export const fresh=(facts,base)=>{
-  let name=base;
-  for(let i=1;facts.has(name);i++) name=base+i;
-  return name;
-};
+export const fresh=(facts,base)=>freshPatternNames([base],facts)[0];
 
 function menu(spec) {
   const names=spec.book.map(c=>c.name);
@@ -118,14 +114,18 @@ function walk(level,state,language,context) {
   const block=level.blocks.find(b=>b.code.split(' ')[0]===op);
   if(!block) throw new Error(level.id+' has no '+op+' for '+command);
   if(block.argumentKind==='pattern') {
-    const {source,names,kind}=readPattern(op,arg);
+    const pattern=readPattern(op,arg);
+    const {source,kind}=pattern;
+    const facts=bindings(practiceContext(level,context.context));
+    const names=freshPatternNames(pattern.names,facts);
+    const choice=patternStep(block,pattern,names,facts);
     const branch=op==='by_cases' ? say('两个分支分别增加 '+names[0]+' : '+source+' 和 '+names[0]+' : ¬('+source+')。先完成肯定分支，再处理否定分支。',
       'The cases add '+source+' and its negation. Complete the positive case first.') :
       kind==='or'?say('在「目标」中检查各个分支，每个分支只假设析取中的一项。','Each branch assumes one alternative.'):
       say('在「证明状态」里找到新出现的 '+names.join('、')+'，核对各自的含义。','Check the new entries '+names.join(', ')+' in the proof state.');
     const noun=op==='by_cases'?say('命题','Proposition'):say('条件','Fact');
     const fields=names.join('、');
-    return guide(op,command,
+    return guide(op,choice.text,
       say('在「策略」中找到「{'+op+'}」，点「'+noun+'」下拉框，选 '+source+'。',
         'In Tactics, open '+noun+' on {'+op+'} and select '+source+'.'),
       say('在「取名」栏依次填入 '+fields+'。已有合适的名字可以保留。点「{'+op+'}」积木。',
