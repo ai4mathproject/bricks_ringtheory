@@ -113,10 +113,10 @@ export const fourElements=exercise({
   id:'4-2',title:['多项式商环中的逆元','Construct a field and find inverses'],
   defs:[
     def('多项式商环','Polynomial quotient','令 m = X² + X + 1，E = F₂[X]/(m)，u 为 X 的剩余类。E 中 m(u) = 0。','Set m = X² + X + 1 and E = F₂[X]/(m). Write u for the residue class of X.'),
-    def('标准余式','Canonical remainders','每个剩余类恰有一个次数小于 2 的代表元 a + bX，包含零多项式。系数属于 F₂。','Each class has a unique representative a + bX with binary coefficients.'),
+    def('标准余式','Canonical remainders','每个剩余类恰有一个形如 a + bX 的代表元，a,b ∈ F₂。这个代表元为零或次数小于 2。','Each class has a unique representative a + bX with binary coefficients.'),
     def('乘法逆元','Multiplicative inverse','若 xy = 1，则 y 为 x 的乘法逆元。','An inverse of x is an element y satisfying xy = 1.'),
   ],
-  note:'F₂ 的特征为 2。eval m t 表示 m(t)，size 表示 E 的元素个数。输入剩余类时用 u 表示 X 的类。',
+  note:'在 F₂ = {0,1} 中，1 + 1 = 0。eval m t 表示 m(t)，size 表示 E 的元素个数。输入剩余类时用 u 表示 X 的类。',
   task:['设 I = (X² + X + 1) ⊆ F₂[X]。\n① 证明商环 E = F₂[X]/I 是域，并求其元素个数。\n② 求 E 中每个非零元的乘法逆元。',
     'In F₂[X] let I = (X² + X + 1). Prove that E = F₂[X]/I is a field, determine its cardinality and find every nonzero inverse.'],
   conclusion:['E 的四个元素是 0、1、u、u + 1。1 自逆，由 u(u + 1) = u² + u = 1，u 与 u + 1 互逆。',

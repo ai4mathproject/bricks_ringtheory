@@ -34,14 +34,14 @@ const cover='∀ {a b c d : Nat}, ('+complete+') → '+all;
 const identify='∀ {U : M} {k : Nat}, Prime (size U) → ('+only+') → U = H k';
 const book=[
   fact('classify',classify,'循环群的子群分类','Subgroups of a cyclic group',
-    '整数模的子模就是加法子群。每个子群由 8 的某个正因子的剩余类生成。','Submodules over ℤ are precisely additive subgroups, indexed here by positive divisors of 8.',
-    'U ≤ ℤ/8ℤ','∃ d ∣ 8, U = H d'),
+    'ℤ-子模就是加法子群。在 ℤ 中取子群的原像，它是包含 8ℤ 的子群 dℤ，因此 d 可取为 8 的正因子。再取模 8 的像即得到 H d。','The preimage in ℤ of an additive subgroup is a subgroup dℤ containing 8ℤ, so d can be chosen as a positive divisor of 8. Reducing again gives H d.',
+    ['U 是 ℤ/8ℤ 的子模','U is a submodule of ℤ/8ℤ'],'∃ d ∣ 8, U = H d'),
   fact('order',order,'循环子模的阶','Order of a cyclic submodule',
     'd 的倍数模 8 后恰有 8/d 个不同的剩余类。','For a divisor d, its multiples give exactly 8/d residue classes.',
     'd ∣ 8','|H d| = 8/d'),
   fact('simpleTest','∀ U : M, Simple U ↔ Prime (size U)','有限循环整数模的单性','Simplicity of a finite cyclic ℤ-module',
     '阶为素数时没有非零真子群。阶为 1 是零模，合数阶时存在非零真子群。','Prime order excludes nonzero proper subgroups. Order one gives the zero module and composite order gives a proper nonzero subgroup.',
-    'U ≤ ℤ/8ℤ','Simple U ↔ Prime (size U)'),
+    ['U 是 ℤ/8ℤ 的子模','U is a submodule of ℤ/8ℤ'],'Simple U ↔ Prime (size U)'),
   fact('cover',cover,'子模列举的完备性','Completeness via divisors',
     '由循环群分类，只需核对给出的指标是否恰好列出 8 的正因子。正因子都在 1 至 8 之间。','By the subgroup theorem it suffices to check the list of positive divisors of 8.',
     ['a,b,c,d 列尽正因子','a,b,c,d list the divisors'],all,{proved:true}),

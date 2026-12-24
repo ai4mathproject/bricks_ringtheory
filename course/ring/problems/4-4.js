@@ -15,7 +15,7 @@ const book=[
   fact('evalPow','∀ (g : P) (d : Nat) (a : F), ev (g^d) a = (ev g a)^d','幂的求值','Evaluation of a power','求值保持乘法和单位元，因而保持自然数次幂。','Evaluation preserves products and the identity, hence powers.','d ∈ ℕ, a ∈ F','(gᵈ)(a) = g(a)ᵈ'),
   fact('evalX','∀ a : F, ev X a = a','不定元的求值','Evaluation of the indeterminate','将 a 代入一次多项式 X，结果为 a。','The polynomial X evaluates to the input.','a ∈ F','ev X a = a'),
   fact('subZero','∀ a b : F, a-b=0 ↔ a=b','差为零的判据','Vanishing difference','在加法群中，等式两边同加 b 可消去 −b。','Add b on both sides of the equality.','a,b ∈ F','a − b = 0 ↔ a = b'),
-  fact('zeroPow','∀ {d : Nat}, 0 < d → (0 : F)^d = 0','零的正整数次幂','Positive powers of zero','正指数保证乘积至少含一个零因子。','A positive exponent includes at least one factor zero.','0 < d','0ᵈ = 0'),
+  fact('zeroPow','∀ {d : Nat}, 0 < d → (0 : F)^d = 0','零的正整数次幂','Positive powers of zero','正指数保证乘积中至少有一个因子是 0。','A positive exponent includes at least one factor zero.','0 < d','0ᵈ = 0'),
   fact('lagrange','∀ a : F, a ≠ 0 → a^(q-1) = 1','乘法群的 Lagrange 定理','Lagrange’s theorem in the unit group',
     '非零元组成 q − 1 阶群。元素的阶整除群的阶，因此非零元的 q − 1 次幂为 1。零元不属于这个群。',
     'The order of a nonzero element divides the order q − 1 of the multiplicative group. Zero is excluded.',

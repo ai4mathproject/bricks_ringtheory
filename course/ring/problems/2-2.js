@@ -23,11 +23,11 @@ const iffField='∀ I : Ideal R, IsFieldQuotient I ↔ 1 ∉ I ∧ ∀ a : R, a 
 const book=[
   fact('maxDef',iffMax,'极大理想的含一判据','Maximality by containment of 1',
     '真理想 I 极大当且仅当每个严格包含 I 的理想都含 1。含 1 的理想等于全环。','A proper ideal is maximal exactly when every strictly larger ideal contains 1.',
-    'I ⊲ R','Maximal I ↔ 1 ∉ I ∧ ∀ J ⊋ I, 1 ∈ J',{proved:true}),
+    ['I 是 R 的理想','I is an ideal of R'],'Maximal I ↔ 1 ∉ I ∧ ∀ J ⊋ I, 1 ∈ J',{proved:true}),
   fact('fieldDef',iffField,'商环中非零元的逆元判据','Field criterion in representatives',
     '商环非平凡等价于 1 ∉ I。a 的剩余类非零等价于 a ∉ I，其逆元由 1 − ab ∈ I 刻画。',
     'Nontriviality means 1 ∉ I. A nonzero class of a has inverse represented by b if 1 − ab ∈ I.',
-    'I ⊲ R','IsFieldQuotient I ↔ 1 ∉ I ∧ ∀ a ∉ I, ∃ b, 1 − ab ∈ I',{proved:true}),
+    ['I 是 R 的理想','I is an ideal of R'],'IsFieldQuotient I ↔ 1 ∉ I ∧ ∀ a ∉ I, ∃ b, 1 − ab ∈ I',{proved:true}),
   fact('adjoin','∀ {a : R}, a ∉ I → I ⊊ join I a','添加理想外的元素','Adjoining an element outside I',
     '理想 I + (a) 包含 I 和 a。若 a 不属于 I，这一包含严格。','I + (a) contains I and a, so the inclusion is strict when a is outside I.',
     'a ∉ I','I ⊊ I + (a)'),
@@ -101,7 +101,7 @@ export const quotientField=exercise({
     def('商环','Quotient ring','在 R/I 中，a 与 b 的剩余类相等当且仅当 a − b ∈ I。','In R/I the classes of a and b agree iff a − b ∈ I.'),
     def('域','Field','含幺交换环是域，当且仅当 1 ≠ 0 且每个非零元都可逆。','A commutative ring with identity is a field iff it is nontrivial and each nonzero element is invertible.'),
   ],
-  note:'Maximal I 表示 I 极大，IsFieldQuotient I 表示 R/I 为域。join I a 表示和理想 I + (a)，其中 (a) = {ab | b ∈ R}。',
+  note:'Maximal I 表示 I 极大，IsFieldQuotient I 表示 R/I 为域。I ⊊ J 表示 I 严格包含于 J。join I a 表示和理想 I + (a)，其中 (a) = {ab | b ∈ R}。',
   conclusion:['正向由 I + (a) = R 得到 1 − ab ∈ I。反向取 a ∈ J ∖ I，利用 1 = (1 − ab) + ab 证明 1 ∈ J。','Adjoin a to obtain an inverse in one direction. In the other, add 1 − ab and ab in the larger ideal.'],
   alternatives:[[
     'intro h','rw [maxDef] at h','rcases h with ⟨proper, whole⟩','rw [fieldDef]','constructor',

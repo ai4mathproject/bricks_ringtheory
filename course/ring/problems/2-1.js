@@ -43,10 +43,10 @@ theorem irreducible_iff : ∀ n, Irreducible n ↔ Prime n := by
 const prime='PrimeIdeal (n ℤ)', maximal='MaximalIdeal (n ℤ)';
 const book=[
   fact('zeroPrime','PrimeIdeal (0 ℤ)','整环的零理想是素理想','The zero ideal of a domain is prime',
-    'ℤ 无零因子，所以 ab = 0 蕴含 a = 0 或 b = 0。','The zero product property holds in ℤ.','ℤ','PrimeIdeal (0 ℤ)',{proved:true}),
+    'ℤ 无零因子，所以 ab = 0 蕴含 a = 0 或 b = 0。','The zero product property holds in ℤ.',['ℤ 是整环','ℤ is an integral domain'],'PrimeIdeal (0 ℤ)',{proved:true}),
   fact('nonzeroMax','∀ {k : Nat}, k ≠ 0 → PrimeIdeal (k ℤ) → MaximalIdeal (k ℤ)',
     '非零素理想的极大性','Nonzero prime ideals in a PID',
-    '在主理想整环中，每个非零素理想都是极大理想。这里 k ≠ 0 说明理想非零。','In a principal ideal domain every nonzero prime ideal is maximal.',
+    '在主理想整环中，设非零素理想 (k) 包含于 (d)。写 k = dr，由素性得 d 或 r 在 (k) 中。前者使两个理想相等，后者由 k ≠ 0 消去 k 得 d 可逆。故不存在严格更大的真理想。','In a PID, if (k) ⊆ (d), write k = dr. Primality puts d or r in (k). This gives equality of the ideals or, by cancellation, makes d a unit.',
     'k ≠ 0, PrimeIdeal (k ℤ)','MaximalIdeal (k ℤ)'),
   fact('maxPrime','∀ {k : Nat}, MaximalIdeal (k ℤ) → PrimeIdeal (k ℤ)',
     '极大理想是素理想','Maximal ideals are prime',
@@ -54,7 +54,7 @@ const book=[
     'MaximalIdeal (k ℤ)','PrimeIdeal (k ℤ)'),
   fact('generator','∀ k, MaximalIdeal (k ℤ) ↔ Irreducible k',
     '主理想的极大性与不可约元','Maximal principal ideals and irreducibles',
-    '在不是域的主理想整环中，主理想极大当且仅当生成元不可约。','In a PID that is not a field, a principal ideal is maximal exactly when its generator is irreducible.',
+    '在 ℤ 中，(k) ⊆ (d) 等价于 d 整除 k。对非零非单位 k，介于 (k) 与全环之间的真包含对应非平凡因子。另有 (0) ⊊ (2) ⊊ ℤ，而 (1) 等于全环。','In ℤ, (k) ⊆ (d) iff d divides k. For a nonzero nonunit k, strict intermediate ideals correspond to nontrivial factors. The ideals (0) and (1) are not maximal.',
     'k ∈ ℕ','MaximalIdeal (k ℤ) ↔ Irreducible k'),
   fact('irreducible_iff','∀ n, Irreducible n ↔ Prime n',
     '非负整数的不可约性与素性','Irreducibles and primes in ℤ',
@@ -111,12 +111,13 @@ function read(s) {
 export const integerIdeals=exercise({
   id:'2-1',title:['整数环的素理想与极大理想','Prime and maximal ideals in ℤ'],
   defs:[
+    def('理想与真理想','Ideals and proper ideals','在交换环 R 中，理想 I 含 0，对减法封闭，且 a ∈ I、r ∈ R 时 ar ∈ I。若 I ≠ R，则称 I 为真理想。','An ideal of a commutative ring contains zero and is closed under subtraction and multiplication by any ring element. It is proper if it is not the whole ring.'),
     def('素理想','Prime ideal','真理想 I 为素理想，指 ab ∈ I 蕴含 a ∈ I 或 b ∈ I。','A proper ideal I is prime if ab ∈ I implies a ∈ I or b ∈ I.'),
     def('极大理想','Maximal ideal','真理想 I 为极大理想，指严格包含 I 的理想只有全环。','A maximal ideal is proper and has no strictly larger proper ideal.'),
     def('不可约元','Irreducible element','在 ℤ 中，不可约元非零、不可逆，且其任一分解中至少有一个因子为单位。','An irreducible integer is a nonzero nonunit with a unit factor in every factorization.'),
   ],
-  note:'nℤ = {nk | k ∈ ℤ}。ℤ 是主理想整环，即每个理想都由一个元素生成。真理想不等于全环。PrimeIdeal、MaximalIdeal 分别表示素理想、极大理想，Prime n 表示 n 为素数。',
-  task:['设 n 为非负整数。证明下列两个等价命题。\n① nℤ 是 ℤ 的素理想，当且仅当 n = 0 或 n 为素数。\n② nℤ 是 ℤ 的极大理想，当且仅当 n 为素数。',
+  note:'nℤ = {nk | k ∈ ℤ}。ℤ 是主理想整环，即每个理想都由一个元素生成。PrimeIdeal、MaximalIdeal 分别表示素理想、极大理想，Prime n 表示 n 为素数，Irreducible n 表示 n 不可约。',
+  task:['设 n 为非负整数。分别证明下面两条充要条件。\n① nℤ 是 ℤ 的素理想，当且仅当 n = 0 或 n 为素数。\n② nℤ 是 ℤ 的极大理想，当且仅当 n 为素数。',
     'Let n be a nonnegative integer. Prove both equivalences.\n① nℤ is prime iff n = 0 or n is prime.\n② nℤ is maximal iff n is prime.'],
   conclusion:['0ℤ 是素理想但不是极大理想。1ℤ = ℤ，不是真理想。其余情形中，两种性质都等价于 n 是素数。',
     'The zero ideal is prime but not maximal. The unit ideal is not proper. For n > 1, both tests reduce to primality.'],

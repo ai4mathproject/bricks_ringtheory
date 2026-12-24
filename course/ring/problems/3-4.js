@@ -8,12 +8,12 @@ def image (f : M → N) (y : N) := ∃ z, f z = y
 theorem memImage (f : M → N) (y : N) : y ∈ image f ↔ ∃ z, f z = y := Iff.rfl
 theorem zeroByValues {f : M → N} (h : ∀ x, f x = 0) : f = 0 := funext h`;
 const book=[
-  fact('kernelSub','SubmoduleM (ker f)','核是子模','The kernel is a submodule','模同态的核对加法、取负和数乘封闭，且含零元。','The kernel contains zero and is closed under the module operations.','f : M → N','ker f ≤ M'),
-  fact('rangeSub','SubmoduleN (image f)','像是子模','The image is a submodule','模同态的像是陪域的子模。','The image is a submodule of the codomain.','f : M → N','im f ≤ N'),
+  fact('kernelSub','SubmoduleM (ker f)','核是子模','The kernel is a submodule','模同态的核对加法、取负和数乘封闭，且含零元。','The kernel contains zero and is closed under the module operations.',['f 是从 M 到 N 的模同态','f is a module map from M to N'],['ker f 是 M 的子模','ker f is a submodule of M']),
+  fact('rangeSub','SubmoduleN (image f)','像是子模','The image is a submodule','像含 f(0) = 0。两个像的差是原像之差的像，像的数乘也是原像数乘的像，所以它对减法与数乘封闭。','The image contains f(0) = 0. Both differences and scalar multiples of outputs are outputs again.',['f 是从 M 到 N 的模同态','f is a module map from M to N'],['im f 是 N 的子模','im f is a submodule of N']),
   fact('simpleM','∀ {U : M → Prop}, SubmoduleM U → (∀ x, x ∈ U → x = 0) ∨ (∀ x, x ∈ U)',
-    '定义域的单性','Simplicity of M','M 的每个子模都是零子模或 M 本身。','Every submodule of M is zero or all of M.','U ≤ M','U = {0} ∨ U = M'),
+    '定义域的单性','Simplicity of M','M 的每个子模都是零子模或 M 本身。','Every submodule of M is zero or all of M.',['M 是单模，U 是 M 的子模','M is simple and U is a submodule of M'],'U = {0} ∨ U = M'),
   fact('simpleN','∀ {V : N → Prop}, SubmoduleN V → (∀ y, y ∈ V → y = 0) ∨ (∀ y, y ∈ V)',
-    '陪域的单性','Simplicity of N','N 的每个子模都是零子模或 N 本身。','Every submodule of N is zero or all of N.','V ≤ N','V = {0} ∨ V = N'),
+    '陪域的单性','Simplicity of N','N 的每个子模都是零子模或 N 本身。','Every submodule of N is zero or all of N.',['N 是单模，V 是 N 的子模','N is simple and V is a submodule of N'],'V = {0} ∨ V = N'),
   fact('inject','(∀ x, x ∈ ker f → x = 0) → ∀ x y, f x = f y → x = y',
     '零核推出单射','Trivial kernel implies injectivity','若 f(x) = f(y)，则 x − y 在核中。核为零时 x = y。','Equal images put x − y in the kernel.','ker f = {0}',['f 为单射','f is injective']),
   fact('bijective','(∀ x y, f x = f y → x = y) → (∀ y, y ∈ image f) → IsIso f',
@@ -75,6 +75,7 @@ export const schur=exercise({
   task:['设 R 是含幺环，M、N 是单 R-模。若 f : M → N 是模同态，证明 f 是零映射或模同构。',
     'Let M and N be simple modules over a unital ring R. Prove every module homomorphism f : M → N is either zero or an isomorphism.'],
   defs:[
+    def('模同态','Module homomorphism','映射 f 保持加法与数乘，即 f(x + y) = f(x) + f(y)，f(rx) = rf(x)。','A module homomorphism preserves addition and scalar multiplication.'),
     def('单模','Simple module','单模非零，且子模只有零子模和全模。','A simple module is nonzero and has no nonzero proper submodule.'),
     def('核与像','Kernel and image','ker f = {x ∈ M | f(x) = 0}，im f = {y ∈ N | ∃ x ∈ M, f(x) = y}。','The kernel consists of inputs mapped to zero. The image consists of values with a preimage.'),
   ],
