@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "d1e5c8d88bec07d8b6e47b0a8178ca4ba2c0d2b4",
+  "revision": "1a8d79dd21f688feb915848fa65b50c41a55e30e",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -93,7 +93,7 @@
     "ui/vendor/lean-editor.mjs": "7e8330e3efb2bfc531b9077644a1fcc797d7ca2d87b3913e59716a75269f830c",
     "ui/whole-editor.css": "d848305ff794a94cba97a023134e4921e6e1058c2e1865a0114aa94fbc24b9fa",
     "ui/whole-editor.js": "bd2f8836c9b567e66e5d3007670e096d55487b5c535529bf18f586a81634e57a",
-    "ui/witness-types.js": "7d671b327d85c601dffeea34107ea9fe4bf733d7ef509530438b1447f707b26e",
+    "ui/witness-types.js": "140074e77e0fa5491c1854f57531d1e22272dd8801c7efaba5b9c096fb2ba703",
     "ui/world-map-text.js": "2d12c7c4b0c6b3ea3ea994491eb1b72ae53f490865469a2690b3a65072314acb",
     "ui/world-map.css": "bd3998f6e02bc03f0b2074d969762e513d5c223eb53f1bbc3381e97a5d8079cc",
     "ui/world-map.js": "5c81924d8fa2317cfdac8171b221ee9398192ed2d6e498a9b6bc52cff1b8a9b1"
