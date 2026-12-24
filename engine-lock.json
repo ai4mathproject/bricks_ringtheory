@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "29c12ed9133389bf1a1714ff0bb88468d07eff4c",
+  "revision": "d1e5c8d88bec07d8b6e47b0a8178ca4ba2c0d2b4",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -72,7 +72,7 @@
     "ui/rewrite-direction.js": "91bcafe3566b5f7a9e12f55594f0372dfa380d6649aef609a2f9a3f176a9fb13",
     "ui/rewrite-editor.js": "ca6e9445b3f39a454bbd5b51df230616ad5a7b76d7843beff987e6d90e7c65c0",
     "ui/rewrite-matches.js": "e74568f78cd6afb51e65ef8195ddeb1cb89a3338c6f740f5f4eccd9fe4706e6c",
-    "ui/rewrite-scope.js": "5022673d5ad81ce2155bea9c640c3a2b3c453c8a5b00a476a58260d8e0a0ade9",
+    "ui/rewrite-scope.js": "f8cb16c8780440b0c5891671676ef37d8859ce4d3b9eedb9dcce15d70034805c",
     "ui/rule-filter.js": "08bed9ddf520a4f850a8b430709ff13d1ad38eddabc6dd0fb0136a9e98ec89f9",
     "ui/simp-location.js": "92c4d23f8f49a5293940d5dcef1d98cd079a840e13e09521e13446bb25986b3f",
     "ui/solution-book.js": "179ceef120216e803dd219b1d96a78ca154296d3b514e48ffa8f686390f3c975",
