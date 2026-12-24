@@ -90,7 +90,7 @@ export const cubicQuotient=exercise({
   setup:'(P E : Type) [Add P] [Mul P] [OfNat P 0] (C : ℚ → P) (π : P → E) (Irreducible : P → Prop) (deg : P → Nat)',
   vars:'(p X : P)',goals:[['irreducible','① 不可约性','Irreducible p'],['residue','② 任意剩余类','∀ z : E, ∃ a b c : ℚ, z = π ('+formula+')']],
   alternatives:[proof.replace('a, b, c, h⟩ := hc','i, j, k, expansion⟩ := hc').replace('use a\nuse b\nuse c','use i\nuse j\nuse k').replace('rw [h]','rw [expansion]')],
-  prelude,book,proof,use:({name})=>name==='ℓ'?'Nat':'Rat',names:['z','f','q','r','a','b','c'],tools:['decide'],heads:['Irreducible','Prime'],apply:['eisenstein'],have:['representative','division','coeffs'],rw:['reduceMod'],exact:['reduceMod'],
+  prelude,book,proof,witness:{numericAnswer:true},use:({name})=>name==='ℓ'?'Nat':'Rat',names:['z','f','q','r','a','b','c'],tools:['decide'],heads:['Irreducible','Prime'],apply:['eisenstein'],have:['representative','division','coeffs'],rw:['reduceMod'],exact:['reduceMod'],
   obtain:f=>splitOptions(f,(src,t)=>t.startsWith('∃')&&unpack(src,t.includes('∧')?'q r he hr':t.includes('=π')?'f hf':'a b c h')),
   explain:(n,t)=>t==='P'?(n==='p X'?'p = X³ − 2，X 是不定元':'有理系数多项式'):t==='ℚ'||t==='Rat'?'有理数系数':t.includes('deg')?'余式为零或次数小于三':t.includes('=π')?'商映射的代表元等式':t.includes('*p+')?'带余除法等式':t.includes('=C')?'余式的系数展开':null,
   conclusion:['素数 2 满足 Eisenstein 的各项条件。除以 p 得到的余式为零或次数小于三，且与原多项式同类。',

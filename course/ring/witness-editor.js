@@ -7,6 +7,7 @@ import {builtInStep} from '../../ui/model.js';
 // The reference proof is deliberately not an input to this control.
 export function witnessKind(target='',block) {
   const t=(target ?? '').replace(/\s+/gu,'');
+  if (block?.numericAnswer && t.startsWith('∃') && witnessField(target,block).type==='Nat') return 'numeral';
   if (block && !block.pairInput && !block.coordinate) return t.startsWith('∃') ? 'term' : null;
   if (block?.coordinate && !t.startsWith('∀') && t.endsWith('∈ℤ[ⅈ]')) return 'real';
   if (block?.coordinate && /^∃r(?:_\d+)?s(?:_\d+)?,/u.test(t)) return 'real';
@@ -41,7 +42,7 @@ export function witnessStep(block,kind,text) {
     if (!input || input==='_' || /[;\r\n?]|--|\/-/u.test(input)) return null;
     return builtInStep(block,asArgument(input),true);
   }
-  if (kind==='period') {
+  if (kind==='period'||kind==='numeral') {
     if (!/^\d+$/u.test(input)) return null;
     return builtInStep(block,String(BigInt(input)),true);
   }
@@ -104,7 +105,7 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
       : kind==='term' ? msg('请填写一个元素或表达式。','Enter one element or expression.')
       : kind==='real' ? msg('可填实部，或用逗号分隔实部和虚部。','Give the real part, or both parts separated by a comma.')
       : block.coordinate ? msg('请填写整数或整系数表达式。','Enter an integer or an integer expression.')
-      : kind==='period' ? msg('请输入自然数。','Enter a natural number.')
+      : kind==='period'||kind==='numeral' ? msg('请输入自然数。','Enter a natural number.')
       : msg('请填两个整数，中间用逗号隔开。','Enter two integers separated by a comma.');
     save.disabled=!next || next.text===initial?.text;
     onPreview?.(next);
@@ -124,14 +125,14 @@ export function createWitnessEditor(doc,{block,initial,onPreview,onCommit}) {
     // A single-coordinate step remains editable as one integer on the canvas.
     const single=initial && kind==='real' && !initial.argument.includes(',');
     caption.textContent=single ? witnessCaption('Int',input.name) : input.caption;
-    field.placeholder=kind==='period' ? msg('自然数','Natural number')
+    field.placeholder=kind==='period'||kind==='numeral' ? msg('自然数','Natural number')
       : block.binaryTriple ? '(a,b,c)'
       : block.pairInput ? '(a,b)'
       : kind==='real' ? msg('实部, 虚部（可分两次填）','Real, imaginary (or one at a time)')
       : input.type==='Nat' ? msg('自然数或表达式','Natural number or term')
       : input.type==='Int' ? msg('整数或表达式','Integer or term')
       : msg('变量或表达式','Variable or expression');
-    field.inputMode=kind==='period'?'numeric':'text';
+    field.inputMode=kind==='period'||kind==='numeral'?'numeric':'text';
     paint();
     return !!kind;
   }};

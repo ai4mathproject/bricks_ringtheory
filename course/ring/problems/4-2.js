@@ -123,7 +123,7 @@ export const fourElements=exercise({
     'The four elements are 0, 1, u and u + 1. The unit 1 is its own inverse, and u and u + 1 are mutual inverses.'],
   setup:'(Irreducible : Quadratic → Prop)',vars:'(size : Nat)',goals,book,proof,prelude,
   alternatives:[proof.split('use 1\n')[0]+'use 1\ndecide\nuse (1+u)\ndecide\nuse u\ndecide'],
-  tools:['decide','contradiction'],use:({name})=>name==='n'?'Nat':'FieldElement',names:['x','hx','hz'],heads:['Irreducible','IsField'],
+  tools:['decide','contradiction'],witness:{numericAnswer:true},use:({name})=>name==='n'?'Nat':'FieldElement',names:['x','hx','hz'],heads:['Irreducible','IsField'],
   apply:['quotField'],exact:['normalForm','reduceSquare','oneMul','mulOne'],have:['normalForm'],
   rw:['rootTest','countQ','dist','oneMul','mulOne','reduceSquare','commute'],
   rcases:f=>splitOptions(f,(source,t)=>t.includes('=0∨')&&either(source,'hz rest')),

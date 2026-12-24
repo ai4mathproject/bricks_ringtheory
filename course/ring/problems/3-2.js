@@ -103,7 +103,7 @@ export const cyclicEight=exercise({
   goals:[['list','① 列举子模','∃ a b c d : Nat, '+all],['simple','② 单子模','∃ k : Nat, k ∣ 8 ∧ ∀ U : M, Simple U ↔ U = H k']],
   opening:'have cover : '+cover+' := coverByDivisors classify\n  have identify : '+identify+' := identifyGenerator classify order\n  refine ⟨?list, ?simple⟩',
   prelude,book,proof,alternatives:[proof.replace('use 1\nuse 2\nuse 4\nuse 8','use 8\nuse 4\nuse 2\nuse 1')],
-  use:'Nat',names:['U','hs','h'],tools:['decide'],rw:['order','simpleTest'],apply:['cover','identify'],exact:['classify','order'],have:['classify','order'],heads:['Simple','Prime'],
+  witness:{numericAnswer:true},use:'Nat',names:['U','hs','h'],tools:['decide'],rw:['order','simpleTest'],apply:['cover','identify'],exact:['classify','order'],have:['classify','order'],heads:['Simple','Prime'],
   explain:(name,t)=>t==='M'?'任意子模':t.startsWith('Prime')?'子模的阶是素数':t.startsWith('Simple')?'该子模为单模':t.includes('=H')?'子模由指定剩余类生成':null,
   conclusion:['全部子模为 H 1、H 2、H 4、H 8，阶依次为 8、4、2、1。只有 H 4 = {0,4} 为单模，H 8 是零模。',
     'H 1, H 2, H 4 and H 8 have orders 8, 4, 2 and 1. Only H 4 is simple. H 8 is zero.'],read,

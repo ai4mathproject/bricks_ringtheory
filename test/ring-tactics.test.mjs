@@ -89,3 +89,16 @@ test('lessons with use describe types independently of the exercise',async()=>{
     assert.equal(witnessField(target,block).caption,caption);
   }
 });
+
+test('a computed number must be entered as a number, while witnesses in other types stay editable',async()=>{
+  const {witnessStep,witnessKind}=await import('../course/ring/witness-editor.js');
+  const block=id=>allRingLevels.find(l=>l.id==='ring-'+id).blocks.find(b=>b.code==='use {arg}');
+  const size=block('4-2');
+  const kind=witnessKind('∃ n, size = n',size);
+  assert.equal(witnessStep(size,kind,'size'),null);
+  assert.equal(witnessStep(size,kind,'02').text,'use 2');
+  const inverse=witnessKind('∃ j, u * j = 1',size);
+  assert.equal(witnessStep(size,inverse,'u+1').text,'use (u+1)');
+  const coefficient=block('4-3');
+  assert.equal(witnessKind('∃ a b c, z = π f',coefficient),'term');
+});
