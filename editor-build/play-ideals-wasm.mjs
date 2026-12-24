@@ -71,3 +71,21 @@ test('2-3 · evaluation, explicit preimage, kernel, quotient and containment', {
   await p.sequence(['intros','apply maxDef','assumption','assumption']);
   p.done(20);
 });
+
+test('2-4 · finite-sum containment and the two ordered products', {timeout:180000},async t=>{
+  const p=await playLevel(t,'2-4');
+  assert.deepEqual(p.labels(),['① 积包含于交','② 交包含于积']);
+  assert.match(p.hint(),/有限和/);
+  await p.sequence(['apply productsSubset','intros','constructor','apply absorb','assumption']);
+  assert.equal(p.target(),'a * b ∈ J');
+  await p.sequence(['rw [comm]','apply absorb','assumption','intros','rw [memInter] at hx',
+    'rcases hx with ⟨hi, hj⟩','have unitSum := hSum 1','obtain ⟨a, b, ha, hb, hab⟩ := unitSum']);
+  assert.match(p.facts(),/hab : a \+ b = 1/);
+  await p.sequence(['have eq := mulOne x','rw [← eq]','rw [← hab]','rw [dist]','apply sumProducts']);
+  assert.equal(p.target(),'x * a ∈ I ⋅ J');
+  await p.sequence(['rw [comm]','apply single']);
+  assert.equal(p.target(),'a ∈ I');
+  assert.equal(new Set(p.labels()).size,p.labels().length);
+  await p.sequence(['assumption','assumption','apply single','assumption','assumption']);
+  p.done(25);
+});

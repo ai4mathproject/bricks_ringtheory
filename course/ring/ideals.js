@@ -1,51 +1,6 @@
-import {evaluation} from './problems/2-3.js';
-import {quotientField} from './problems/2-2.js';
 import {integerIdeals} from './problems/2-1.js';
-import {lesson,induction} from './lesson.js';
+import {quotientField} from './problems/2-2.js';
+import {evaluation} from './problems/2-3.js';
+import {comaximal} from './problems/2-4.js';
 
-export const ideals = [
-integerIdeals,
-quotientField,
-evaluation,
-lesson('2-4','互素理想的积与交','Comaximal ideals',
-'在含单位元的交换环 R 中，理想 I、J 满足 I+J=R。证明 IJ=I∩J。也就是说，既要证明每个乘积的有限和同时属于两个理想，也要把交中的每个元素写成这样的和。',
-'Let I and J be ideals of a commutative unital ring R with I+J=R. Prove IJ=I∩J in both directions, remembering that IJ consists of finite sums of products.',
-'反向将 x 写成 x*a+x*b。第一项需要交换两个因子的顺序。','Write x as x*a+x*b. Commute the first product.',
-'(R : Type) [Mul R] [Add R] [OfNat R 0] [OfNat R 1] (I J IJ : R → Prop) (decomp : ∃ a b, I a ∧ J b ∧ a+b=1)',
-`finiteSum : ∀ x, IJ x → ∃ (s u v : Nat → R) (n : Nat), s n = x ∧ s 0 = 0 ∧ (∀ k, s (k+1) = s k + u k * v k) ∧ (∀ k, I (u k)) ∧ (∀ k, J (v k)) # 用零补齐的有限和表示
-zeroBoth : I 0 ∧ J 0 # 两理想都含零
-addBoth : ∀ {x y}, (I x ∧ J x) → (I y ∧ J y) → (I (x+y) ∧ J (x+y)) # 交理想对加法封闭
-absorbI : ∀ {x y}, I x → I (x*y) # I 的吸收性
-absorbJ : ∀ {x y}, J y → J (x*y) # J 的吸收性
-mulMem : ∀ {x y}, I x → J y → IJ (x*y) # 单个乘积属于积理想
-addIJ : ∀ {x y}, IJ x → IJ y → IJ (x+y) # 积理想加法封闭
-mulOne : ∀ x : R, x*1=x # 右单位律
-dist : ∀ x a b : R, x*(a+b)=x*a+x*b # 分配律
-comm : ∀ a b : R, a*b=b*a # 乘法交换律`,
-'∀ x, IJ x ↔ I x ∧ J x',
-`intro x
-apply Iff.intro
-intro hx
-obtain ⟨s,u,v,n,hx,h0,hs,hu,hv⟩ := finiteSum x hx
-rw [← hx]
-clear hx
-induction n with k ih
-rw [h0]
-exact zeroBoth
-rw [hs]
-apply addBoth
-exact ih
-apply And.intro
-exact absorbI (hu k)
-exact absorbJ (hv k)
-intro h
-obtain ⟨a,b,ha,hb,hab⟩ := decomp
-rw [← mulOne x,← hab,dist,comm x a]
-apply addIJ
-apply mulMem
-exact ha
-exact h.2
-apply mulMem
-exact h.1
-exact hb`,induction),
-];
+export const ideals=[integerIdeals,quotientField,evaluation,comaximal];
