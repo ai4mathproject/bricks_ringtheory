@@ -20,7 +20,7 @@ import {blocksFromSource,serializeSteps} from '../ui/model.js';
 const runtime = await createNodeChecker();
 const check = makeProofChecker(runtime.check);
 const probe=makeTermProbe(runtime.check);
-const mathematicalTypes={Nat:'Nat',Int:'Int','ℤ':'Int',R:'Prod',P:'Polynomial',Q:'Rat',E:'FieldElement'};
+const mathematicalTypes={M:'ModuleElement',Nat:'Nat',Int:'Int','ℤ':'Int',R:'Prod',P:'Polynomial',Q:'Rat',E:'FieldElement'};
 async function verifyField(level,block,target,prefix) {
   const response=await probe(level,prefix,{mode:'witness',text:'?brickSlot0',partial:true});
   const lean=response?.outer.get('root');

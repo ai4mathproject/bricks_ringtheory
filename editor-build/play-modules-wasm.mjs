@@ -53,3 +53,19 @@ test('3-3 · exhibit a nonzero element of (a), then obtain one from an arbitrary
   await p.sequence(['have hu := hf y neq','obtain ⟨b, hb⟩ := hu','apply whole','rw [← hb]','apply absorb','assumption']);
   p.done(25);
 });
+
+test('3-4 · distinguish the two zero-map contradictions in Schur’s lemma', {timeout:180000}, async t=>{
+  const p=await playLevel(t,'3-4');
+  await p.play('by_cases h : f = 0');
+  assert.deepEqual(p.labels(),['零映射','非零映射']);
+  await p.sequence(['left','assumption','right','apply bijective']);
+  assert.deepEqual(p.labels(),['① 单射','② 满射']);
+  await p.play('apply inject');
+  assert.match(p.guide(),/定义域的单性.*kernelSub.*核是子模/);
+  await p.sequence(['have hk := simpleM kernelSub','rcases hk with hKer0 | hKerM','assumption','exfalso','apply h','apply zeroByValues','exact hKerM']);
+  assert.match(p.guide(),/陪域的单性.*rangeSub.*像是子模/);
+  await p.sequence(['have hi := simpleN rangeSub','rcases hi with hIm0 | hImN','exfalso','apply h','apply zeroByValues','intros','apply hIm0','rw [memImage]']);
+  assert.match(p.guide(),/模元素 z/);
+  await p.sequence(['use x','rfl','assumption']);
+  p.done(24);
+});

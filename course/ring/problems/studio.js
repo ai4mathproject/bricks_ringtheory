@@ -141,11 +141,13 @@ function walk(level,state,language,context) {
   if(op==='have') {
     const [name,rhs]=arg.split(' := ');
     const [source,...values]=words(rhs);
-    const title=level.courseText[language].ruleLabels[source] || source;
+    const labels=level.courseText[language].ruleLabels;
+    const title=labels[source] || source;
+    const inputs=values.map(v=>Object.hasOwn(labels,v)?v+'（'+labels[v]+'）':v);
     return guide(op,null,
       say('在「策略」的「{have}」积木中，点「取名」框，填 '+name+'。','Under {have}, enter '+name+' in Name.'),
       say('点「依据」，在浮窗中选「'+title+'」。','Open Fact and choose “'+title+'”.')+tap,
-      (values.length?say('在'+(values.length===1?'「代入」框':'各参数框中依次')+'填 '+values.join('、')+'。','Enter '+values.join(', ')+' in the input fields. '):'')+
+      (values.length?say('在'+(values.length===1?'「代入」框':'各参数框中依次')+'填 '+inputs.join('、')+'。','Enter '+inputs.join(', ')+' in the input fields. '):'')+
         say('点「{have}」积木，在「证明状态」里找到 '+name+'。','Click {have} and locate '+name+' in the proof state.'));
   }
   if(op==='constructor') return click(op,say('在「目标」下拉框中查看拆出的命题。先完成第一项。','Check the resulting goals. Complete the first one first.'));
