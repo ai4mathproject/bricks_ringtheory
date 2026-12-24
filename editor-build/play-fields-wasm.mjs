@@ -41,3 +41,27 @@ test('4-2 · count residues, exclude zero and verify each chosen inverse', {time
   await p.sequence(['rw [dist]','rw [mulOne]','rw [reduceSquare]','use u','rw [commute]','rw [dist]','rw [mulOne]','rw [reduceSquare]']);
   p.done(23);
 });
+
+test('4-3 · choose a prime, then give the coefficients of the actual remainder',{timeout:190000},async t=>{
+  const p=await playLevel(t,'4-3');
+  await p.play('apply eisenstein');
+  assert.match(p.guide(),/自然数 ℓ/);
+  await p.play('use 3');
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.play('use 2');
+  for(const tag of ['素数','首项系数','零系数','常数项']) {
+    await p.play('constructor');
+    assert.equal(p.labels()[0],'① '+tag);
+    await p.play('decide');
+  }
+  assert.equal(p.labels()[0],'① 平方条件');
+  await p.sequence(['decide','intros','have hs := representative z','obtain ⟨f, hf⟩ := hs',
+    'have hd := division f','obtain ⟨q, r, he, hr⟩ := hd','have hc := coeffs r hr',
+    'obtain ⟨i, j, k, expansion⟩ := hc']);
+  assert.match(p.guide(),/有理数 a/);
+  await p.sequence(['use i','use j','use k','rw [hf]','rw [he]','rw [reduceMod]']);
+  assert.match(p.guide(),/expansion/);
+  await p.play('rw [expansion]');
+  p.done(25);
+});
