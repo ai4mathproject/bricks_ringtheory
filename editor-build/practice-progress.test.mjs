@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {setup,site,key} from './game-fixture.mjs';
+import {levels,upgradeIntroProgress} from '../course/levels.js';
+import {previousProofs,upgradePracticeProgress} from '../course/ring/practice-progress.js';
+import {hintStorageKey} from '../course/ring/tutorial-progress.js';
+import {mountGame} from '../ui/game.js';
+import {appliesCourseHint} from '../i18n/courses/index.js';
+
+test('revised exam levels keep earned badges and archive drafts exactly once',t=>{
+  const id='ring-5-4';
+  const root=setup(t,'?level='+id+'&lang=zh&mode=blocks');
+  const proof='intro n\n-- <a>old proof</a>';
+  const draft={source:proof,mode:'blocks',passed:true,savedProofs:[proof,'intro x'],steps:[{text:proof}]};
+  const old=upgradeIntroProgress({current:id,drafts:{[id]:draft,'ring-1-4':{source:'intros'},'ring-2-1':{source:'apply previous',passed:false}},difficulties:{[id]:'hard'}});
+  const updated=upgradePracticeProgress(old);
+  assert.equal(updated.current,id);
+  assert.equal(updated.drafts[id].source,'');
+  assert.equal(updated.drafts[id].passed,true);
+  assert.equal(updated.drafts['ring-2-1'].passed,false);
+  assert.equal(old.drafts[id].source,proof);
+  assert.deepEqual(previousProofs(updated,id),[proof,'intro x']);
+  assert.deepEqual(previousProofs(updated,'ring-2-1'),['apply previous']);
+  assert.equal(updated.drafts['ring-1-4'],old.drafts['ring-1-4']);
+  assert.deepEqual(hintStorageKey('ring-1-4'),['v1','ring-1-4']);
+  for(const l of levels.filter(l=>l.examPractice))assert.deepEqual(hintStorageKey(l.id),['v2',l.id]);
+  localStorage.setItem(key,JSON.stringify(updated));
+  const playable=levels.map(l=>({...l,archivedProofs:previousProofs(updated,l.id)}));
+  mountGame(root,{levels:playable,siteId:site.id,appliesCourseHint});
+  const folded=root.querySelector('[data-solutions] details:not([hidden])');
+  assert.equal(folded.open,false);
+  assert.match(folded.textContent,/改版前的证明记录/);
+  assert.equal(folded.querySelector('a'),null);
+  assert.equal(folded.querySelector('pre').textContent,proof);
+  assert.equal(root.querySelector('.step-row,.hint-card'),null);
+  assert.equal(root.dataset.difficulty,'hard');
+  assert.match(root.querySelector('[data-count]').textContent,/1\/46/);
+  const stored=JSON.parse(localStorage.getItem(key));
+  assert.deepEqual(previousProofs(stored,id),[proof,'intro x']);
+  assert.deepEqual(previousProofs(stored,'ring-2-1'),['apply previous']);
+  stored.drafts[id].source='intros\napply onInts';
+  assert.equal(upgradePracticeProgress(stored),stored);
+  assert.equal(stored.drafts[id].source,'intros\napply onInts');
+});
+
+test('an empty installation never archives a first attempt in the current edition',()=>{
+  const state=upgradePracticeProgress();
+  state.drafts['ring-4-1']={source:'use (1,0,0)'};
+  assert.equal(upgradePracticeProgress(state),state);
+  assert.deepEqual(previousProofs(state,'ring-4-1'),[]);
+});

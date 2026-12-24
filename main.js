@@ -1,3 +1,4 @@
+import {upgradePracticeProgress,previousProofs} from './course/ring/practice-progress.js';
 import {recoverSimpSteps} from './course/ring/tactics.js';
 import {levels,visibleURL,upgradeIntroProgress} from './course/levels.js';
 import { check, dispose } from './runtime/lean.mjs';
@@ -21,7 +22,7 @@ let saved=history.state?.brickLanguageDrafts;
 if(!saved) {
   try { saved=JSON.parse(storage?.getItem(stateKey) || '{}'); } catch { /* Fresh session. */ }
 }
-const upgraded=upgradeIntroProgress(recoverSimpSteps(saved,levels));
+const upgraded=upgradePracticeProgress(upgradeIntroProgress(recoverSimpSteps(saved,levels)));
 if(upgraded!==saved) {
   // Use the same in-memory handoff as a language change. The normal save
   // path clears it once the game has successfully stored the restored draft.
@@ -34,7 +35,7 @@ const app = document.getElementById('app');
 const playableLevels = levels.map(original => {
   const level = localizeLevel(original, null, language);
   const courseLocale = level.courseLocale || original.authoredCourse?.language || 'zh';
-  return {...level, courseLocale, gameTitle:level.courseTitle || original.gameTitle, requestedCourseLocale:language,
+  return {...level, archivedProofs:previousProofs(upgraded,level.id), courseLocale, gameTitle:level.courseTitle || original.gameTitle, requestedCourseLocale:language,
     courseFallback:normalizeLanguage(courseLocale) !== language,
     defaultHints:level.hints, hints:loadHintOverrides(level.id,language) ?? level.hints};
 });

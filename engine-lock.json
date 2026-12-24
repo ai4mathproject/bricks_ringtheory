@@ -1,6 +1,6 @@
 {
   "repository": "ai4mathproject/lean4bricks",
-  "revision": "8ec071db4e68e96fc8a9208f669f01507b1cb8ce",
+  "revision": "6399e9b1325b595470692eb533871d900612ec42",
   "files": {
     "editor-build/engine.js": "b6309751784de969a97c0533ce5d7b267b2762f63591aa1d651fda6dea6970fb",
     "i18n/author-strings.js": "10edc8c1378d0b118935494a4debf7ba748dc5ca1163306cfa3332d367cdbf0c",
@@ -75,7 +75,7 @@
     "ui/rewrite-scope.js": "f8cb16c8780440b0c5891671676ef37d8859ce4d3b9eedb9dcce15d70034805c",
     "ui/rule-filter.js": "08bed9ddf520a4f850a8b430709ff13d1ad38eddabc6dd0fb0136a9e98ec89f9",
     "ui/simp-location.js": "92c4d23f8f49a5293940d5dcef1d98cd079a840e13e09521e13446bb25986b3f",
-    "ui/solution-book.js": "179ceef120216e803dd219b1d96a78ca154296d3b514e48ffa8f686390f3c975",
+    "ui/solution-book.js": "42093b4d3a986f871fd61394cc347fd2b226fb88f2d6e5f1aa8bd4e5071d6563",
     "ui/stage.js": "2e098527d59265f34db114f0bf4d6d032b750dac1a365dcc9b6465a717245e3e",
     "ui/study-hints.js": "598c74bec9790e6128e1c657ed1ef60a80bf9952269deca9754247a95678ad36",
     "ui/tactic-guide.js": "5bc623ef84657f1109b8e3dfcc1f236ad0fb81fbd62071e630f33100fbc7c6c4",

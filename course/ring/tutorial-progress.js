@@ -1,3 +1,5 @@
+import {revisedPractice} from './practice-progress.js';
+
 // Only identical mathematical tasks carry proof credit to a new URL.
 // Read from the original snapshot: 13 moves to 15 while 15 moves to 16.
 const moved=new Map([[8,10],[12,14],[13,15],[15,16]]);
@@ -41,6 +43,7 @@ export function moveTutorials(saved,hadImplicationLesson) {
 // Retain custom teacher hints alongside their original exercise, without
 // rewriting or deleting local keys belonging to superseded lessons.
 export function hintStorageKey(level) {
+  if(revisedPractice(level))return ['v2',level];
   for(const [from,to] of moved) {
     if(id(to)===level) return [from===8?'v3':'v2',id(from)];
   }
