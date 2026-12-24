@@ -1,31 +1,8 @@
+import {integerEvaluation} from './problems/3-1.js';
 import {lesson} from './lesson.js';
 
 export const modules = [
-lesson('3-1','整数值与素理想','Evaluation into the integers',
-'在整数系数多项式环 ℤ[x] 中，令 I 为所有满足 f(−2)=0 的多项式组成的集合。证明 I 是素理想，再判断它是不是极大理想并说明理由。',
-'Let I consist of all polynomials f in ℤ[x] with f(−2)=0. Prove I is a prime ideal. Is it maximal? Justify your answer.',
-'比较整数环与域。先用常数多项式说明求值满射。','Prove surjectivity using constants. Is the target a field?',
-'(P : Type) (ev : P → Int) (C : Int → P) (iso domain field prime maximal : (P → Prop) → Prop)',
-`evalC : ∀ n, ev (C n) = n # 常数多项式在 −2 处取值不变
-firstIso : (∀ n, ∃ p, ev p = n) → iso (fun p => ev p = 0) # 求值环同态满射时按核取商同构于整数环
-transfer : ∀ {I}, iso I → domain I # 整数环为整环，同构保持整环性
-unitTransfer : ∀ {I}, iso I → field I → ∀ n : Int, n ≠ 0 → ∃ m : Int, n*m=1 # 若商环是域，同构将逆元送到整数环
-primeTest : ∀ I, prime I ↔ domain I # 商整环判据
-maxTest : ∀ I, maximal I ↔ field I # 商域判据
-intUnit : ∀ n m : Int, n*m=1 → n=1 ∨ n= -1 # 整数的可逆元只有 ±1`,
-'prime (fun p => ev p = 0) ∧ ¬ maximal (fun p => ev p = 0)',
-`have hi := firstIso (fun n => ⟨C n,evalC n⟩)
-apply And.intro
-apply (primeTest _).mpr
-apply transfer
-exact hi
-intro hm
-have hf := (maxTest _).mp hm
-have hn : (2:Int) ≠ 0 := by decide
-obtain ⟨m,h⟩ := unitTransfer hi hf 2 hn
-have bad : ¬ ((2:Int)=1 ∨ (2:Int)= -1) := by decide
-apply bad
-exact intUnit 2 m h`),
+integerEvaluation,
 lesson('3-2','八阶循环模','The cyclic module of order eight',
 '把 ℤ/8ℤ 看作 ℤ 上的模。列出它的所有子模，说明没有遗漏，再逐一判断哪些是单模并给出理由。',
 'View ℤ/8ℤ as a module over ℤ. List all submodules, show your list is complete and justify which ones are simple.',
