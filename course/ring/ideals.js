@@ -1,3 +1,4 @@
+import {evaluation} from './problems/2-3.js';
 import {quotientField} from './problems/2-2.js';
 import {integerIdeals} from './problems/2-1.js';
 import {lesson,induction} from './lesson.js';
@@ -5,32 +6,7 @@ import {lesson,induction} from './lesson.js';
 export const ideals = [
 integerIdeals,
 quotientField,
-lesson('2-3','求值映射','Evaluation at a point',
-'固定域 F 中的元素 a，把 F[x] 中每个多项式 f 送到 f(a)。\n① 证明这个映射是满的环同态，并求出它的核。\n② 证明由 x−a 生成的理想是极大理想，并说明为什么包含它的真理想只能等于它。',
-'For a in a field F, evaluate f in F[x] at a. Prove this is a surjective ring homomorphism and find its kernel. Show (x−a) is maximal and every proper ideal containing it equals it.',
-'满射选常数多项式。余式定理确定核，再用第一同构定理。','Choose a constant preimage. Use the remainder theorem and the first isomorphism theorem.',
-'(P F : Type) [Add P] [Mul P] [OfNat P 1] [Add F] [Mul F] [OfNat F 1] [OfNat F 0] (ev : P → F) (C : F → P) (L : P) (dvd : P → P → Prop) (maximal fieldQ : P → Prop) (over : P → (P → Prop) → Prop)',
-`evalAdd : ∀ p q, ev (p+q) = ev p + ev q # 代入保持和
-evalMul : ∀ p q, ev (p*q) = ev p * ev q # 代入保持积
-evalOne : ev 1 = 1 # 常数一求值
-evalConst : ∀ b, ev (C b) = b # 常数多项式求值
-factor : ∀ p, dvd L p ↔ ev p = 0 # 因式定理
-iso : ∀ g, (∀ p q, ev (p+q) = ev p + ev q) → (∀ p q, ev (p*q) = ev p * ev q) → ev 1 = 1 → (∀ b, ∃ p, ev p = b) → (∀ p, ev p = 0 ↔ dvd g p) → fieldQ g # 满同态到域时，按核取商由第一同构定理得到域
-criterion : ∀ g, maximal g ↔ fieldQ g # 2-2 商域判据
-maxDef : ∀ g, maximal g → ∀ J, over g J → J = dvd g # 极大理想没有更大的真理想`,
-'((∀ p q, ev (p+q) = ev p + ev q) ∧ (∀ p q, ev (p*q) = ev p * ev q) ∧ ev 1 = 1 ∧ (∀ b, ∃ p, ev p = b)) ∧ (∀ p, ev p = 0 ↔ dvd L p) ∧ maximal L ∧ ∀ J, over L J → J = dvd L',
-`have surj : ∀ b, ∃ p, ev p = b := fun b => ⟨C b,evalConst b⟩
-have ker : ∀ p, ev p = 0 ↔ dvd L p := fun p => (factor p).symm
-have hf := iso L evalAdd evalMul evalOne surj ker
-have hm := (criterion L).mpr hf
-apply And.intro
-exact ⟨evalAdd,evalMul,evalOne,surj⟩
-apply And.intro
-exact ker
-apply And.intro
-exact hm
-apply maxDef
-exact hm`),
+evaluation,
 lesson('2-4','互素理想的积与交','Comaximal ideals',
 '在含单位元的交换环 R 中，理想 I、J 满足 I+J=R。证明 IJ=I∩J。也就是说，既要证明每个乘积的有限和同时属于两个理想，也要把交中的每个元素写成这样的和。',
 'Let I and J be ideals of a commutative unital ring R with I+J=R. Prove IJ=I∩J in both directions, remembering that IJ consists of finite sums of products.',

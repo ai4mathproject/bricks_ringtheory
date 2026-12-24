@@ -48,3 +48,26 @@ test('2-2 · translate each definition, adjoin an element and lift an inverse', 
   await p.sequence(['have prod := absorb ha b','have one := restore hj hb prod','assumption']);
   p.done(25);
 });
+
+test('2-3 · evaluation, explicit preimage, kernel, quotient and containment', {timeout:180000},async t=>{
+  const p=await playLevel(t,'2-3');
+  assert.deepEqual(p.labels(),['① 满同态','② 核','③ 极大性','④ 任意真理想']);
+  await p.sequence(['constructor','constructor','exact evalAdd','constructor','exact evalMul','exact evalOne']);
+  assert.match(p.guide(),/全部引入/);
+  await p.play('intros');
+  assert.match(p.palette('use').querySelector('.witness-fields span').textContent,/多项式 p/);
+  await p.play('use L');
+  assert.match(p.guide(),/撤销/);
+  await p.undo();
+  await p.play('use (C b)',{typed:'C b'});
+  await p.play('rw [evalConst]');
+  assert.match(p.guide(),/全部引入/);
+  await p.sequence(['intros','rw [factor]']);
+  assert.equal(p.target(),'Maximal L');
+  assert.match(p.facts(),/surj : .*原像.*ker : .*核等于/);
+  await p.sequence(['rw [criterion]','apply byKernel']);
+  assert.deepEqual(p.labels(),['③ 同态','③ 满射性','③ 核的条件','④ 任意真理想']);
+  await p.sequence(['exact hom','exact surj','exact ker']);
+  await p.sequence(['intros','apply maxDef','assumption','assumption']);
+  p.done(20);
+});

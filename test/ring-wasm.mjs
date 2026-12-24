@@ -230,8 +230,11 @@ try {
         const block=level.blocks.find(b=>b.argumentKind==='have');
         const quotient=application(ref('iso'),['L','evalAdd','evalMul','evalOne','surj','ker'].map(ref));
         const maximal=application(value('(criterion L).mpr'),[quotient]);
-        const step=haveStep(block,'hm',':term',termText(maximal));
-        const composed=[...stack.slice(0,2),step,...stack.slice(4)];
+        const step=haveStep(block,'hMax',':term',termText(maximal));
+        const start=stack.findIndex(s=>s.text==='rw [criterion]');
+        const end=stack.findIndex(s=>s.text==='exact ker')+1;
+        assert.ok(start>0 && end>start);
+        const composed=[...stack.slice(0,start),step,...blocksFromSource('exact hMax',level.blocks),...stack.slice(end)];
         const result=await check(level,serializeSteps(composed),undefined,{steps:composed.map(s=>s.text)});
         assert.ok(result.ok,JSON.stringify(result.diagnostics));
       }
