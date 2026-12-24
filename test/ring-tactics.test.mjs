@@ -29,7 +29,7 @@ test('Ring Theory gives each tactic one bilingual name and one editor across its
 
 test('all lessons that teach simp round-trip a goal, a student-named hypothesis and a chosen expression',()=>{
   const lessons=allRingLevels.filter(l=>l.blocks.some(b=>b.code.startsWith('simp')));
-  assert.deepEqual(lessons.map(l=>l.id),[...Array.from({length:22},(_,i)=>'ring-0-'+(i+5)),'ring-1-1','ring-1-2','ring-1-3']);
+  assert.deepEqual(lessons.filter(l=>!l.examPractice).map(l=>l.id),[...Array.from({length:22},(_,i)=>'ring-0-'+(i+5)),'ring-1-1','ring-1-2','ring-1-3']);
   for(const l of lessons) {
     const b=l.blocks.find(b=>b.argumentKind==='location');
     assert.equal(l.tacticSamples.simp,['ring-0-5','ring-0-7'].includes(l.id)?'simp':'simp at h');

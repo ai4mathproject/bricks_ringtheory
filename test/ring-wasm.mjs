@@ -148,7 +148,7 @@ try {
         assert.equal(level.stepHelp(other.stepGoals[split][0],'zh').example,'interval_cases t');
         for (const i of [split-2,split-1,split]) {
           const state=other.stepGoals[i][0];
-          assert.match(level.guide.describe(state.target,state.context.join('\n')).text,/t/);
+          assert.match(level.guide.describe(state.target,state.context.join('\n'),state.name).text,/t/);
         }
         assert.ok(blocksFromSource(customInterval,level.blocks).every(s=>s.kind==='brick'));
         assert.deepEqual(branches(stack.length),[]);
@@ -160,8 +160,8 @@ try {
         assert.ok(blocksFromSource(alternate,level.blocks).every(s=>s.kind==='brick'));
         for (const [index,states] of run.stepGoals.entries()) {
           for(const state of states) {
-            assert.ok(level.guide.describe(state.target,state.context.join('\n')),state.target);
-            if(/^ring-(?:1-[234]|0-\d+)$/u.test(level.id)) {
+            assert.ok(level.guide.describe(state.target,state.context.join('\n'),state.name),state.target);
+            if(level.examPractice || /^ring-(?:1-[234]|0-\d+)$/u.test(level.id)) {
               for(const lang of ['zh','en']) {
                 const help=level.stepHelp(state,lang);
                 const message=level.id+' '+lang+' '+index+' '+state.target;
@@ -252,7 +252,7 @@ try {
             const hints=studyHints(level,prefix,{incomplete:true,goalStates:states},0,language);
             assert.ok(hints[0]?.text && hints[0].kind==='text',level.id+' missing explanation '+i);
             const action=level.blocks.find(b=>b.id===stack[i].id);
-            if(/^ring-[01]-/u.test(level.id)) {
+            if(level.stepHelp) {
               assert.equal(hints.length,1);
               assert.ok(hints[0].operation?.steps?.length,'missing operation at '+i);
               const tactic=hints[0].operation.op;
@@ -273,7 +273,7 @@ try {
           }
         }
         for (const [index,state] of states.entries()) {
-          const note = level.guide.describe(state.target,state.context.join('\n'));
+          const note = level.guide.describe(state.target,state.context.join('\n'),state.name);
           assert.ok(note?.text,level.id+' untranslated '+state.target);
           if (i===0) assert.equal(note.text,
             level.guide.describe(initial[index].target,initial[index].context.join('\n')).text,level.id);

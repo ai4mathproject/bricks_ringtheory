@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 import {setup,site,key} from './game-fixture.mjs';
 import {levels} from '../course/levels.js';
+import {readPattern} from '../ui/pattern-input.js';
 import {mountGame} from '../ui/game.js';
 import {appliesCourseHint} from '../i18n/courses/index.js';
 import {createNodeChecker} from '../scripts/lean-node.mjs';
@@ -114,7 +115,14 @@ export async function playLevel(t,number,difficulty=process.env.BRICK_DIFFICULTY
     const arg=xs.join(' ');
     const entry=palette(op);
     const field=s=>entry.querySelector(s);
-    if(op==='have') {
+    if(field('.pattern-source')) {
+      const parsed=readPattern(op,arg);
+      assert.ok(parsed,command);
+      set(field('.pattern-source'),parsed.source);
+      const names=entry.querySelectorAll('.pattern-name');
+      assert.equal(names.length,parsed.names.length);
+      parsed.names.forEach((name,i)=>set(names[i],name));
+    } else if(op==='have') {
       const [name,rhs]=arg.split(' := ');
       const [rule,...values]=rhs.split(' ');
       set(field('.have-name'),name);

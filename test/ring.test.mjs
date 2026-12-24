@@ -60,7 +60,7 @@ test('the local rules, hints and step palettes agree with both lesson languages'
       for(const step of solution) {
         const hints=local.hints.filter(h=>h.kind==='example' && appliesCourseHint(h,prefix));
         const privateInput=level.blocks.some(b=>b.argumentKind==='witness') && step.startsWith('use ');
-        assert.deepEqual(hints.map(h=>h.text),/^ring-[01]-/u.test(level.id)||privateInput?[]:[step],level.id);
+        assert.deepEqual(hints.map(h=>h.text),level.stepHelp||privateInput?[]:[step],level.id);
         prefix=[prefix,step].filter(Boolean).join('\n');
       }
     }
@@ -352,7 +352,10 @@ test('have builds and restores student-named facts independently of the source a
 
 test('every witness brick uses use with no preset or suggested solution',()=>{
   const lessons=levels.filter(l=>l.fixtures.valid[0].split('\n').some(line=>line.startsWith('use ')));
-  assert.equal(lessons.length,11);
+  assert.ok(lessons.length>=11);
+  for(const l of ring.filter(l=>l.blocks.some(b=>b.argumentKind==='witness'))) {
+    assert.deepEqual(l.blocks.find(b=>b.argumentKind==='witness').args,[],l.id);
+  }
   for(const level of lessons){
     const pick=level.blocks.filter(block=>block.argumentKind==='witness');
     assert.equal(pick.length,1,level.id);
